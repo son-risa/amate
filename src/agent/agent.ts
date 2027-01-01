@@ -142,7 +142,6 @@ export interface AgentTurnInput extends ModelCallRecorder {
   orgScopeId: ScopeId;
   providerKeys?: ProviderKeys;
   runtimePinned?: boolean;
-  holdToModelList?: boolean;
   turnStart?: () => Promise<import("../decisions/decisions.ts").DecisionResult[]>;
   onRuntime?(runtime: TurnRuntime): void;
   onProgress?(p: { toolCalls: number; tokens?: number }): void;

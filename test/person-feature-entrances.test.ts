@@ -84,10 +84,15 @@ const config = testConfig({
 });
 const model = createMockAgent();
 const turns: AgentTurnInput[] = [];
+const summarizedOn: (string | undefined)[] = [];
 const built = stopAtEnd(
   buildApp(config, {
     agent: {
       ...model,
+      compactHistory: (input) => {
+        summarizedOn.push(input.runtime?.modelId);
+        return model.compactHistory!(input);
+      },
       runTurn: (turn) => {
         turns.push(turn);
         const command = turn.input.split("\n").find((line) => line.startsWith("!"));
@@ -130,10 +135,10 @@ after(async () => {
   await db.close();
 });
 
-async function browser(person: string, method: string, path: string, body?: Json) {
+async function browser(person: string, method: string, path: string, body?: Json, claims: Json = {}) {
   const raw = body && JSON.stringify({ principalId: person, ...body });
   const query = `${path.includes("?") ? "&" : "?"}principalId=${person}`;
-  const { target, headers } = sign(person, method, `${path}${query}`, raw);
+  const { target, headers } = sign(person, method, `${path}${query}`, raw, claims);
   const res = await fetch(`${base}${target}`, { method, headers, ...(raw ? { body: raw } : {}) });
   const text = await res.text();
   const json = res.headers.get("content-type")?.includes("json") ? (JSON.parse(text) as Json) : {};
@@ -210,6 +215,8 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   assert.deepEqual([...covered.models].sort(), [dropped, kept]);
   assert.equal(covered.unavailableReason, undefined);
   assert.equal((await choose()).status, 202);
+  const long = `web:${person}:${randomUUID()}`;
+  for (const text of ["alpha beta ".repeat(2000), "and more"]) await answered(person, long, text);
 
   await allow([kept]);
   const stale = await picker();
@@ -241,11 +248,17 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     [false, "that model is not enabled for the web UI"],
     refused.text,
   );
-  const unnamed = await webTurn(person, `web:${person}:${randomUUID()}`, "hello");
-  await settle(async () => (await built.runs.get(unnamed.json.runId))?.finishedAt != null);
-  const ended = await ok(person, "GET", `/v1/runs/${unnamed.json.runId}`);
-  assert.deepEqual([ended.status, ended.result.reason], ["failed", "that model is not enabled for the web UI"]);
-  assert.equal(turns.length, ran);
+  await ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/history-budget-tokens`, { tokens: 2000 });
+  for (const claims of [{}, { imp: ADMIN }]) {
+    const sent = await browser(person, "POST", "/v1/web/turn", { threadRef: long, text: "hello" }, claims);
+    await settle(async () => (await built.runs.get(sent.json.runId))?.finishedAt != null);
+    const ended = await ok(person, "GET", `/v1/runs/${sent.json.runId}`);
+    assert.deepEqual([ended.status, ended.result.reason], ["failed", "that model is not enabled for the web UI"]);
+  }
+  assert.deepEqual([turns.length, summarizedOn], [ran, []]);
+  await answered(person, long, "hello", { model: kept });
+  assert.deepEqual(summarizedOn, [kept]);
+  await ok(ADMIN, "PUT", `/v1/admin/scopes/${ORG}/history-budget-tokens`, { tokens: null });
 
   await held(
     person,

@@ -365,11 +365,11 @@ import {
   resolveRuntimeChoice,
   withResolvedRuntime,
 } from "./agent/runtime-choice.ts";
-import { NonRetryableTurnError } from "./core/turn-error.ts";
 import { selectableModelCatalog } from "./model/model-catalog.ts";
 import type { Agent, SessionRoute } from "./agent/agent.ts";
 import { createSecurityScreenProxy, type SecurityScreener } from "./security/security-screener.ts";
 import { createMemoryStrategy } from "./memory/strategy.ts";
+import { NonRetryableTurnError } from "./core/turn-error.ts";
 import { createOrchestrator, egressClaimAllowingControlPlane, type OrchestratorDeps } from "./core/orchestrator.ts";
 import {
   mintCapabilityToken,
@@ -1655,18 +1655,12 @@ export function buildApp(
   const agent = withResolvedRuntime(
     baseAgent,
     async (input, routedBy) => {
-      const rule = (await input.turnStart?.())?.find((r) => r.runtime);
       const routed = await routeTurnRuntime(
-        rule,
+        (await input.turnStart?.())?.find((r) => r.runtime),
         (requested) => resolveRequestedRuntime(input, requested),
         () => resolveSessionRuntime(input),
       );
       if (routed.routedBy) routedBy(routed.routedBy);
-      const { modelId, settingModelId } = routed.choice;
-      if (input.holdToModelList && !rule && modelId === settingModelId) {
-        const refusal = await savedModelRefusal({ deps: runtimeDeps }, input.scopeLabel, modelId);
-        if (refusal) throw new NonRetryableTurnError(refusal);
-      }
       return routed.choice;
     },
     resolveSessionRuntime,
@@ -2432,6 +2426,15 @@ export function buildApp(
     notebookOnlyMemory: (threadRef) => memoryTidy.managesThread(threadRef),
     webhooks,
     resolveSessionRuntime,
+    savedModelRefusal: async (session, scope) => {
+      try {
+        const { modelId, settingModelId } = await resolveSessionRuntime({ session, scopeLabel: scope });
+        return modelId === settingModelId ? await savedModelRefusal({ deps: runtimeDeps }, scope, modelId) : null;
+      } catch (error) {
+        if (error instanceof NonRetryableTurnError) return error.message;
+        throw error;
+      }
+    },
     directory,
     isCurrentSharedScopeMember,
     currentScopeMembers: completeMembers,

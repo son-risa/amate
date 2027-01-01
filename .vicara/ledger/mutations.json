@@ -3627,9 +3627,9 @@
   },
   {
     "id": "webui-unnamed-turn-skips-allowlist",
-    "file": "src/wiring.ts",
-    "find": "if (input.holdToModelList && ",
-    "replace": "if (!input && ",
+    "file": "src/core/orchestrator.ts",
+    "find": "          isPersonAuthored(input.origin.kind) &&\n          !sessionTurn &&\n          usesModelPicker(input) &&\n",
+    "replace": "          !input &&\n          usesModelPicker(input) &&\n",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",
@@ -3640,8 +3640,8 @@
   {
     "id": "webui-allowed-conversation-refused",
     "file": "src/wiring.ts",
-    "find": "      const { modelId, settingModelId } = routed.choice;\n",
-    "replace": "      const { settingModelId } = routed.choice;\n      const modelId = settingModelId ?? routed.choice.modelId;\n",
+    "find": "        return modelId === settingModelId ? await savedModelRefusal({ deps: runtimeDeps }, scope, modelId) : null;\n",
+    "replace": "        return await savedModelRefusal({ deps: runtimeDeps }, scope, settingModelId ?? modelId);\n",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",
@@ -3659,6 +3659,30 @@
     "promise": "PRM-74",
     "aim": "the deployment's own default model counts as the organization's default when no default is saved",
     "why": "leaves the default the deployment sets out of the list, so every message on it is refused",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-refused-turn-summarized",
+    "file": "src/core/orchestrator.ts",
+    "find": "compactionRoute = savedModelRefusal ? undefined : sessionRoute;",
+    "replace": "compactionRoute = sessionRoute;",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a message that is refused does not have its conversation summarized",
+    "why": "sends the conversation to the dropped model for a summary before the message is refused",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-admin-view-skips-allowlist",
+    "file": "src/core/orchestrator.ts",
+    "find": "          isPersonAuthored(input.origin.kind) &&\n          !sessionTurn &&\n          usesModelPicker(input) &&\n",
+    "replace": "          humanInput &&\n          usesModelPicker(input) &&\n",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a message an administrator types while viewing as the person is held to the list too",
+    "why": "runs that message on the dropped model",
     "by": "hand, 2027-01-01"
   },
   {
