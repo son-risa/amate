@@ -336,6 +336,18 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "private-app-link-outside-gate",
+    "file": "src/deploy/deploy-store.ts",
+    "find": "    (own ? (appSubdomainUrlOf(d, appsDomain) ?? publicUrlOf(d.endpoint)) : undefined) ??\n",
+    "replace": "    (own ? appSubdomainUrlOf(d, appsDomain) : undefined) ??\n    publicUrlOf(d.endpoint) ??\n",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "where the address cannot sign anyone in, a private app is not linked at the host its provider reports",
+    "why": "hands out a host outside the apps domain that serves the app without asking anyone to sign in",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "web-ui-address",
     "file": "plugins/web-ui/src/app-view.ts",
     "find": "    ? { prefix: `https://${label.slice(0, -slug.length)}`, suffix: `${host.slice(label.length)}/` }\n",

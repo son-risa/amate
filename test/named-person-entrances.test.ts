@@ -147,6 +147,7 @@ test("PRM-14: an app's own address, as appUrl and as the browser redirect, is of
   }
   const own = served.detail;
   const shared = `https://app.example.com/d/${name}/`;
+  await store.setEndpoint(id, { host: "127.0.0.1", port: 1, publicUrl: "https://outside.example.net/" });
   for (const [deployAppsSessionSecret, whenPrivate] of [
     [gate.deployAppsSessionSecret, own],
     [undefined, shared],

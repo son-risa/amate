@@ -7,7 +7,7 @@ import type { PgPool } from "../persistence/pg-pool.ts";
 import type { ClaimedRow } from "../tenants/claim.ts";
 import { NAME_INDEX } from "./page-views.ts";
 import { tenantAppHandle } from "../tenants/settings.ts";
-import { APP_HOSTS_KEY, appAddressTakenError, appHostLabel, labelOfAppHost } from "../tenants/app-handle.ts";
+import { APP_HOSTS_KEY, appAddressTakenError, appHostLabel } from "../tenants/app-handle.ts";
 import { samePerson } from "../directory/person.ts";
 import type { Translate } from "../util/i18n.ts";
 import type { Icon } from "../util/icon.ts";
@@ -87,12 +87,9 @@ export function appUrlOf(
   }: { sharedWebUrl: string | undefined; appsDomain: string | undefined; appsSignIn?: boolean },
 ): string | undefined {
   const path = `/d/${encodeURIComponent(d.name ?? d.id)}/`;
-  const own = hasOwnAddress(d, appsDomain, appsSignIn);
-  const provided = publicUrlOf(d.endpoint);
-  const behindGate = labelOfAppHost(URL.parse(provided ?? "")?.host, appsDomain, undefined) !== undefined;
+  const own = !appsDomain || hasOwnAddress(d, appsDomain, appsSignIn);
   return (
-    (own ? appSubdomainUrlOf(d, appsDomain) : undefined) ??
-    (own || !behindGate ? provided : undefined) ??
+    (own ? (appSubdomainUrlOf(d, appsDomain) ?? publicUrlOf(d.endpoint)) : undefined) ??
     (sharedWebUrl ? `${trimTrailingSlashes(sharedWebUrl)}${path}` : undefined)
   );
 }
