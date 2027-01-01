@@ -213,6 +213,7 @@ import {
   isNonRetryable,
   NonRetryableTurnError,
   ProviderTurnError,
+  RefusedTurnError,
   turnErrorCode,
   turnFailureMessage,
   turnFailureItem,
@@ -2443,7 +2444,18 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
           humanInput &&
           (await deps.config.getInteractiveFastModeDurable());
         const effectiveFastMode = resolveTurnFastMode(input.fastMode, humanInput, wantsOrgFastMode === true);
-        compactionRoute = sessionRoute;
+        const savedModelRefusal =
+          isPersonAuthored(input.origin.kind) &&
+          !sessionTurn &&
+          usesModelPicker(input) &&
+          !runtimePurpose &&
+          !sessionAuth?.personalAuth &&
+          !input.model &&
+          !input.approval &&
+          !(await turnDecisions?.())?.some((decision) => decision.runtime)
+            ? await deps.savedModelRefusal?.(session, scopeId)
+            : undefined;
+        compactionRoute = savedModelRefusal ? undefined : sessionRoute;
         const preTurnRoute = compactionRoute;
         const documentBudget = documentTokenBudget(sessionModel, turnCompactionSettings);
         const history = !preTurnRoute
@@ -2792,6 +2804,7 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
           requestedRuntime = userModelOverride ? { ...choice, modelId: userModelOverride } : choice;
         };
         if (restoredRuntime) await adoptRuntime(restoredRuntime.choice, restoredRuntime.lifetime);
+        if (savedModelRefusal && !requestedRuntime.modelId) throw new RefusedTurnError(savedModelRefusal);
         if (automatedTurn && input.model) {
           const error = await deps.validateScheduledRuntime?.(
             scopeId,
@@ -3548,12 +3561,12 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
             .append(writer, turnFailureItem(failureText, input.runId, setupCard))
             .catch(swallowAs("orchestrator: terminal turn failure record", undefined));
         }
-        if (budget)
+        if (budget || (err instanceof RefusedTurnError && !input.cancel?.aborted))
           return {
             status: "refused",
             sessionId: session.id,
             reason: failureText,
-            refusalKind: "model_budget",
+            ...(budget ? { refusalKind: "model_budget" } : {}),
             ...(setupCard ? { setupCard } : {}),
           };
         throw err;

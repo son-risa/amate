@@ -9,6 +9,7 @@ Turn flags (`external`, `strictReadOnly`, `enforceScreen`, `personAuthorityTurn`
 ## Entry points
 
 - `src/core/orchestrator/types.ts#SurfaceContextPuller` accepts an explicit tenant for coalescing channel roster refreshes; it is not part of the surface query payload.
+- `src/core/orchestrator/types.ts#savedModelRefusal` answers why a web message that names no model may not run on the saved model, or null; `handleTurn` asks it once, before it compacts the history.
 
 In the order `handleTurn` calls them, unless another caller is named.
 

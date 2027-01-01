@@ -8,7 +8,7 @@ import { postCallText, postResultOk } from "./surface-post.ts";
 import type { ModelAccount, RuntimeChange, RuntimeConfig } from "./runtime-config-cache.ts";
 import type { ChatBrowseStatus } from "./session-list.ts";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
-import { locale, serverText, t } from "./i18n.ts";
+import { knownText, locale, serverText, t } from "./i18n.ts";
 import type { Attachment } from "@earendil-works/pi-web-ui";
 import type {
   Api,
@@ -2530,7 +2530,7 @@ export function itemsToMessages(items: Item[], model?: Model<Api>): AgentMessage
       const msg: AssistantWork = {
         ...placeholderAssistant(model),
         stopReason: "error",
-        errorMessage: e.text,
+        errorMessage: knownText(e.text),
         timestamp: e.createdAt,
         ...(e.body.setupCard === "model_connect" ? { setupCard: "model_connect" as const } : {}),
       };

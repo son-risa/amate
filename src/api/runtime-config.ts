@@ -341,6 +341,16 @@ export function validateWebTurnModelOptions(
   return null;
 }
 
+export async function savedModelRefusal(
+  ctx: { deps: RuntimeDeps },
+  scope: ScopeId,
+  modelId: string,
+): Promise<string | null> {
+  const allowlist = await ctx.deps.config!.getWebuiModelsDurable(orgScope());
+  if (!allowlist || allowlist.includes(codexProviderModelId(modelId))) return null;
+  return validateWebTurnModelOptions({ model: modelId }, (await runtimeConfigBody(ctx, scope)).models);
+}
+
 export async function turnModelRefusal(
   deps: AppDeps,
   req: TurnRequest,
@@ -376,7 +386,7 @@ export async function turnModelRefusal(
   try {
     [runtime, { models: pickerModels }] = await Promise.all([
       resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose),
-      runtimeConfigBody({ deps: { ...deps, modelCredentials } }, scope),
+      runtimeConfigBody({ deps: { ...deps, baseModelDefault: fallback.modelId, modelCredentials } }, scope),
     ]);
   } catch (error) {
     swallow("turn: runtime resolution", error);
