@@ -14896,8 +14896,8 @@
   },
   "PRM-1839": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物と、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/cron/scheduler.ts", "src/cron/cron-store.ts"] }
     },
     "name": "Core picks up the scheduled runs that are due in several organizations at once, and runs each for the organization it belongs to; the record of the run and the time of the last run are kept there too. Where scheduled runs go through a queue, the next run is put in it with its organization, and a job from the queue runs for the organization written in it",
@@ -14910,8 +14910,8 @@
   },
   "PRM-1840": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物と、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/cron/scheduler.ts"] }
     },
     "name": "A scheduled run that was started over a minute ago, is still open, has no mark that its work was done and is not being worked on is taken up again for its organization, under the same key as before. The checks before a start apply again, so it does not run when the scheduled run has been switched off, for example. Runs of a loop, runs whose scheduled run was removed, and runs old enough to be closed as failed are left out",
@@ -15230,8 +15230,8 @@
   },
   "PRM-1871": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身と、本人の鍵を送る先の確かめ）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身、本人の鍵を送る先の確かめ、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/mcp/mcp-tool-service.ts#createMcpToolService"] }
     },
     "name": "The tools of outside services connected by MCP that an organization sees come from the services that organization connected, and reading its connections again does not read those of another organization",
@@ -15244,8 +15244,8 @@
   },
   "PRM-1872": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身と、本人の鍵を送る先の確かめ）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身、本人の鍵を送る先の確かめ、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/mcp/mcp-tool-service.ts#createMcpToolService"] }
     },
     "name": "When core first loads an organization, it also starts reading which outside services that organization connected by MCP and putting together the list of their tools. A turn that comes while that list is fresh and the connections are the same uses it instead of reading the connections again",
@@ -15258,8 +15258,8 @@
   },
   "PRM-1873": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身と、本人の鍵を送る先の確かめ）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身、本人の鍵を送る先の確かめ、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/mcp/mcp-tool-service.ts#createMcpToolService"] }
     },
     "name": "When several organizations connect the same MCP address set to need no sign-in, core asks it for its tools once for all of them, as long as the answer is fresh. If that fails, a later turn makes core ask again, and while the answer that brought the tools is fresh, the next turn of each of those organizations has them in its list. If a later look fails, an organization keeps the tools it already had. Connections that give the AI a search instead of the whole list, or that tell the service who is asking, are not shared this way",
@@ -15272,8 +15272,8 @@
   },
   "PRM-1874": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身と、本人の鍵を送る先の確かめ）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (what audit rows carry, which host a person's own key is sent to, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（監査の行の中身、本人の鍵を送る先の確かめ、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/mcp/mcp-tool-service.ts#createMcpToolService"] }
     },
     "name": "When core has already looked up an organization's services and could not get the tools of an MCP address that it asks once for several organizations, and the connections are the same since, a turn of that organization makes core ask again but does not wait for the answer. Until the next regular look, turns that come while core is asking, in any of those organizations, do not make it ask once more, and an answer that comes late is still used. When core could not get the tools of a service that it reaches with a fixed key, and the connections are the same since, a turn does not make core ask again before the next regular look",
@@ -15286,8 +15286,8 @@
   },
   "PRM-1875": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (error messages that can be translated) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（訳せる形にした誤りの文）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (error messages that can be translated, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（訳せる形にした誤りの文と、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": {
         "files": ["src/identity/identity-service.ts", "src/identity/principal-links.ts#createPrincipalLinkService"]
       }
@@ -16008,6 +16008,11 @@
     "settings": []
   },
   "PRM-1948": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/mcp-memory-provider.ts", "src/memory/provider-router.ts"] }
+    },
     "name": "When a person, in their own direct chat, has core forget several facts of the outside memory service that is connected for them, core asks the service for each of them in the person's name. A fact that the service has not finished forgetting is given as pending, apart from those that are done",
     "ja": "本人だけの会話で、本人が自分につないだ外の記憶サービスの事柄をいくつか忘れるよう本体に頼むと、本体は 1 つずつ、本人の名でサービスに頼む。サービスがまだ忘れ終えていない事柄は、終わった物と分けて「途中」と示される",
     "requirement": "REQ-90",
@@ -16017,6 +16022,11 @@
     "settings": []
   },
   "PRM-1949": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/mcp-memory-provider.ts"] }
+    },
     "name": "In someone's own direct chat, a recall also asks the outside memory service that is connected for that person for stored pages that answer the message. A passage of a page comes after the facts, with the address of the page, and a fact that only this second request finds is left out. When the service refuses the request for pages, its facts still come. In a room, core does not ask the service of the person at all",
     "ja": "本人だけの会話では、思い出すときに、本人につないだ外の記憶サービスへ、便の答えになる保存済みの頁も尋ねる。頁の一節は、頁の番地を付けて事柄の後に並び、この 2 つめの問い合わせでだけ見つかった事柄は入れない。頁の問い合わせをサービスが断っても、事柄は出る。部屋では、本人のサービスには何も尋ねない",
     "requirement": "REQ-48",
@@ -16071,6 +16081,11 @@
     "settings": []
   },
   "PRM-1955": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/mcp-memory-provider.ts"] }
+    },
     "name": "When a person writes a message in a long conversation, core asks the outside memory service with that message alone, without the messages before it. A long talk before the question does not keep the service from finding what the person asks for",
     "ja": "長い会話の中で人が便を書いたとき、本体が外の記憶サービスに尋ねる文はその便だけで、前の便は入れない。前の話が長くても、サービスは本人が尋ねたことを見つけられる",
     "requirement": "REQ-48",
@@ -16188,6 +16203,11 @@
     "settings": []
   },
   "PRM-1968": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/tidy.ts"] }
+    },
     "name": "For the notebook of a person and that of a channel, core makes one scheduled job that tidies the notes every night between 3 and 4 o'clock. A person's runs by the clock of the time zone that core has on record for that person's suggested activities when it makes the job, or by that of Los Angeles when it has none then. A person's job is owned by that person, and a channel's by the channel itself. For the notebook of a team none is made",
     "ja": "本人のノートとチャンネルのノートには、本体が、毎晩 3 時台に覚え書きを片づける予定を 1 つ作る。本人の予定は、作るときに本体が本人の「おすすめの作業」のために控えている時間帯で動き、そのとき控えが無ければロサンゼルスの時刻で動く。本人の予定の持ち主は本人、チャンネルの予定の持ち主はチャンネル自身。チームのノートには作らない",
     "requirement": "REQ-48",
@@ -16197,6 +16217,11 @@
     "settings": []
   },
   "PRM-1969": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/tidy.ts"] }
+    },
     "name": "Core does not undo what someone has done with the job that tidies a notebook: a changed time stays, a job that was switched off stays off, and a deleted one is not made again",
     "ja": "ノートを片づける予定に人が手を入れたら、本体は元に戻さない。変えた時刻はそのまま残り、切った予定は切れたまま、消した予定は作り直さない",
     "requirement": "REQ-48",
@@ -16206,6 +16231,11 @@
     "settings": []
   },
   "PRM-1970": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/tidy.ts", "src/cron/managed.ts"] }
+    },
     "name": "When core was interrupted after it made the job that tidies a notebook and before it switched the job on, the job is switched on the next time core sees to it, and no second one is made",
     "ja": "ノートを片づける予定を作った後、有効にする前に本体が途切れたときは、次に本体がその予定を用意するときに有効にする。2 つめは作らない",
     "requirement": "REQ-48",
@@ -16215,6 +16245,11 @@
     "settings": []
   },
   "PRM-1971": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the name an error report goes under) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は誤りの報告に付ける名だけで、この約束に触れない",
+      "upstream": { "files": ["src/memory/tidy.ts"] }
+    },
     "name": "Core sees to the job that tidies a notebook when notes are added to that notebook, also when they are added from a conversation in which only some notes may be shown. When nothing new was added, it does not",
     "ja": "本体は、ノートに覚え書きが増えたときに、そのノートを片づける予定を用意する。見せてよい覚え書きが限られた会話から増えたときも同じ。新しく増えた物が無ければ用意しない",
     "requirement": "REQ-48",
@@ -16225,8 +16260,8 @@
   },
   "PRM-1972": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物と、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": { "files": ["src/memory/tidy.ts", "src/cron/scheduler.ts"] }
     },
     "name": "The nightly tidying of a notebook runs only when a note was added or changed after the last tidying that went through. Otherwise the run is noted as silent and no turn of AI is started. A tidying that failed does not count as one that went through. When someone starts the job by hand, it runs although nothing has changed",
@@ -16239,8 +16274,8 @@
   },
   "PRM-1973": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (which check of the persona's owner is handed on, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ペルソナの持ち主の確かめに渡す物と、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": {
         "files": ["src/cron/managed.ts", "src/memory/tidy.ts", "src/cron/scheduler.ts"]
       }
@@ -16255,8 +16290,8 @@
   },
   "PRM-1974": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the owner check moved to a shared function, the persona check, translated notices) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（共用の関数へ移した持ち主の確かめ、ペルソナの確かめ、知らせの訳）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (the owner check moved to a shared function, the persona check, translated notices, the name an error report goes under) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（共用の関数へ移した持ち主の確かめ、ペルソナの確かめ、知らせの訳、誤りの報告に付ける名）は、この約束に触れない",
       "upstream": {
         "files": ["src/triggers/run-trigger.ts", "src/memory/tidy.ts", "src/cron/scheduler.ts"]
       }

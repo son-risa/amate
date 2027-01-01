@@ -14,6 +14,7 @@ import { close, listen } from "./support/http-server.ts";
 import { settle } from "./support/settle.ts";
 import { SECRETS, signToProgram, startProgram } from "./support/started-program.ts";
 import { testDatabaseUrl } from "./support/test-database.ts";
+import { TEST_TENANT } from "./support/test-tenant-id.ts";
 
 type Json = Record<string, any>;
 
@@ -160,6 +161,16 @@ test("PRM-67: the error and timing reports the program sends to Sentry carry no 
   });
   breakLiveRelease(program, "private-pointer-words");
   assert.equal((await program.me(person)).status, 200);
+  const turn = JSON.stringify({
+    surface: "test",
+    actor: { externalId: person },
+    conversation: { kind: "dm", threadRef: "private-thread" },
+    text: "private-words",
+  });
+  const { target, headers } = signToProgram(null, "POST", "/v1/turns", turn);
+  await fetch(`${program.base}${target}`, { method: "POST", headers, body: turn });
+  const runs = () => sentry.transactions.filter(({ contexts }) => contexts.trace.op === "queue.process");
+  await settle(() => runs().length >= 1);
   const failed = await program.page(person, "/private-path?token=private-query", { org: "private-org" });
   assert.equal(failed.status, 503, failed.text);
   assert.match(program.output(), /private-pointer-words/);
@@ -187,7 +198,32 @@ test("PRM-67: the error and timing reports the program sends to Sentry carry no 
   }
   assert.doesNotMatch(JSON.stringify(sentry.events), /private/);
   assert.doesNotMatch(JSON.stringify(sentry.transactions), /private/);
+  assert.equal(JSON.stringify(sentry.transactions).includes(TEST_TENANT), false);
   assert.doesNotMatch(JSON.stringify(sentry.headers), /private/);
+
+  const unnamed = await serving(t, {
+    ...sentry.env,
+    ORG_ID: "private-org",
+    SLACK_BOT_TOKEN: "made-up-bot-word",
+    SLACK_SIGNING_SECRET: "made-up-slack-words",
+    SLACK_EVENTS_MODE: "http",
+    SLACK_EVENTS_PORT: String(await freePort()),
+    SLACK_API_URL: "http://127.0.0.1:1/api/",
+  });
+  const room = JSON.stringify({ principalId: person, name: "Ada", slack: { createChannel: { name: "private-room" } } });
+  const create = signToProgram(person, "POST", "/v1/personas", room);
+  const refused = await fetch(`${unnamed.base}${create.target}`, {
+    method: "POST",
+    headers: create.headers,
+    body: room,
+  });
+  assert.equal(refused.status, 502, await refused.text());
+  const roomEvents = () => sentry.events.filter((e) => e.tags.error_code?.startsWith("persona_create:slack"));
+  await settle(() => roomEvents().length >= 1);
+  breakLiveRelease(unnamed, "private-pointer-words");
+  assert.equal((await unnamed.page(person, "/", { org: "private-org" })).status, 503);
+  await settle(() => releaseEvents(sentry.events).length >= 2);
+  assert.doesNotMatch(JSON.stringify(sentry.events), /private/);
 });
 
 test("PRM-1103: with SENTRY_TRACES_SAMPLE_RATE absent, 5 or 0 the program sends no transaction, still sends its 3 errors and exits 0", async (t) => {
