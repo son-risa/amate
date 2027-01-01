@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test, type TestContext } from "node:test";
+import { calculateJwkThumbprint, EmbeddedJWK, jwtVerify } from "jose";
 
 const ENTRY = new URL("../src/index.ts", import.meta.url).href;
 const HOME = mkdtempSync(join(tmpdir(), "qm-portal-start-"));
@@ -63,7 +64,10 @@ async function outsideServices(t: TestContext) {
   const hits: string[] = [];
   const pushed: URLSearchParams[] = [];
   const documents = new Map<string, { status: number; body: unknown }>();
+  const calls: { path: string; headers: IncomingHttpHeaders }[] = [];
+  const nonces = new Map<string, string>();
   let claims: object = {};
+  let tokenType = "Bearer";
   const server = createServer((req, res) => {
     const path = req.url!.split("?")[0]!;
     let sent = "";
@@ -75,10 +79,20 @@ async function outsideServices(t: TestContext) {
       };
       if (path.startsWith("/v1/")) return reply(200, {});
       hits.push(path);
+      calls.push({ path, headers: req.headers });
+      const nonce = nonces.get(path);
+      const proof = String(req.headers.dpop ?? "..").split(".")[1]!;
+      if (nonce && !Buffer.from(proof, "base64url").toString().includes(`"nonce":"${nonce}"`)) {
+        res.setHeader("dpop-nonce", nonce);
+        if (path.endsWith("/named/token")) return reply(400, { error: "use_dpop_nonce" });
+        res.setHeader("www-authenticate", 'DPoP error="use_dpop_nonce"');
+        return reply(401, {});
+      }
       if (path.endsWith("/named/par")) pushed.push(new URLSearchParams(sent));
       const document = documents.get(path);
       if (document) return reply(document.status, document.body);
-      if (path.endsWith("/named/token")) return reply(200, { access_token: "made-up", id_token: idToken(claims) });
+      if (path.endsWith("/named/token"))
+        return reply(200, { access_token: "made-up", token_type: tokenType, id_token: idToken(claims) });
       if (path.endsWith("/named/userinfo")) return reply(200, { sub: "U-alice", name: "Alice" });
       if (path.endsWith("/named/jwks"))
         return reply(200, { keys: [{ ...keys.publicKey.export({ format: "jwk" }), kid: "made-up", alg: "ES256" }] });
@@ -90,6 +104,11 @@ async function outsideServices(t: TestContext) {
     base,
     hits,
     pushed,
+    calls,
+    nonces,
+    issue(type: string) {
+      tokenType = type;
+    },
     answer(path: string, status: number, body: unknown) {
       documents.set(path, { status, body });
     },
@@ -283,6 +302,81 @@ test("PRM-2158: when the discovery document names a pushed authorization endpoin
   await assert.rejects(overHttp, /must be https .*\/named\/par\n.*refusing to start: 1 misconfiguration/s);
   const blank = startPortal(t, idp.base, "https://slack.com", { ...production, OIDC_TOKEN_ENDPOINT: "" });
   await assert.rejects(blank, /OIDC endpoint must be https .*network: \n.*refusing to start: 1 misconfiguration/s);
+});
+
+async function readProof(call: { path: string; headers: IncomingHttpHeaders }) {
+  const { payload, protectedHeader } = await jwtVerify(String(call.headers.dpop), EmbeddedJWK, { typ: "dpop+jwt" });
+  assert.deepEqual(Object.keys(protectedHeader.jwk!).sort(), ["crv", "kty", "x", "y"]);
+  const { iat, jti, ...said } = payload;
+  assert.ok(Math.abs(iat! - Date.now() / 1000) < 60);
+  return { said, jti, key: await calculateJwkThumbprint(protectedHeader.jwk!) };
+}
+
+test("PRM-2159: when the discovery document offers DPoP, each sign-in proves a key of its own to the token and userinfo endpoints", async (t) => {
+  const idp = await outsideServices(t);
+  const issuer = `${idp.base}/realm`;
+  idp.publish("realm", { ...named(issuer), dpop_signing_alg_values_supported: ["RS256", "ES256"] });
+  const portal = await startPortal(t, idp.base, issuer);
+  const token = { htm: "POST", htu: `${issuer}/named/token` };
+  const userinfo = {
+    htm: "GET",
+    htu: `${issuer}/named/userinfo`,
+    ath: createHash("sha256").update("made-up").digest("base64url"),
+  };
+  const attempt = async () => {
+    idp.calls.length = 0;
+    const { callback } = await signIn(portal, idp, issuer);
+    return { status: callback.status, calls: idp.calls.filter(({ path }) => /token|userinfo/.test(path)) };
+  };
+
+  idp.issue("DPoP");
+  const first = await attempt();
+  assert.equal(first.status, 302, portal.log());
+  const proofs = await Promise.all(first.calls.map(readProof));
+  assert.deepEqual(
+    proofs.map(({ said }) => said),
+    [token, userinfo],
+  );
+  assert.equal(first.calls[1]!.headers.authorization, "DPoP made-up");
+  assert.equal(proofs[0]!.key, proofs[1]!.key);
+
+  idp.nonces.set("/realm/named/token", "for-token").set("/realm/named/userinfo", "for-userinfo");
+  const asked = await attempt();
+  assert.equal(asked.status, 302, portal.log());
+  const answers = await Promise.all(asked.calls.map(readProof));
+  assert.deepEqual(
+    answers.map(({ said }) => said),
+    [token, { ...token, nonce: "for-token" }, userinfo, { ...userinfo, nonce: "for-userinfo" }],
+  );
+  assert.equal(new Set([...proofs, ...answers].map(({ jti }) => jti)).size, 6);
+  assert.equal(new Set([...proofs, ...answers].map(({ key }) => key)).size, 2);
+
+  idp.nonces.clear();
+  idp.answer("/realm/named/token", 400, { error: "invalid_dpop_proof" });
+  const refused = await attempt();
+  assert.deepEqual([refused.status, refused.calls.length], [400, 1]);
+  assert.match(portal.log(), /token exchange failed: HTTP 400 invalid_dpop_proof/);
+});
+
+test("PRM-2159: a token the provider did not tie to the key is used as a bearer token, and a provider that does not offer ES256 gets no proof", async (t) => {
+  const idp = await outsideServices(t);
+  for (const [realm, algs, proven] of [
+    ["offers", ["ES256"], [true, false]],
+    ["other", ["RS256"], [false, false]],
+  ] as const) {
+    const issuer = `${idp.base}/${realm}`;
+    idp.publish(realm, { ...named(issuer), dpop_signing_alg_values_supported: algs });
+    const portal = await startPortal(t, idp.base, issuer);
+    idp.calls.length = 0;
+    const { callback } = await signIn(portal, idp, issuer);
+    assert.equal(callback.status, 302, portal.log());
+    const calls = idp.calls.filter(({ path }) => /token|userinfo/.test(path));
+    assert.deepEqual(
+      calls.map(({ headers }) => headers.dpop !== undefined),
+      proven,
+    );
+    assert.equal(calls[1]!.headers.authorization, "Bearer made-up");
+  }
 });
 
 test("PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app", async (t) => {

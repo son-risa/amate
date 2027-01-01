@@ -1,3 +1,5 @@
+import { DPOP_ALG } from "./dpop.ts";
+
 type FetchLike = typeof fetch;
 
 export interface OidcDiscovery {
@@ -7,6 +9,7 @@ export interface OidcDiscovery {
   userinfoEndpoint?: string;
   jwksUri?: string;
   endSessionEndpoint?: string;
+  dpop?: true;
 }
 
 const endpoint = (doc: Record<string, unknown>, key: string, issuer: string): string | undefined => {
@@ -52,6 +55,9 @@ export async function discoverOidc(
     ...(endpoint(d, "jwks_uri", issuer) ? { jwksUri: endpoint(d, "jwks_uri", issuer)! } : {}),
     ...(endpoint(d, "end_session_endpoint", issuer)
       ? { endSessionEndpoint: endpoint(d, "end_session_endpoint", issuer)! }
+      : {}),
+    ...(Array.isArray(d.dpop_signing_alg_values_supported) && d.dpop_signing_alg_values_supported.includes(DPOP_ALG)
+      ? { dpop: true }
       : {}),
   };
 }

@@ -89,7 +89,7 @@ const UNTRANSLATABLE_REASONS = new Map([
     "startup check; the operator reads it in the log",
   ],
   [
-    "oidc.ts: `token exchange failed: HTTP ${r.status}`",
+    'oidc.ts: `token exchange failed: HTTP ${r.status} ${String(json.error ?? "without a reason")}`',
     "not in the catalog, so the page shows the fixed sentence; the raw text goes to the log and the denial audit row",
   ],
   [
@@ -105,7 +105,7 @@ const UNTRANSLATABLE_REASONS = new Map([
     "the sign-in page shows its fixed sentence; the raw text goes to the log only",
   ],
   [
-    "oidc.ts: `userinfo failed: HTTP ${r.status}`",
+    'oidc.ts: `userinfo failed: HTTP ${r.status} ${r.headers.get("www-authenticate") ?? "without a reason"}`',
     "not in the catalog, so the page shows the fixed sentence; the raw text goes to the log and the denial audit row",
   ],
   [

@@ -64385,5 +64385,89 @@
     "runner": "portal:discovery-return-entrances",
     "promise": "PRM-2158",
     "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-offer-ignored",
+    "file": "plugins/portal/src/index.ts",
+    "find": "  if (found.dpop) OIDC.dpop = true;\n",
+    "replace": "",
+    "aim": "the portal does not take up the offer",
+    "why": "the access token stays usable by whoever gets hold of it",
+    "expect_red": ["TST-5200"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-sent-without-es256",
+    "file": "plugins/portal/src/oidc-discovery.ts",
+    "find": " && d.dpop_signing_alg_values_supported.includes(DPOP_ALG)",
+    "replace": "",
+    "aim": "a proof is sent to a provider that cannot check ES256",
+    "why": "the provider refuses the proof and nobody can sign in",
+    "expect_red": ["TST-5201"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-one-proof-for-both",
+    "file": "plugins/portal/src/dpop.ts",
+    "find": "  const ath = ",
+    "replace": "  const ath = {}; void ",
+    "aim": "the proof to the userinfo endpoint does not name the token",
+    "why": "the provider refuses it, and a proof could be paired with another token",
+    "expect_red": ["TST-5200"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-nonce-ignored",
+    "file": "plugins/portal/src/dpop.ts",
+    "find": "    return nonce && (await wantsNonce(r)) ? send(nonce) : r;\n",
+    "replace": "    return nonce && (await wantsNonce(r)) ? r : r;\n",
+    "aim": "a provider that asks for a nonce gets no second proof",
+    "why": "nobody can sign in at a provider that wants nonces",
+    "expect_red": ["TST-5200"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-one-key-for-all",
+    "file": "plugins/portal/src/dpop.ts",
+    "find": "  const { publicKey, privateKey } = await generateKeyPair(DPOP_ALG);\n",
+    "replace": "  const held = globalThis as { dpopPair?: ReturnType<typeof generateKeyPair> };\n  const { publicKey, privateKey } = await (held.dpopPair ??= generateKeyPair(DPOP_ALG));\n",
+    "aim": "one key serves every sign-in",
+    "why": "the provider can tie different people's sign-ins together, and one leaked key opens them all",
+    "expect_red": ["TST-5200"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-bearer-token-sent-as-bound",
+    "file": "plugins/portal/src/oidc.ts",
+    "find": "  const bound = proof && String(json.token_type).toLowerCase() === \"dpop\";\n",
+    "replace": "  const bound = proof;\n",
+    "aim": "a token the provider did not tie to the key is sent as if it had",
+    "why": "the userinfo endpoint refuses it and the sign-in fails",
+    "expect_red": ["TST-5201"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "dpop-bound-token-sent-as-bearer",
+    "file": "plugins/portal/src/oidc.ts",
+    "find": "    ...(bound ? { proof } : {}),\n",
+    "replace": "",
+    "aim": "a token tied to the key is sent as a bearer token",
+    "why": "the userinfo endpoint refuses it and the sign-in fails",
+    "expect_red": ["TST-5200"],
+    "runner": "portal:discovery-return-entrances",
+    "promise": "PRM-2159",
+    "by": "hand, 2027-01-01"
   }
 ]

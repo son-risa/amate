@@ -1,5 +1,6 @@
 import type { EmailAdmission } from "../../chassis/src/external-members.ts";
 import { postAsClient, type AssertionSigner } from "../../chassis/src/client-assertion.ts";
+import { proofOfPossession, type ProofFetch } from "./dpop.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { createRemoteJWKSet, customFetch, jwtVerify, type JWTPayload } from "jose";
 
@@ -8,6 +9,7 @@ type FetchLike = typeof fetch;
 export interface OidcConfig {
   authEndpoint: string;
   parEndpoint?: string;
+  dpop?: boolean;
   tokenEndpoint: string;
   userinfoEndpoint: string;
   clientId: string;
@@ -112,6 +114,7 @@ export async function authorizeLocation(
 export interface TokenResponse {
   accessToken: string;
   idToken: string | null;
+  proof?: ProofFetch;
 }
 
 export async function exchangeCode(
@@ -119,8 +122,9 @@ export async function exchangeCode(
   args: { code: string; codeVerifier: string },
   fetchImpl: FetchLike = fetch,
 ): Promise<TokenResponse> {
+  const proof = cfg.dpop ? await proofOfPossession() : undefined;
   const r = await postAsClient(
-    fetchImpl,
+    proof ? proof(fetchImpl) : fetchImpl,
     cfg.tokenEndpoint,
     { id: cfg.clientId, secret: cfg.clientSecret, assertion: cfg.assertion },
     {
@@ -132,23 +136,30 @@ export async function exchangeCode(
     { headers: { accept: "application/json" } },
   );
   const json = await readJson(r, "token endpoint");
-  if (!r.ok) throw new Error(`token exchange failed: HTTP ${r.status}`);
+  if (!r.ok) throw new Error(`token exchange failed: HTTP ${r.status} ${String(json.error ?? "without a reason")}`);
   if (json.ok === false) throw new Error(`token exchange failed: ${String(json.error ?? "ok:false")}`);
   const accessToken = json.access_token;
   if (typeof accessToken !== "string" || !accessToken) throw new Error("token response missing access_token");
-  return { accessToken, idToken: typeof json.id_token === "string" ? json.id_token : null };
+  const bound = proof && String(json.token_type).toLowerCase() === "dpop";
+  return {
+    accessToken,
+    idToken: typeof json.id_token === "string" ? json.id_token : null,
+    ...(bound ? { proof } : {}),
+  };
 }
 
 export async function fetchUserinfo(
   cfg: OidcConfig,
   accessToken: string,
   fetchImpl: FetchLike = fetch,
+  proof?: ProofFetch,
 ): Promise<Record<string, unknown>> {
-  const r = await fetchImpl(cfg.userinfoEndpoint, {
-    headers: { authorization: `Bearer ${accessToken}`, accept: "application/json" },
+  const r = await (proof ? proof(fetchImpl, accessToken) : fetchImpl)(cfg.userinfoEndpoint, {
+    headers: { authorization: `${proof ? "DPoP" : "Bearer"} ${accessToken}`, accept: "application/json" },
   });
   const json = await readJson(r, "userinfo");
-  if (!r.ok) throw new Error(`userinfo failed: HTTP ${r.status}`);
+  if (!r.ok)
+    throw new Error(`userinfo failed: HTTP ${r.status} ${r.headers.get("www-authenticate") ?? "without a reason"}`);
   if (json.ok === false) throw new Error(`userinfo failed: ${String(json.error ?? "ok:false")}`);
   return json;
 }

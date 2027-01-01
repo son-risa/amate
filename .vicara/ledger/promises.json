@@ -17954,5 +17954,14 @@
     "state": "current",
     "operations": ["A-449"],
     "settings": []
+  },
+  "PRM-2159": {
+    "name": "When the issuer's discovery document offers DPoP with ES256, the portal makes a new key pair for each sign-in and sends a proof of that key with the code exchange, once more with the provider's nonce when the provider asks for one; an access token the provider tied to the key goes to the userinfo endpoint with a proof of the same key, and a token it did not tie is sent as a bearer token",
+    "ja": "サインインの相手の案内に、ES256 の DPoP（鍵を持っていることの証明）を受け取ると書いてあれば、ポータルはサインインのたびに新しい鍵の組を作り、コードの引き換えにその鍵の証明を付ける。相手が使い捨ての番号（nonce）を求めたら、それを入れて 1 回だけ送り直す。相手が鍵に結びつけたトークンは、同じ鍵の証明を付けて userinfo へ送り、結びつけなかったトークンは Bearer として送る",
+    "requirement": "REQ-180",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-448"],
+    "settings": []
   }
 }
