@@ -17,7 +17,7 @@ import type { App, AppDeps, ViewerApp } from "./app-types.ts";
 import { appView } from "./app-types.ts";
 import type { AppHelpers } from "./app-helpers.ts";
 import type { CapabilityClaims } from "../auth/capability-token.ts";
-import { appName, appUrlOf, hasOwnAddress, type PublishedApp } from "../deploy/deploy-store.ts";
+import { appName, type PublishedApp } from "../deploy/deploy-store.ts";
 import { trimTrailingSlashes } from "../util/text.ts";
 import { supportedLanguage, translator } from "../util/i18n.ts";
 import { personalScope } from "../types.ts";
@@ -117,16 +117,12 @@ export function createAppMethods(
       const publishedApp = await deps.deploy.getApp(idOrName);
       if (!publishedApp) throw new DeployAccessError("not_found", `no such app: ${idOrName}`);
       const member = Boolean(await deps.isMemberEmail?.(email));
-      const ownAddress = hasOwnAddress(publishedApp, deps.deployAppsDomain, deps.appsSignIn);
+      const ownAddress = deps.deploy.hasOwnAddress?.(publishedApp) ?? false;
       if (!ownAddress && deps.publicWebUrl && !member)
         throw new Error(
           "this person is not a user here yet, and apps are opened only after signing in; invite them as a user from the admin screen first",
         );
-      const appUrl = appUrlOf(publishedApp, {
-        sharedWebUrl: deps.publicWebUrl,
-        appsDomain: deps.deployAppsDomain,
-        appsSignIn: deps.appsSignIn,
-      });
+      const appUrl = deps.deploy.appUrl?.(publishedApp);
       const guest = !member && ownAddress;
       const invite = () =>
         invitationLock.withLock(`deployment-invite:${publishedApp.id}:${email}`, async () => {

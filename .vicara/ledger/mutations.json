@@ -254,8 +254,8 @@
   {
     "id": "share-notice-deploy-wiring",
     "file": "src/deploy/deploy-service.ts",
-    "find": "  const noticeDeps = { ...deps, ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}) };\n",
-    "replace": "  const noticeDeps = deps;\n",
+    "find": "    ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}),\n  };\n",
+    "replace": "  };\n",
     "expect_red": ["TST-4924"],
     "runner": "core:outside-people-entrances",
     "promise": "PRM-13",
@@ -314,8 +314,8 @@
   {
     "id": "app-link-without-sign-in",
     "file": "src/wiring.ts",
-    "find": "const appsSignIn = Boolean(config.deployAppsSessionSecret)",
-    "replace": "const appsSignIn = true",
+    "find": "    appsSignIn: Boolean(config.deployAppsSessionSecret),\n",
+    "replace": "",
     "expect_red": ["TST-4957"],
     "runner": "core:named-person-entrances",
     "promise": "PRM-14",

@@ -20,6 +20,7 @@ import { recordAuditInBinding, type AuditEvent, type AuditLog } from "../audit/a
 import {
   appUrlOf,
   currentVersionOf,
+  hasOwnAddress,
   inPublisherLibrary,
   isPersonalOwnerScope,
   isPublicApp,
@@ -137,6 +138,7 @@ export interface DeployService {
   seededApp(createdBy: string, seed: string): Promise<PublishedApp | null>;
   setAppSeedHash(id: string, seedHash: string): Promise<void>;
   appUrl?(d: PublishedApp): string | undefined;
+  hasOwnAddress?(d: PublishedApp): boolean;
   listApps(): Promise<PublishedApp[]>;
   listOwnedAppsInScope: DeployStore["listOwnedAppsInScope"];
   rollbackApp(id: string, version: number, actor: string, options?: { alwaysOn?: boolean }): Promise<void>;
@@ -298,7 +300,17 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
   const leaderLease = deps.leaderLease;
   const advisoryLock = deps.advisoryLock;
   const deployQueue = createKeyedQueue();
-  const noticeDeps = { ...deps, ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}) };
+  const appUrl = (d: PublishedApp): string | undefined =>
+    appUrlOf(d, {
+      sharedWebUrl: deps.publicWebUrl,
+      appsDomain: deps.deployAppsDomain,
+      appsSignIn: deps.appsSignIn,
+    });
+  const noticeDeps = {
+    ...deps,
+    deploy: { appUrl },
+    ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}),
+  };
   const externalSharingAllowed = (ownerScopeId: ScopeId): Promise<boolean> =>
     deps.externalSharingAllowed?.(ownerScopeId) ?? Promise.resolve(false);
   async function assertShareAllowed(
@@ -736,12 +748,8 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
   }
 
   return {
-    appUrl: (d) =>
-      appUrlOf(d, {
-        sharedWebUrl: deps.publicWebUrl,
-        appsDomain: deps.deployAppsDomain,
-        appsSignIn: deps.appsSignIn,
-      }),
+    appUrl,
+    hasOwnAddress: (d) => hasOwnAddress(d, deps.deployAppsDomain, deps.appsSignIn),
     providerProfile: deps.provider.profile,
     assertShareAllowed,
     deploy,
