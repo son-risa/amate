@@ -47,9 +47,9 @@ export function pinnedAppTarget(): string {
 }
 
 export function openPinnedApp(target: string, seed: string | null = null): void {
-  if (target === page.target) return;
+  if (target === page.target && findPin(target)) return;
+  page.seed = seed ?? (target === page.target ? page.seed : null);
   page.target = target;
-  page.seed = seed;
   page.app = null;
   page.noAccess = false;
   page.renaming = null;
