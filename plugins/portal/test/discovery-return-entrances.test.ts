@@ -61,17 +61,21 @@ const named = (issuer: string, at = issuer) => ({
 
 async function outsideServices(t: TestContext) {
   const hits: string[] = [];
+  const pushed: URLSearchParams[] = [];
   const documents = new Map<string, { status: number; body: unknown }>();
   let claims: object = {};
   const server = createServer((req, res) => {
     const path = req.url!.split("?")[0]!;
-    req.resume().on("end", () => {
+    let sent = "";
+    req.on("data", (chunk) => (sent += chunk));
+    req.on("end", () => {
       const reply = (status: number, body: unknown) => {
         res.writeHead(status, { "content-type": "application/json" });
         res.end(JSON.stringify(body));
       };
       if (path.startsWith("/v1/")) return reply(200, {});
       hits.push(path);
+      if (path.endsWith("/named/par")) pushed.push(new URLSearchParams(sent));
       const document = documents.get(path);
       if (document) return reply(document.status, document.body);
       if (path.endsWith("/named/token")) return reply(200, { access_token: "made-up", id_token: idToken(claims) });
@@ -85,6 +89,10 @@ async function outsideServices(t: TestContext) {
   return {
     base,
     hits,
+    pushed,
+    answer(path: string, status: number, body: unknown) {
+      documents.set(path, { status, body });
+    },
     publish(realm: string, body: unknown, status = 200) {
       documents.set(`/${realm}/.well-known/openid-configuration`, { status, body });
     },
@@ -152,28 +160,34 @@ async function startPortal(t: TestContext, idp: string, issuer: string, env: Rec
       const [name, ...value] = line.split(";")[0]!.split("=");
       jar.set(name!, value.join("="));
     }
-    await res.arrayBuffer();
-    return { status: res.status, location: res.headers.get("location") ?? "" };
+    const page = await res.text();
+    return { page, status: res.status, location: res.headers.get("location") ?? "" };
   };
   return { visit, log: () => log };
 }
 
 type Portal = Awaited<ReturnType<typeof startPortal>>;
 
-async function signIn(portal: Portal, idp: { expect(claims: object): void }, issuer: string, returnTo = "/") {
+async function signIn(
+  portal: Portal,
+  idp: { pushed: URLSearchParams[]; expect(claims: object): void },
+  issuer: string,
+  returnTo = "/",
+) {
   const login = await portal.visit(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
   const authorize = new URL(login.location);
+  const asked = idp.pushed.at(-1) ?? authorize.searchParams;
   const now = Math.floor(Date.now() / 1000);
   idp.expect({
     iss: issuer,
     aud: "portal-client",
     sub: "U-alice",
-    nonce: authorize.searchParams.get("nonce"),
+    nonce: asked.get("nonce"),
     iat: now,
     exp: now + 600,
   });
-  const callback = await portal.visit(`/auth/callback?code=made-up&state=${authorize.searchParams.get("state")}`);
-  return { authorize: `${authorize.origin}${authorize.pathname}`, callback };
+  const callback = await portal.visit(`/auth/callback?code=made-up&state=${asked.get("state")}`);
+  return { authorize: `${authorize.origin}${authorize.pathname}`, query: [...authorize.searchParams], callback };
 }
 
 test("PRM-487: the portal signs people in and out through the endpoints its issuer's discovery document names, and refuses a wrong document", async (t) => {
@@ -216,6 +230,59 @@ test("PRM-487: the portal signs people in and out through the endpoints its issu
   assert.equal(attempt.authorize, `${secure}/named/authorize`, downgraded.log());
   const outside = downgraded.log().match(/^OUTSIDE .*$/gm);
   assert.deepEqual(outside, ["OUTSIDE https://slack.com/api/openid.connect.token"], downgraded.log());
+});
+
+test("PRM-2158: when the discovery document names a pushed authorization endpoint, the portal hands the sign-in request over there and the browser carries only its reference", async (t) => {
+  const idp = await outsideServices(t);
+  const issuer = `${idp.base}/realm`;
+  idp.publish("realm", { ...named(issuer), pushed_authorization_request_endpoint: `${issuer}/named/par` });
+  idp.answer("/realm/named/par", 201, { request_uri: "urn:made-up:1", expires_in: 60 });
+  const portal = await startPortal(t, idp.base, issuer);
+  const { authorize, query, callback } = await signIn(portal, idp, issuer);
+  assert.equal(authorize, `${issuer}/named/authorize`);
+  assert.deepEqual(query, [
+    ["client_id", "portal-client"],
+    ["request_uri", "urn:made-up:1"],
+  ]);
+  const asked = idp.pushed[0]!;
+  assert.equal(asked.get("redirect_uri"), "https://app.example.com/auth/callback");
+  assert.equal(asked.get("response_type"), "code");
+  assert.equal(asked.get("code_challenge_method"), "S256");
+  assert.ok(asked.get("code_challenge") && asked.get("scope"), asked.toString());
+  assert.equal(callback.status, 302, portal.log());
+
+  const refusals = [
+    {
+      status: 400,
+      body: { error: "invalid_request", error_description: "unknown redirect" },
+      why: "HTTP 400 invalid_request unknown redirect",
+    },
+    { status: 201, body: {}, why: "returned no request_uri" },
+  ];
+  for (const { status, body, why } of refusals) {
+    idp.answer("/realm/named/par", status, body);
+    const login = await portal.visit("/auth/login");
+    assert.equal(login.status, 502);
+    assert.equal(login.location, "");
+    assert.match(login.page, /sign you in/);
+    assert.ok(portal.log().includes(why), portal.log());
+  }
+
+  const production = {
+    NODE_ENV: "production",
+    OIDC_ALLOWED_EMAIL_DOMAIN: "example.com",
+    OIDC_PRINCIPAL_CLAIM: "email",
+  };
+  const overHttp = startPortal(t, idp.base, issuer, {
+    ...production,
+    OIDC_AUTH_ENDPOINT: "https://idp.example.test/authorize",
+    OIDC_TOKEN_ENDPOINT: "https://idp.example.test/token",
+    OIDC_USERINFO_ENDPOINT: "https://idp.example.test/userinfo",
+    OIDC_JWKS_URI: "https://idp.example.test/keys",
+  });
+  await assert.rejects(overHttp, /must be https .*\/named\/par\n.*refusing to start: 1 misconfiguration/s);
+  const blank = startPortal(t, idp.base, "https://slack.com", { ...production, OIDC_TOKEN_ENDPOINT: "" });
+  await assert.rejects(blank, /OIDC endpoint must be https .*network: \n.*refusing to start: 1 misconfiguration/s);
 });
 
 test("PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app", async (t) => {

@@ -2302,6 +2302,19 @@
       ]
     }
   ],
+  "PRM-2158": [
+    {
+      "en": "When the issuer's discovery document names a pushed authorization endpoint, the portal sends the sign-in request there itself and redirects the browser to the authorize endpoint with only the client id and the reference it got back;",
+      "ja": "サインインの相手の案内に、中身を先に受け取る口（pushed authorization endpoint）が書いてあれば、ポータルはサインインの頼みの中身をそこへ直に送り、ブラウザには client の番号と、返ってきた参照の番号だけを持たせて authorize のエンドポイントへ送り出す。",
+      "held": ["par-request-stays-in-the-browser"],
+      "uncounted": "one function, authorizeLocation, builds the address the browser is sent to, and the test compares the whole list of its parameters"
+    },
+    {
+      "en": "when that endpoint refuses or returns no reference, the sign-in does not start and a 502 error page is shown",
+      "ja": "その口が断るか参照の番号を返さなければ、サインインを始めず、502 の失敗のページを出す",
+      "held": ["par-refusal-falls-back-to-the-browser", "par-missing-reference-falls-back"]
+    }
+  ],
   "PRM-63": [
     {
       "en": "A person's Outlook mail token never reaches the computer",

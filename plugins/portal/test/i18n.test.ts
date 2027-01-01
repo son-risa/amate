@@ -97,6 +97,14 @@ const UNTRANSLATABLE_REASONS = new Map([
     "not in the catalog, so the page shows the fixed sentence; the raw text goes to the log and the denial audit row",
   ],
   [
+    "oidc.ts: `pushed authorization failed: ${answer}`",
+    "the sign-in page shows its fixed sentence; the raw text goes to the log only",
+  ],
+  [
+    "oidc.ts: `pushed authorization returned no request_uri: ${answer}`",
+    "the sign-in page shows its fixed sentence; the raw text goes to the log only",
+  ],
+  [
     "oidc.ts: `userinfo failed: HTTP ${r.status}`",
     "not in the catalog, so the page shows the fixed sentence; the raw text goes to the log and the denial audit row",
   ],

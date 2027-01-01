@@ -1669,7 +1669,7 @@
     },
     "GET /auth/login": {
       "ops": ["A-449"],
-      "promises": ["PRM-10", "PRM-11", "PRM-219", "PRM-421", "PRM-1587"]
+      "promises": ["PRM-10", "PRM-11", "PRM-219", "PRM-421", "PRM-1587", "PRM-2158"]
     },
     "GET /auth/desktop": {
       "ops": ["A-450"],
