@@ -210,7 +210,7 @@
     "src/connectors/oauth.ts": "b5c9c4ce904b2fe0eac510eba44dea8cdef0bb1bc9d99b1c82d8f74051444c7c",
     "src/core/approval-requester.ts": "42a6b2458bf039e5c3fc722773db6633a0776ee1946884666051b27a321db96b",
     "src/core/attachments.ts": "c11164e11e0b416fb20711d86015c146fce5e313ae60795785e51eecf0a6314c",
-    "src/core/orchestrator.ts": "a3fa68ecef519693bbbd9888de7bc38a5e13a86e7d2a0f08c56c754e7e319519",
+    "src/core/orchestrator.ts": "fdeabca2c3faf60460fc5af32562046b9a1881007811691d624c876d8a4d8b4f",
     "src/core/orchestrator/approvals.ts": "f674c371d4f6adfab099852d6601e5d20966ded1ea9f56693d58e89f57440650",
     "src/core/orchestrator/earlier-approvals.ts": "bbc56fc9e263f9eb83d94a5c2a11aa9d7371e72a6ba1dc935d147931def097a5",
     "src/core/orchestrator/security-screen.ts": "54bb65cc1627a82ab69abebc3c7235f0975e49a7c8b47ed0970cd26dd9fc8a65",
@@ -442,7 +442,7 @@
     "src/tenants/self-serve.ts": "2d8a90cdfd375b94804f18d1cf03407ee40c934553bc086f556314e8ef4c9bd3",
     "src/tenants/settings.ts": "ca75ce367150690e30faae44c370934cdd59d3fbe0a916214688b2958be47dfb",
     "src/tools/primitives.ts": {
-      "createToolContext": "67c74c3b2d74bf026633a04c55c36866bab9854d5c9e3612c0a5c9970acfa06c"
+      "createToolContext": "0e7273ae608bd4e004a4d12b49490811f2d01ad050768d66c536643c11a64d47"
     },
     "src/triggers/keychain-ask.ts": "9313965641c9b7f1160c2f8b872f4e00ebc259f7310c89e15d6aecba83e862bd",
     "src/triggers/run-trigger.ts": "864609f8d0f0e9f43c21e6a5a0902688446b5047ac15dc084203218377c43b0a",
