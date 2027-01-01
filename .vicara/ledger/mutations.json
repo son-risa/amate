@@ -2930,6 +2930,18 @@
     "by": "hand, 2026-10-02"
   },
   {
+    "id": "microsoft-consent-says-what-is-missing",
+    "file": "src/api/routes/connectors.ts",
+    "find": "    if (known) inTenant(known, client);\n",
+    "replace": "",
+    "expect_red": ["TST-4958"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-18",
+    "aim": "a Microsoft app registered without its directory is refused with the setting to fix",
+    "why": "the refusal comes later, as a server error that names nothing",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "outlook-draft-then-send",
     "file": "skills-seed/outlook-mail/scripts/outlook.py",
     "find": "    return drafted(m)\n\n\ndef reply(",
@@ -3648,6 +3660,18 @@
     "aim": "full-width punctuation before a closing bracket is stripped",
     "why": "「…」。 kept its brackets because the trailing 。 hid the closing one",
     "by": "hand, 2026-10-07"
+  },
+  {
+    "id": "title-strips-full-width-colon",
+    "file": "src/agent/session-title-prompt.ts",
+    "find": "/[\\s.,;:!。、．，；：！]+$/",
+    "replace": "/[\\s.,;:!。、！]+$/",
+    "expect_red": ["TST-4944"],
+    "runner": "core:room-and-computer-entrances",
+    "promise": "PRM-78",
+    "aim": "every full-width counterpart of the stripped Latin punctuation is stripped",
+    "why": "a title asked for in Japanese keeps its trailing ：, ；, ， or ．",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "title-brackets-only-when-paired",
@@ -22056,6 +22080,18 @@
     "aim": "a Gmail thread that answers 404 is treated as gone",
     "why": "a deleted Gmail thread would fail every pass instead of closing",
     "by": "hand, 2026-11-20"
+  },
+  {
+    "id": "gmail-refused-token-as-gone",
+    "file": "src/loops/verdict/fetch.ts",
+    "find": "    return error.status === 404 ? \"The conversation is no longer available in Gmail.\" : undefined;",
+    "replace": "    return error.status === 404 || error.status === 401 ? \"The conversation is no longer available in Gmail.\" : undefined;",
+    "expect_red": ["TST-5078"],
+    "runner": "core:outside-source-and-secret-entrances",
+    "promise": "PRM-144",
+    "aim": "a Gmail token the mail service refuses is raised as a failure, not taken for a deleted conversation",
+    "why": "a person whose Gmail sign-in expired would see their open conversations closed as gone",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "core-env-drops-app-role",

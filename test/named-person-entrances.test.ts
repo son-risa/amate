@@ -173,7 +173,8 @@ test("PRM-18: consent and token refresh for Microsoft go to the directory the ap
   for (const wrong of [undefined, "common", "organizations", "consumers"]) {
     await register(wrong);
     const refused = await consent();
-    assert.notEqual(refused.status, 200, `${wrong}: ${JSON.stringify(refused.json)}`);
+    assert.deepEqual([refused.status, refused.json.error], [501, "oauth_not_configured"], JSON.stringify(refused.json));
+    assert.match(refused.json.message, /tenant|directory/i);
     assert.equal(refused.json.authorizeUrl, undefined);
     assert.deepEqual([(await audited("connector.oauth.start")).includes(person), outside], [false, []]);
   }

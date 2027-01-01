@@ -38,7 +38,7 @@ export function titleUserPrompt(transcript: string): string {
 }
 
 export const MAX_TITLE_CHARS = 60;
-const TRAILING_PUNCTUATION = /[\s.,;:!。、！]+$/;
+const TRAILING_PUNCTUATION = /[\s.,;:!。、．，；：！]+$/;
 
 export function sanitizeTitle(out = ""): string | undefined {
   let t = (out.trim().split("\n")[0] ?? "").trim();

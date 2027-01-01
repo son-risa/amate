@@ -51,7 +51,7 @@
     - 検査 TST-1265 `test/oauth.test.ts` `only a lowercase host name such as graph.microsoft.com is canonical`
     - 検査 TST-5021 `test/connection-and-sent-mail-entrances.test.ts`
     - 検査 TST-5022 `test/connection-and-sent-mail-entrances.test.ts` `PRM-21: a per-user MCP server never sends a mail token, however the mail host is spelled`
-  - PRM-63 人のメールのトークンはコンピューターに届かない。メールブローカーは、持ち主のためにだけ、読むこと・下書きを書くこと・下書きを送ることを通し、呼び出しをすべて記録し、部屋に許したメールコネクタはその部屋に渡さない（AMATE）—— 変異 16 本、升 GRD-1・GRD-2・GRD-4・GRD-5・GRD-6
+  - PRM-63 人の Outlook のメールのトークンはコンピューターに届かない（Gmail のトークンは、本人だけの会話のコンピューターには届く）。メールブローカーは、持ち主のためにだけ、読むこと・下書きを書くこと・下書きを送ることを通し、呼び出しをすべて記録し、部屋に許したメールコネクタはその部屋に渡さない（AMATE）—— 変異 16 本、升 GRD-1・GRD-2・GRD-4・GRD-5・GRD-6
     - 検査 TST-327 `test/mail-broker.test.ts` `the mail broker reads mail and writes drafts with the owner's token`
     - 検査 TST-328 `test/mail-broker.test.ts` `the mail broker refuses to send anything but a draft`
     - 検査 TST-329 `test/mail-broker.test.ts` `the mail broker changes a draft only after Graph says it is a draft`
@@ -150,7 +150,7 @@
       - 検査 TST-5077 `test/outside-source-and-secret-entrances.test.ts` `PRM-59: a Gmail item that was replied to outside the inbox is closed`
   - **REQ-7 Outlook を組織のディレクトリに委任の OAuth でつなぐ**（AMATE）
     - 面: `oauth:microsoft`
-    - PRM-18 Microsoft の同意とトークン更新は、app が登録されているディレクトリに向かう（AMATE）—— 変異 3 本、升 GRD-6
+    - PRM-18 Microsoft の同意とトークン更新は、app が登録されているディレクトリに向かう（AMATE）—— 変異 4 本、升 GRD-6
       - 検査 TST-309 `test/oauth.test.ts` `microsoft consent, exchange and refresh go to the directory the app is registered in`
       - 検査 TST-310 `test/oauth.test.ts` `microsoft without the directory ID refuses instead of sending consent to a placeholder`
       - 検査 TST-313 `test/oauth.test.ts` `microsoft refuses a multi-tenant alias`
@@ -1764,7 +1764,7 @@
   - **REQ-86 受信箱のカードは、待っている話への本人の新しい返事でだけ閉じ、古い返事や別の会話や読めなかった元では閉じない**（上流）
     - PRM-143 関係の無い会話や、他の元で起きたことは、カードの出来事として積まない（上流）—— 変異 1 本
       - 検査 TST-573 `test/inbox-realtime.test.ts` `events in unrelated conversations or other sources queue nothing`
-    - PRM-144 元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、次の判定では読み直さない。認証の失敗は元が消えた扱いにせず、失敗として上げる（上流）—— 変異 3 本、升 GRD-6
+    - PRM-144 元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、検索に出なくなった後の次の判定では読み直さない。ただし Slack のチャンネルのスレッドは、約 2 時間ごとにもう一度見に行く。検索が失敗している間は、最後に終わりまで動いた判定の後に 2 時間ごとの番が来た項目を、判定のたびに見に行き、元のサービスが回数の制限を返したときは、どの項目も見に行かない。認証の失敗は元が消えた扱いにせず、失敗として上げる（上流）—— 変異 4 本、升 GRD-6
       - 検査 TST-575 `test/inbox-pass.test.ts` `a deleted or unreadable source skips the item without an error and stops re-reading it`
       - 検査 TST-576 `test/inbox-pass.test.ts` `Gmail reads the item's own mailbox and treats a missing thread as gone`
       - 検査 TST-5076 `test/outside-source-and-secret-entrances.test.ts`
@@ -3476,7 +3476,7 @@
       - 検査 TST-3215 `test/agent-api-discovery.test.ts` `an admin's token carrying no person's authority is shown no admin plane — matching what the gate enforces`
       - 検査 TST-3216 `test/agent-api-discovery.test.ts`
   - **REQ-433 パートナーチャットの送り手が、発言に使う MCP サーバを 1 つ名指したときは、AI は管理者が足した MCP サーバのうちその 1 つだけを使い、どの発言からの頼みかをその MCP サーバに伝える**（上流）
-    - PRM-2121 パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く（AMATE）—— 変異 5 本
+    - PRM-2121 パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバに、外の人に開いた印が付くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く（AMATE）—— 変異 5 本
       - 検査 TST-4721 `test/generic-chat-surface.test.ts` `an internal chat uses only the host-scoped connector and sends its source`
       - 検査 TST-4722 `test/generic-chat-surface.test.ts` `a guest chat uses only the host-scoped connector and sends its source`
       - 検査 TST-4936 `test/chat-and-todo-entrances.test.ts`
@@ -5334,7 +5334,7 @@
     - PRM-41 core が既定で名付けるループは、その名を読む人の言語で表示する（AMATE）—— 変異 1 本、升 GRD-3
       - 検査 TST-32 `plugins/web-ui/test/i18n.test.ts`
       - 検査 TST-127 `plugins/web-ui/test/i18n.test.ts` `the inbox's default mail loop shows its name in the reader's language`
-    - PRM-78 会話の自動の題は、人が書く言語で求め、それを囲む日本語の括弧と全角の句読点も、ラテン文字のものと同じく取り除く（AMATE）—— 変異 5 本、升 GRD-3
+    - PRM-78 会話の自動の題は、人が書く言語で求め、それを囲む日本語の括弧と全角の句読点も、ラテン文字のものと同じく取り除く（AMATE）—— 変異 6 本、升 GRD-3
       - 検査 TST-402 `test/session-title.test.ts` `titles follow the language the person writes in, and a Japanese title survives the cleanup`
       - 検査 TST-4943 `test/room-and-computer-entrances.test.ts`
       - 検査 TST-4944 `test/room-and-computer-entrances.test.ts` `PRM-78: a conversation's title is asked for in the person's language, and Japanese brackets and 。！、 are stripped like Latin ones`

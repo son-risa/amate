@@ -11,6 +11,7 @@ import {
   codeChallengeS256,
   type AccountType,
   ACCOUNT_TYPES,
+  inTenant,
   isAccountType,
   keychainRowPath,
   oauthCallbackUrl,
@@ -387,10 +388,13 @@ interface OAuthStart {
 
 async function oauthAuthorizeUrl(ctx: ApiCtx, start: OAuthStart): Promise<string | null> {
   const { provider, principalId, redirectUri, accountType, returnTo, consentLinkId } = start;
+  const known = oauthProvider(provider);
   let client;
   try {
     client = await ctx.deps.resolveClient(provider, { accountType });
+    if (known) inTenant(known, client);
   } catch (e) {
+    reportFailure("connectors: oauth start", e);
     sendJson(ctx.res, 501, { error: "oauth_not_configured", message: errMessage(e) });
     return null;
   }
@@ -398,7 +402,7 @@ async function oauthAuthorizeUrl(ctx: ApiCtx, start: OAuthStart): Promise<string
     sendJson(ctx.res, 400, { error: "redirect_not_allowed", message: "redirectUri is not registered for this client" });
     return null;
   }
-  const codeVerifier = oauthProvider(provider)?.pkce ? generateCodeVerifier() : undefined;
+  const codeVerifier = known?.pkce ? generateCodeVerifier() : undefined;
   const state = await ctx.deps.oauthFlows.start({
     provider,
     principalId,
