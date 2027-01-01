@@ -97,9 +97,12 @@ export async function authorizeLocation(
     { headers: { accept: "application/json" } },
   );
   const json = await readJson(r, "pushed authorization endpoint");
-  if (!r.ok) throw new Error(`pushed authorization failed: HTTP ${r.status} ${String(json.error ?? "")}`.trim());
+  const answer = [`HTTP ${r.status}`, json.error, json.error_description].filter(Boolean).join(" ");
+  if (!r.ok) throw new Error(`pushed authorization failed: ${answer}`);
   const requestUri = json.request_uri;
-  if (typeof requestUri !== "string" || !requestUri) throw new Error("pushed authorization returned no request_uri");
+  if (typeof requestUri !== "string" || !requestUri) {
+    throw new Error(`pushed authorization returned no request_uri: ${answer}`);
+  }
   const u = new URL(cfg.authEndpoint);
   u.searchParams.set("client_id", cfg.clientId);
   u.searchParams.set("request_uri", requestUri);

@@ -252,7 +252,11 @@ test("PRM-2158: when the discovery document names a pushed authorization endpoin
   assert.equal(callback.status, 302, portal.log());
 
   const refusals = [
-    { status: 400, body: { error: "invalid_request" }, why: "HTTP 400 invalid_request" },
+    {
+      status: 400,
+      body: { error: "invalid_request", error_description: "unknown redirect" },
+      why: "HTTP 400 invalid_request unknown redirect",
+    },
     { status: 201, body: {}, why: "returned no request_uri" },
   ];
   for (const { status, body, why } of refusals) {
@@ -264,16 +268,21 @@ test("PRM-2158: when the discovery document names a pushed authorization endpoin
     assert.ok(portal.log().includes(why), portal.log());
   }
 
-  const overHttp = startPortal(t, idp.base, issuer, {
+  const production = {
     NODE_ENV: "production",
     OIDC_ALLOWED_EMAIL_DOMAIN: "example.com",
     OIDC_PRINCIPAL_CLAIM: "email",
+  };
+  const overHttp = startPortal(t, idp.base, issuer, {
+    ...production,
     OIDC_AUTH_ENDPOINT: "https://idp.example.test/authorize",
     OIDC_TOKEN_ENDPOINT: "https://idp.example.test/token",
     OIDC_USERINFO_ENDPOINT: "https://idp.example.test/userinfo",
     OIDC_JWKS_URI: "https://idp.example.test/keys",
   });
   await assert.rejects(overHttp, /must be https .*\/named\/par\n.*refusing to start: 1 misconfiguration/s);
+  const blank = startPortal(t, idp.base, "https://slack.com", { ...production, OIDC_TOKEN_ENDPOINT: "" });
+  await assert.rejects(blank, /OIDC endpoint must be https .*network: \n.*refusing to start: 1 misconfiguration/s);
 });
 
 test("PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app", async (t) => {

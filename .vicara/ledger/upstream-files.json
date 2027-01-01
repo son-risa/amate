@@ -43,7 +43,7 @@
       "openAdminLogin": "e547be73cee49050a8329ddf9e86a5759d8366e0aeb2b4e104b8d3885f74d8a6"
     },
     "plugins/portal/src/canonical.ts": "c3fb91804367c135b520afe2cb17e8417d2597075555ca4e46f509c0115d33b6",
-    "plugins/portal/src/index.ts": "e06f56444aaa3a6e352cbf72f9696f9b525619d046d59025e79c2b7ca51b06ee",
+    "plugins/portal/src/index.ts": "9fa14efb945cdde821ac6e9c3784506f7f7f2c79bfaacfb81bf9337103fb8de3",
     "plugins/portal/src/oidc.ts": {
       "verifyIdToken": "3ca76719da89fb95fd7c58197d978d70c927da1ff73c1d0d83d94b22c49dcf5a"
     },

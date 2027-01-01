@@ -2135,8 +2135,9 @@ export function bootChecks(): void {
     }
     const brokerOrigin =
       AUTH_BROKER_UPSTREAM && isPrivateNetworkUrl(AUTH_BROKER_UPSTREAM) ? originOf(AUTH_BROKER_UPSTREAM) : "";
-    for (const ep of [OIDC.tokenEndpoint, OIDC.userinfoEndpoint, OIDC.jwksUri, OIDC.parEndpoint]) {
-      if (ep && !ep.startsWith("https://") && !(brokerOrigin && originOf(ep) === brokerOrigin)) {
+    const serverEndpoints = [OIDC.tokenEndpoint, OIDC.userinfoEndpoint, OIDC.jwksUri];
+    for (const ep of OIDC.parEndpoint ? [...serverEndpoints, OIDC.parEndpoint] : serverEndpoints) {
+      if (!ep.startsWith("https://") && !(brokerOrigin && originOf(ep) === brokerOrigin)) {
         problems.push(`OIDC endpoint must be https unless it is the built-in broker on the private network: ${ep}`);
       }
     }
