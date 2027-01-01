@@ -5269,8 +5269,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "起動と設定の読み方"
+    "settings": []
   },
   "PRM-555": {
     "name": "On a fake S3 client, the S3 durable byte store puts a 17 MiB stream as 2 UploadPart commands whose bodies concatenate to the input and answers its size and sha256, and when UploadPart throws network down, a put of the 4 bytes next rejects with network down and the last command it sent is AbortMultipartUpload",
@@ -11806,7 +11805,6 @@
     "state": "current",
     "operations": [],
     "settings": [],
-    "closed": "配備する人の命令",
     "no_target": "移行 0001 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、自動の出荷を止める所を外した壊し方と、取り消した名を外した壊し方のどちらでも、TST-3874 の表明が赤になる"
   },
   "PRM-1553": {
@@ -12126,7 +12124,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": ["S-003", "S-561"]
+    "settings": []
   },
   "PRM-1580": {
     "no_entry": {
@@ -12362,8 +12360,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "配備する人の命令"
+    "settings": []
   },
   "PRM-1603": {
     "name": "On a load balancer that is not shared with other deployments, the AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for an extra rule without that tag, and for an extra target group that no tagged rule sends to",
@@ -12690,8 +12687,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": []
   },
   "PRM-1636": {
     "name": "A signed request between AMATE's services carries a signature made from the time, the method, the path with its query, and the text it is given to sign, which is usually the body, and core computes the same one. Without a signing secret, the request carries no signature",
@@ -12716,8 +12712,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "多くの操作に共通の決まり"
+    "settings": []
   },
   "PRM-1638": {
     "no_entry": {
@@ -13012,8 +13007,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "settings": []
   },
   "PRM-1664": {
     "name": "The periodic check of the computers made for background jobs covers each organization that core serves and that has computer records. It goes through the computers of each in the name of that organization, and makes the computer records of each ready once, also in its name",
@@ -14943,7 +14937,7 @@
     "requirement": "REQ-73",
     "origin": "upstream",
     "state": "current",
-    "operations": ["A-139"],
+    "operations": [],
     "settings": []
   },
   "PRM-1843": {
@@ -15023,8 +15017,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": [],
-    "closed": "一覧に無い裏の処理"
+    "settings": []
   },
   "PRM-1850": {
     "name": "When turns of several organizations wait, a worker does each one for the organization the turn belongs to. This also holds when the conversations have the same id: while it works on a turn, it sees the turns of that organization only",

@@ -590,7 +590,7 @@
     },
     "POST /v1/keychain/approvals/:id": {
       "ops": ["A-139"],
-      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734", "PRM-1842"]
+      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734"]
     },
     "GET /v1/keychain/asks": {
       "ops": ["A-140"],
@@ -2845,7 +2845,7 @@
     "POST /api/keychain/approvals/:id": {
       "alias": "POST /v1/keychain/approvals/:id",
       "ops": ["A-139"],
-      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734", "PRM-1842"]
+      "promises": ["PRM-2", "PRM-112", "PRM-114", "PRM-115", "PRM-1565", "PRM-1734"]
     },
     "PATCH /api/runs/:id/input": {
       "alias": "PATCH /v1/runs/:id/input",

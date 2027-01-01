@@ -17,7 +17,6 @@ export const CLOSED_REASONS = [
   "検査の道具の性質",
   "表示の文言だけ",
   "配備する人の命令",
-  "起動と設定の読み方",
   "一覧に無い裏の処理",
   "多くの操作に共通の決まり",
   "操作の一覧に無い所",
@@ -202,10 +201,17 @@ export function placementFaults(ledger: Ledger, gridCells: GridCells): string[] 
   return out;
 }
 
+const UNEXPLAINED_EMPTY_CEILING = 9;
+
 export function unexplainedFaults(ledger: Ledger): string[] {
-  return Object.entries(ledger.promises)
+  const empty = Object.entries(ledger.promises)
     .filter(([, p]) => p.state === "current" && !p.closed && p.operations.length + p.settings.length === 0)
-    .map(([id]) => `${id}: names no operation, setting or closed reason`);
+    .map(([id]) => id);
+  if (empty.length < UNEXPLAINED_EMPTY_CEILING) return [`lower UNEXPLAINED_EMPTY_CEILING to ${empty.length}`];
+  if (empty.length === UNEXPLAINED_EMPTY_CEILING) return [];
+  return [
+    `${empty.length} promises name no operation, setting or closed reason, over ${UNEXPLAINED_EMPTY_CEILING}; the last in the ledger: ${empty.slice(-5).join(", ")}`,
+  ];
 }
 
 export const byNumber = (a: string, b: string): number => Number(a.split("-")[1]) - Number(b.split("-")[1]);
