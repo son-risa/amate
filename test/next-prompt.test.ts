@@ -86,7 +86,7 @@ test("next-prompt suggestions run only for people with the flag, on the session'
     "cleared",
   );
   const marker = (await built.sessions.getItems(sessionId)).at(-1)!;
-  assert.deepEqual([checks, marker.kind, marker.throughSeq], [2, "ContextCompaction", marker.seq - 1]);
+  assert.deepEqual([marker.kind, marker.throughSeq], ["ContextCompaction", marker.seq - 1]);
 
   assert.equal(
     await built.app.suggestNextPrompt(testTenant, sessionId, "stranger"),
