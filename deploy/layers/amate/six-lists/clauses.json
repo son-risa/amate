@@ -2818,23 +2818,23 @@
   ],
   "PRM-215": [
     {
-      "en": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits and has set their model access to one provider",
+      "en": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits and has set their model access to one provider,",
       "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、",
       "held": ["personal-one-provider-reads-both"]
     },
     {
-      "en": "or has selected a model in the web chat;",
-      "ja": "Web の会話でモデルを選んでいれば、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、",
+      "en": "or if they wrote the request and its model was fixed, by their selection in the chat or by the organization's model for helpers in a helper's chat;",
+      "ja": "本人が書いた求めでモデルが決まっていれば（会話で本人が選んだか、手伝いの AI の会話で組織が手伝い用のモデルを決めている）、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、",
       "held": ["personal-picked-model-swapped"]
     },
     {
-      "en": "when the person has set it to both providers and selected no model, the request goes on with the person's own key for the other provider, and the organization's model key is not passed;",
-      "ja": "両方の提供元を使うと決めていてモデルを選んでいなければ、もう片方の提供元の本人のモデルの鍵で続き、組織のモデルの鍵は渡らず、",
+      "en": "otherwise the request goes on with the person's own key for the other provider if they hold one, and the organization's model key is not passed;",
+      "ja": "そうでなければ、もう片方の提供元の本人のモデルの鍵があればそれで続き、組織のモデルの鍵は渡らず、",
       "held": ["personal-both-providers-stops"]
     },
     {
-      "en": "a request that selected a model the person's own key cannot use, a request that selected a mechanism that cannot be combined with the models of the person's own key's provider even among allowed AI-running mechanisms, and a request that selected a model the organization removed are refused;",
-      "ja": "本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、",
+      "en": "a request that selected a model the person's own key cannot use and a request that selected a model the organization removed are refused;",
+      "ja": "本人のモデルの鍵で使えないモデルを選んだ求め・組織が外したモデルを選んだ求めは断られ、",
       "held": [],
       "unheld": "no break is written for these refusals; TST-5103 sends a request with a model the key cannot use and one with a model the organization removed, and checks that both are refused"
     },

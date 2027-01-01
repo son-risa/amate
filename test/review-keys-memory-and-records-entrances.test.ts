@@ -327,6 +327,17 @@ test("PRM-215: a turn on a person's own key never moves to another key, and unus
   const queued = await submit("U1", "gpt-5.6-terra", { async: true });
   const picked = await submit("U2", "claude-sonnet-5", { async: true });
   const unpicked = await submit("U2", undefined, { async: true });
+  const { sessions } = own.built;
+  const [parent, helper] = await Promise.all(
+    ["parent", "helper"].map((name) =>
+      sessions.getOrCreateByThread(`web:U2:${name}-${randomUUID()}`, "dm", personalScope("U2")),
+    ),
+  );
+  for (const session of [parent!, helper!]) await sessions.addParticipant(session.id, "U2");
+  await sessions.setParentSession(helper!.id, parent!.id);
+  await config.setPurposeRuntime("subagent", { modelId: "claude-sonnet-5" });
+  const conversation = { kind: "dm", threadRef: helper!.threadRef };
+  const inHelper = await submit("U2", undefined, { async: true, conversation });
   assert.ok(queued.json.runId, JSON.stringify(queued.json));
   const dropped = await own.signed("U1", "POST", "/v1/user-model-auth/disconnect", {
     principalId: "U1",
@@ -339,14 +350,17 @@ test("PRM-215: a turn on a person's own key never moves to another key, and unus
   const finished = await own.built.runs.waitFor(queued.json.runId, 10_000);
   assert.equal(finished.status, "failed", JSON.stringify(finished.result));
   assert.match(JSON.stringify(finished.result), /personal AI account is unavailable/);
-  const unserved = await own.built.runs.waitFor(picked.json.runId, 10_000);
-  assert.match(JSON.stringify(unserved.result), /connected AI account cannot serve this model/);
+  for (const decided of [picked, inHelper]) {
+    const unserved = await own.built.runs.waitFor(decided.json.runId, 10_000);
+    assert.match(JSON.stringify(unserved.result), /connected AI account cannot serve this model/);
+  }
   assert.equal((await own.built.runs.waitFor(unpicked.json.runId, 10_000)).status, "done");
   assert.deepEqual(
     seen.map((turn) => turn.providerKeys),
     [{ openai: "second openai words" }],
   );
   await keys.delete("U2", "openai");
+  await config.clearPurposeRuntime("subagent");
 
   await keys.setApiKey("U1", "openai", "personal openai words");
   await config.setPersonalModelAuth("U1", true, "openai");
