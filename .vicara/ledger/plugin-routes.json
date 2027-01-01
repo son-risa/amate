@@ -14,7 +14,7 @@
       "reason": "chassis の表を回す 1 つの式で 2 つの道を受ける。道ごとの行は extra に置く"
     },
     {
-      "at": "plugins/chassis/src/error-reporting.ts:212",
+      "at": "plugins/chassis/src/error-reporting.ts:211",
       "mark": "path.endsWith(\"/events\")",
       "reason": "追跡を外す要求を選ぶ判定で、道ではない"
     },
