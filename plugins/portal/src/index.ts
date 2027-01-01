@@ -112,7 +112,7 @@ import { signedHeaders, withSourceAuthNonce } from "../../chassis/src/core-clien
 import { coreClaimStore, claimOnce, ClaimStoreUnavailableError } from "../../chassis/src/claims.ts";
 import { coreEmailAdmission } from "../../chassis/src/external-members.ts";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../../chassis/src/portal-identity.ts";
-import { errMessage } from "../../chassis/src/errors.ts";
+import { errChain, errMessage } from "../../chassis/src/errors.ts";
 import { escapeHtml } from "../../chassis/src/html-escape.ts";
 import {
   json,
@@ -1869,7 +1869,7 @@ async function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): P
   try {
     location = await authorizeLocation(OIDC, { state, nonce, challenge, ...(prompt ? { prompt } : {}) });
   } catch (e) {
-    console.warn(`[portal] sign-in could not start: ${errMessage(e, "unknown")}`);
+    console.warn(`[portal] sign-in could not start: ${errChain(e)}`);
     const t = translatorFor(req.headers["accept-language"]);
     return sendHtml(res, 502, signInErrorHtml(t, htmlLang(req.headers["accept-language"]), t("sign-in failed")));
   }
@@ -2135,8 +2135,8 @@ export function bootChecks(): void {
     }
     const brokerOrigin =
       AUTH_BROKER_UPSTREAM && isPrivateNetworkUrl(AUTH_BROKER_UPSTREAM) ? originOf(AUTH_BROKER_UPSTREAM) : "";
-    for (const ep of [OIDC.tokenEndpoint, OIDC.userinfoEndpoint, OIDC.jwksUri]) {
-      if (!ep.startsWith("https://") && !(brokerOrigin && originOf(ep) === brokerOrigin)) {
+    for (const ep of [OIDC.tokenEndpoint, OIDC.userinfoEndpoint, OIDC.jwksUri, OIDC.parEndpoint]) {
+      if (ep && !ep.startsWith("https://") && !(brokerOrigin && originOf(ep) === brokerOrigin)) {
         problems.push(`OIDC endpoint must be https unless it is the built-in broker on the private network: ${ep}`);
       }
     }

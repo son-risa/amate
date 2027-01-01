@@ -263,6 +263,17 @@ test("PRM-2158: when the discovery document names a pushed authorization endpoin
     assert.match(login.page, /sign you in/);
     assert.ok(portal.log().includes(why), portal.log());
   }
+
+  const overHttp = startPortal(t, idp.base, issuer, {
+    NODE_ENV: "production",
+    OIDC_ALLOWED_EMAIL_DOMAIN: "example.com",
+    OIDC_PRINCIPAL_CLAIM: "email",
+    OIDC_AUTH_ENDPOINT: "https://idp.example.test/authorize",
+    OIDC_TOKEN_ENDPOINT: "https://idp.example.test/token",
+    OIDC_USERINFO_ENDPOINT: "https://idp.example.test/userinfo",
+    OIDC_JWKS_URI: "https://idp.example.test/keys",
+  });
+  await assert.rejects(overHttp, /must be https .*\/named\/par\n.*refusing to start: 1 misconfiguration/s);
 });
 
 test("PRM-10: sign-in returns to an app, but never to a reserved name or to the portal's own host as if it were an app", async (t) => {
