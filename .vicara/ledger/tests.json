@@ -6545,6 +6545,12 @@
     "file": "plugins/web-ui/test/apps-page.test.ts",
     "promises": ["PRM-372"]
   },
+  "TST-5202": {
+    "file": "plugins/web-ui/test/apps-page.test.ts",
+    "name": "sharing an app with anyone who has the link puts its new link on the open page",
+    "runner": "web-ui:apps-page",
+    "promises": ["PRM-14"]
+  },
   "TST-1513": {
     "file": "test/deploy-git-rw.test.ts",
     "name": "a turn's capability opens deployment git only while the turn runs and its person is still in the place it ran",

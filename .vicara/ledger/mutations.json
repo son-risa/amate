@@ -7538,6 +7538,18 @@
     "by": "hand, 2026-10-18"
   },
   {
+    "id": "app-page-keeps-the-old-link",
+    "file": "plugins/web-ui/src/apps-page.ts",
+    "find": ", { onChange: () => void reloadSharedApp(d) }",
+    "replace": "",
+    "aim": "the open page does not load the app again after its sharing changes",
+    "why": "a person who shared an app with anyone who has the link goes on copying a link that asks an outsider to sign in",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "deploy-missing-app-shows-badges",
     "file": "plugins/web-ui/src/apps-page.ts",
     "find": "    if (!appList.some((listed) => listed.id === d.id)) missingApp = d.id;\n",
