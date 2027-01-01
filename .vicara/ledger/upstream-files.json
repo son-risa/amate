@@ -210,7 +210,7 @@
     "src/connectors/oauth.ts": "b5c9c4ce904b2fe0eac510eba44dea8cdef0bb1bc9d99b1c82d8f74051444c7c",
     "src/core/approval-requester.ts": "42a6b2458bf039e5c3fc722773db6633a0776ee1946884666051b27a321db96b",
     "src/core/attachments.ts": "c11164e11e0b416fb20711d86015c146fce5e313ae60795785e51eecf0a6314c",
-    "src/core/orchestrator.ts": "3c2fcea589340e3a0ca30966f211df2b592a6772089382abf69f5a4c52be4bfd",
+    "src/core/orchestrator.ts": "94fe0dadf677a491132f2d71a7bf97748886ff4d8f8f7bd2f4b669cdaa9a4075",
     "src/core/orchestrator/approvals.ts": "f674c371d4f6adfab099852d6601e5d20966ded1ea9f56693d58e89f57440650",
     "src/core/orchestrator/earlier-approvals.ts": "bbc56fc9e263f9eb83d94a5c2a11aa9d7371e72a6ba1dc935d147931def097a5",
     "src/core/orchestrator/security-screen.ts": "54bb65cc1627a82ab69abebc3c7235f0975e49a7c8b47ed0970cd26dd9fc8a65",
@@ -234,7 +234,7 @@
     "src/delivery/web-transcript-delivery.ts": "c7f259b9e58affe0569db244dc522718cac8d9ddb85f7e896cc8a19ca9f6ee16",
     "src/deploy/aws-deploy-provider.ts": "5ec53261ef737a4bd79b1923e2bf157ef29bc0321c5fb8fe75f6b67bcc20b1ea",
     "src/deploy/deploy-service.ts": {
-      "createDeployService": "66dcc38bf0b865db9cc3ffca5a97bf81da38cb32832591fbff29dd3df0921be4"
+      "createDeployService": "41a967e30d7540ebf21ff525ff8e726a0a8b3480dfa152353beb6773b59cdd54"
     },
     "src/deploy/deploy-settings.ts": {
       "deployAppsEnv": "2067a1dc7581c3d6f6fe37a4c6c44384119d1f664d04ac4692920ac09435c425",
@@ -442,7 +442,7 @@
     "src/tenants/self-serve.ts": "2d8a90cdfd375b94804f18d1cf03407ee40c934553bc086f556314e8ef4c9bd3",
     "src/tenants/settings.ts": "ca75ce367150690e30faae44c370934cdd59d3fbe0a916214688b2958be47dfb",
     "src/tools/primitives.ts": {
-      "createToolContext": "67c74c3b2d74bf026633a04c55c36866bab9854d5c9e3612c0a5c9970acfa06c"
+      "createToolContext": "0e7273ae608bd4e004a4d12b49490811f2d01ad050768d66c536643c11a64d47"
     },
     "src/triggers/keychain-ask.ts": "9313965641c9b7f1160c2f8b872f4e00ebc259f7310c89e15d6aecba83e862bd",
     "src/triggers/run-trigger.ts": "864609f8d0f0e9f43c21e6a5a0902688446b5047ac15dc084203218377c43b0a",
@@ -468,7 +468,7 @@
     "src/webhooks/webhook-receiver.ts": {
       "createWebhookReceiver": "75ff48ed4dec240f18827078e18b68e492c89b0f0acf1ba2ae46d3d7f723e919"
     },
-    "src/wiring.ts": "39b7b7230c10580b30d0c1ab9c18cecb18cced89e060084989f2c8dcc1d77850"
+    "src/wiring.ts": "7ef4dcb812f6714dce53f539623625c364f1b7f838b61e88a4065d7e7b8e0089"
   },
   "upstream": [
     "cli/src/aws-lease.ts",

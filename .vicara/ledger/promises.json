@@ -1281,8 +1281,8 @@
   },
   "PRM-132": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "A round that is redone does not post again what has already been delivered and posts only what has not yet been posted",
@@ -1497,8 +1497,8 @@
   },
   "PRM-152": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "Trying to write under a workspace's memory/ is refused with a pointer to the memory tool, reading a memory file returns the saved memory note and not the copy inside the workspace, and the setting that does not recall memory is not broken by a detour",
@@ -1633,8 +1633,8 @@
   },
   "PRM-166": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "The time limit attached to a command is shortened to the configured maximum even if the AI asks for longer, and the signal that cancels the round is passed to the command together with the time limit",
@@ -2254,8 +2254,8 @@
   },
   "PRM-228": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "When a put-away app is restored, AMATE reapplies the app's current version before making it running, and if it cannot reapply it stays put away and unopenable even to the owner, and restoring at the same time or restoring again in succession leaves it unchanged in the running state",
@@ -2399,8 +2399,8 @@
   },
   "PRM-240": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "A skill's files are placed in the workspace when the skill is loaded and remain for the next round, the files of a put-away skill cannot be loaded, and in ordinary work (running commands, reading and writing files) AMATE does not write skill files into the workspace",
@@ -2933,8 +2933,8 @@
   },
   "PRM-286": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "The conversation status notice (a notice telling a screen watching that a conversation is running, waiting for approval or idle) says idle only once after running within one round, does not say idle even when an earlier round ends while another round is still waiting in the same conversation and says it after the last round ends, and even for a round that ended in failure says waiting for approval if an undecided approval remains in the saved record; the notice carries the conversation's number and the saved time as the time the round ended",
@@ -3272,8 +3272,8 @@
   },
   "PRM-340": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "An app that is not in use becomes stopped after the decided time and its address is detached, but with a provider that puts the box to sleep and wakes it itself it keeps the running state and the address, an app decided to be always running is not stopped, and if its box is gone it is started again",
@@ -3454,8 +3454,8 @@
   },
   "PRM-358": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how other settings are read, notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ほかの設定の読み方、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how other settings are read, notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ほかの設定の読み方、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/config.ts#loadConfig", "src/core/orchestrator.ts"] }
     },
     "name": "When the operator turns swarms off (SWARMS_ENABLED=false; other background work is not turned off, and a value that cannot be read as on or off is refused when the settings are read), a swarm message round and a person's round into a swarm child's conversation fail and end at once without calling the model, and a swarm message round writes no failure notice into the conversation and makes no sending",
@@ -3496,8 +3496,8 @@
   },
   "PRM-362": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "An app decided to be always running is not stopped by rechecking the decision just before it is put away, and an app whose decision was turned off after the put-away list was taken is not started again",
@@ -5282,8 +5282,8 @@
   },
   "PRM-556": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "With sandboxBackend local, snapshotStore s3, bucket qm-storage, region us-east-1, endpoint http://minio.internal:9000 and no s3Prefix, a put of the 20 bytes complete tool output into the tool output byte store buildApp makes for the prefix tool-output/test/ answers sizeBytes 20 and sends 3 S3 requests, each to host minio.internal at path /qm-storage/tool-output/test/<blobKey>",
@@ -5333,8 +5333,8 @@
   },
   "PRM-560": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "With a backend whose computerStatus answers a provisioned machine healthy with guestResponsive true, the tool context's computerStatus called without a sandbox id answers that status unchanged when a command on the provisioned box exits 0; when provisioning throws, it answers guestResponsive false with machine healthy and a probeError naming the error and its cause; when the command exits 127, it answers guestResponsive false with no probeError",
@@ -5347,8 +5347,8 @@
   },
   "PRM-561": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "With a fake deploy provider whose rotationDue answers true for one of two deployments, maintainDeployments calls apply once in total, returns 1, leaves the due deployment running and parks only it",
@@ -5941,8 +5941,8 @@
   },
   "PRM-622": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "With the aws sandbox backend and both idle stopping settings 0, starting background work calls sandbox maintenance within one second, passing 0 and 0",
@@ -12599,8 +12599,8 @@
   },
   "PRM-1626": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "On a deployment that serves several organizations, a skill in the deployment layer that was stored from one organization is found by another as a published skill, without a row being added to the skills table",
@@ -13589,8 +13589,8 @@
   },
   "PRM-1718": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that",
@@ -13783,8 +13783,8 @@
   },
   "PRM-1734": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "On a deployment where one Slack workspace is set up for work with people from outside, when a key asked for in a Slack thread is approved, the turn that takes the work up again runs in a group thread of a workspace that is not set up so, as the Slack thread it came from. In a channel thread of the workspace that is set up so, that turn is refused and no run is added",
@@ -14131,8 +14131,8 @@
   },
   "PRM-1766": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "When a tool call or a result is saved in the conversation, those who follow the run are told that there is something new",
@@ -15131,8 +15131,8 @@
   },
   "PRM-1860": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "Apps that nobody has used for the set time are stopped in every organization, each for the organization it belongs to, and are marked as stopped there. Apps set to be always running are left out, and where the place that runs the apps puts them to sleep by itself, core stops none",
@@ -15449,8 +15449,8 @@
   },
   "PRM-1889": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, MCP audit rows, no desktop tool, notes in the prompt, translation, personas, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行、デスクトップの道具を外したこと、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, MCP audit rows, no desktop tool, notes in the prompt, translation, personas, the web model list, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行、デスクトップの道具を外したこと、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、公開したアプリのリンク）は、この約束に触れない",
       "upstream": {
         "files": [
           "src/tools/primitives.ts#createToolContext",
@@ -15520,8 +15520,8 @@
   },
   "PRM-1895": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, how a skill's connection is looked up) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、スキルの接続先の引き方）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, how a skill's connection is looked up, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、スキルの接続先の引き方、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts", "src/core/orchestrator/turn-helpers.ts"] }
     },
     "name": "A turn that is marked as one without memory (skipMemory) recalls no notes, and no note is taken from it at its end. When such a turn has waited for an approval and is run again, it still carries the mark",
@@ -15534,8 +15534,8 @@
   },
   "PRM-1896": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "Notes are taken at the end of a turn only when a person's own message started it. None is taken from a turn of a helper session, from one that a schedule started, from one that another session's message started, or from one where AI opens the conversation",
@@ -15548,8 +15548,8 @@
   },
   "PRM-1897": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "The answer of a turn does not wait until the notes from it are taken, and neither does a later turn. When the notes have been written, a turn of the same person in another direct chat of theirs with AI can recall them",
@@ -15562,8 +15562,8 @@
   },
   "PRM-1898": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "When a person's message reaches AI inside a wrapping that says why AI was woken, the message that is handed to the memory services for their search is the one the person sent, without the wrapping",

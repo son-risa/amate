@@ -2065,6 +2065,7 @@ export function buildApp(
     deliveries,
     ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),
     deployAppsDomain: config.awsDeploy.appsDomain,
+    appsSignIn: Boolean(config.deployAppsSessionSecret),
     deployAppsReservedNames: config.deployAppsReservedNames,
     publicLinksAvailable: !!(config.awsDeploy.appsDomain && config.awsDeploy.gateSecret),
     publicWebUrl: config.publicWebUrl,

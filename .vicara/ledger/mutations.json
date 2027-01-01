@@ -254,8 +254,8 @@
   {
     "id": "share-notice-deploy-wiring",
     "file": "src/deploy/deploy-service.ts",
-    "find": "  const noticeDeps = { ...deps, ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}) };\n",
-    "replace": "  const noticeDeps = deps;\n",
+    "find": "    ...(deps.canManageEmail ? { isMemberEmail: deps.canManageEmail } : {}),\n  };\n",
+    "replace": "  };\n",
     "expect_red": ["TST-4924"],
     "runner": "core:outside-people-entrances",
     "promise": "PRM-13",
@@ -310,6 +310,54 @@
     "aim": "the app's own address is offered only when the gate that serves it is configured",
     "why": "offers a subdomain nothing serves when the gate or the session secret is missing",
     "by": "hand, 2026-10-01"
+  },
+  {
+    "id": "app-link-without-sign-in",
+    "file": "src/wiring.ts",
+    "find": "    appsSignIn: Boolean(config.deployAppsSessionSecret),\n",
+    "replace": "",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "an app that is not public is opened at its own address only when the gate can sign a person in",
+    "why": "the Open button leads to an address that cannot sign anyone in",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "app-address-settings-sign-in",
+    "file": "src/deploy/deploy-service.ts",
+    "find": "    appsSignIn: deps.appsSignIn,\n",
+    "replace": "",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "the deploy service hands on whether the gate can sign a person in, for the link and for the invitation alike",
+    "why": "a missing setting counts as able to sign in, so a service that drops it links and invites to an address nobody can open",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "public-app-link-needs-sign-in",
+    "file": "src/deploy/deploy-store.ts",
+    "find": "    appsSignIn || (d.ownerScopeId !== undefined && isPublicApp({ ownerScopeId: d.ownerScopeId, public: d.public }))",
+    "replace": "    appsSignIn",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "a public app keeps its own address where the gate has no sign-in",
+    "why": "the link of a public app leads to the web app, which asks a visitor to sign in",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "private-app-link-outside-gate",
+    "file": "src/deploy/deploy-store.ts",
+    "find": "    (own ? (appSubdomainUrlOf(d, appsDomain) ?? publicUrlOf(d.endpoint)) : undefined) ??\n",
+    "replace": "    (own ? appSubdomainUrlOf(d, appsDomain) : undefined) ??\n    publicUrlOf(d.endpoint) ??\n",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "where the address cannot sign anyone in, a private app is not linked at the host its provider reports",
+    "why": "hands out a host outside the apps domain that serves the app without asking anyone to sign in",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "web-ui-address",
