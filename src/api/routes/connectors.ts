@@ -394,6 +394,7 @@ async function oauthAuthorizeUrl(ctx: ApiCtx, start: OAuthStart): Promise<string
     client = await ctx.deps.resolveClient(provider, { accountType });
     if (known) inTenant(known, client);
   } catch (e) {
+    reportFailure("connectors: oauth start", e);
     sendJson(ctx.res, 501, { error: "oauth_not_configured", message: errMessage(e) });
     return null;
   }
