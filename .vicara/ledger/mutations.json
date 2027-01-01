@@ -7588,7 +7588,7 @@
   {
     "id": "deploy-missing-app-shows-badges",
     "file": "plugins/web-ui/src/apps-page.ts",
-    "find": "    if (!appList.some((listed) => listed.id === d.id)) missingApp = d.id;\n",
+    "find": "    if (!d.status) missingApp = d.id;\n",
     "replace": "",
     "expect_red": ["TST-1509"],
     "runner": "web-ui:apps-page",
