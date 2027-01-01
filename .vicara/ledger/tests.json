@@ -21699,7 +21699,7 @@
   },
   "TST-5206": {
     "file": "plugins/web-ui/test/meeting-write-up-failure.test.ts",
-    "name": "PRM-2160: a meeting whose write-up was refused or failed says so, with the explanation a chat gives for the person who recorded it, in both languages",
+    "name": "PRM-2160: a meeting whose write-up was refused or failed says so, with the reason for the person who recorded it, in both languages",
     "runner": "web-ui:meeting-write-up-failure",
     "promises": ["PRM-2160"]
   },

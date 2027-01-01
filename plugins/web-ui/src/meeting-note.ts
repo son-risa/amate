@@ -13,6 +13,7 @@ import { icon } from "./icons";
 import { listBackLink } from "./list-page";
 import { type MeetingLine, tidyMeetingTranscript } from "./meeting-transcript";
 import { markdown } from "./message-markdown";
+import { modelBudgetSpent } from "./model-connect";
 import { suggestedActivities } from "./suggested-activities";
 import { shareButton } from "./share-dialog";
 import { tip } from "./tooltip";
@@ -51,8 +52,11 @@ interface Note {
   writeup: string | null;
   followUps: SuggestedActivity[];
   writing: boolean;
-  writeUpFailure: FailureLike | null;
+  writeUpFailure: (FailureLike & { setupCard?: string }) | null;
 }
+
+const whyNotWrittenUp = (failure: NonNullable<Note["writeUpFailure"]>): string =>
+  failure.setupCard === "model_connect" ? modelBudgetSpent() : userFacingFailureText(failure, t);
 
 const NOTE_REFRESH_MS = 3_000;
 const SAVE_NOTES_AFTER_TYPING_PAUSE_MS = 800;
@@ -413,7 +417,7 @@ export function mountMeetingNote(
     else if (n.writing) writeup = html`<p class="meeting-empty">${t("QM is writing up the meeting…")}</p>`;
     else if (n.writeUpFailure)
       writeup = html`<p class="meeting-empty" role="alert">
-        ${t("QM couldn't write up this meeting.")} ${n.canShare ? userFacingFailureText(n.writeUpFailure, t) : nothing}
+        ${t("QM couldn't write up this meeting.")} ${n.canShare ? whyNotWrittenUp(n.writeUpFailure) : nothing}
       </p>`;
     const followUps = n.followUps.length
       ? html`<section class="meeting-followups">

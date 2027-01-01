@@ -18006,8 +18006,8 @@
     "settings": []
   },
   "PRM-2160": {
-    "name": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with, and gives the reason to the recorder only; the meeting page then shows that the meeting could not be written up, and shows the recorder the explanation that a message refused or failed in the same way gets in a chat",
-    "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には、会話の発言が同じ断られ方や失敗をしたときと同じ説明も出す",
+    "name": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with, and gives the reason to the recorder only; the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
+    "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
     "requirement": "REQ-42",
     "origin": "amate",
     "state": "current",

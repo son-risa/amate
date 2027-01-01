@@ -1,5 +1,4 @@
 import { reportBackendError } from "../../../plugins/chassis/src/error-reporting.ts";
-import type { FailureLike } from "../../../plugins/chassis/src/failure-copy.ts";
 import { parseSuggestedActivities } from "../../../plugins/chassis/src/suggested-activities.ts";
 import { overheardItem } from "../../agent/replay.ts";
 import { isValidCapabilityTimezone } from "../../auth/capability-token.ts";
@@ -399,13 +398,19 @@ function heardLine(item: Pick<Item, "seq" | "externalId" | "body" | "text"> | He
   };
 }
 
-function writeUpFailure(stopped: Run | null, own: boolean): FailureLike | null {
+function writeUpFailure(stopped: Run | null, own: boolean) {
   const result = stopped?.result;
   if (!stopped || !isTerminal(stopped.status) || result?.reply || result?.stopped) return null;
   const status = result?.status ?? stopped.status;
   if (status !== "failed" && status !== "refused") return null;
   if (!own) return { status };
-  return { status, reason: result?.reason, refusalKind: result?.refusalKind, errorCode: result?.errorCode };
+  return {
+    status,
+    reason: result?.reason,
+    refusalKind: result?.refusalKind,
+    errorCode: result?.errorCode,
+    setupCard: result?.setupCard,
+  };
 }
 
 async function meetingView(ctx: ApiCtx, opened: Opened, transcript: Promise<Item[]>) {

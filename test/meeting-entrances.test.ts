@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { createServer } from "../src/api/server.ts";
-import { NonRetryableTurnError, RefusedTurnError } from "../src/core/turn-error.ts";
+import { NonRetryableTurnError, ProviderTurnError, RefusedTurnError } from "../src/core/turn-error.ts";
 import { isOverheard } from "../src/sessions/items.ts";
 import { personalScope } from "../src/types.ts";
 import { portalSigner, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
@@ -325,9 +325,16 @@ test("PRM-1131: PUT /v1/web/meetings/:id/notes answers 400 when notes is not tex
 });
 
 test("PRM-2160: When the turn that writes the meeting up is refused or fails, GET /v1/web/meetings/:id says so to everyone who can read the meeting and gives the reason only to the person who recorded it", async () => {
-  for (const [thrown, status] of [
-    [new RefusedTurnError("The organization does not allow this model."), "refused"],
-    [new NonRetryableTurnError("made-up words of the failure"), "failed"],
+  const spent = "This workspace has used up its included model budget. Connect your own Claude or ChatGPT account";
+  for (const [thrown, status, reason, more] of [
+    [new RefusedTurnError("made-up refusal"), "refused", "made-up refusal", {}],
+    [new NonRetryableTurnError("made-up failure"), "failed", "made-up failure", {}],
+    [
+      new ProviderTurnError("made-up words", { code: "model_budget", retryable: false, raw: "made-up words" }),
+      "refused",
+      spent,
+      { refusalKind: "model_budget", setupCard: "model_connect" },
+    ],
   ] as const) {
     writeUp = thrown;
     const id = await newMeeting();
@@ -335,12 +342,12 @@ test("PRM-2160: When the turn that writes the meeting up is refused or fails, GE
     assert.equal((await note("alice", id)).json.writeUpFailure, null);
     assert.equal((await stop("alice", id)).status, 202);
     await built.runs.waitFor((await stored(id)).stopRunId!, 20_000);
-    const seen = async (person: string) => {
-      const { json } = await note(person, id);
-      return [json.writing, json.writeup, json.writeUpFailure];
-    };
-    assert.deepEqual(await seen("alice"), [false, null, { status, reason: thrown.message }]);
-    assert.deepEqual(await seen("dana"), [false, null, { status }]);
+    const told = (await note("alice", id)).json;
+    assert.deepEqual([told.writing, told.writeup], [false, null]);
+    const { reason: said, ...rest } = told.writeUpFailure;
+    assert.ok(said.startsWith(reason), said);
+    assert.deepEqual(rest, { status, ...more });
+    assert.deepEqual((await note("dana", id)).json.writeUpFailure, { status });
   }
   const written = await newMeeting();
   await writtenUp(written, READABLE);

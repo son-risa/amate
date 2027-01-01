@@ -1042,9 +1042,9 @@
   - PRM-2119 alice は画面から、自分が録音した会議にメモを書け、会議をそのメモとともに開ける。会議を共有されていない bob は、開こうとしても、メモを書こうとしても 404 not_found になり、何も書かれない。alice として見ている管理者が開こうとすると 404 meetings_disabled になる（AMATE）—— 変異 5 本
     - 検査 TST-4611 `test/outside-entrances.test.ts`
     - 検査 TST-4719 `test/outside-entrances.test.ts` `a person opens their own recorded meeting and keeps notes on it, and nobody else does`
-  - PRM-2160 録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には、会話の発言が同じ断られ方や失敗をしたときと同じ説明も出す（AMATE）—— 変異 5 本
+  - PRM-2160 録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す（AMATE）—— 変異 7 本
     - 検査 TST-5205 `test/meeting-entrances.test.ts` `PRM-2160: When the turn that writes the meeting up is refused or fails, GET /v1/web/meetings/:id says so to everyone who can read the meeting and gives the reason only to the person who recorded it`
-    - 検査 TST-5206 `plugins/web-ui/test/meeting-write-up-failure.test.ts` `PRM-2160: a meeting whose write-up was refused or failed says so, with the explanation a chat gives for the person who recorded it, in both languages`
+    - 検査 TST-5206 `plugins/web-ui/test/meeting-write-up-failure.test.ts` `PRM-2160: a meeting whose write-up was refused or failed says so, with the reason for the person who recorded it, in both languages`
     - 検査 TST-5207 `test/meeting-entrances.test.ts`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2

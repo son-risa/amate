@@ -21,7 +21,7 @@ const note = {
 };
 const refused = { status: "refused", reason: "The organization does not allow this model." };
 
-test("PRM-2160: a meeting whose write-up was refused or failed says so, with the explanation a chat gives for the person who recorded it, in both languages", async (t) => {
+test("PRM-2160: a meeting whose write-up was refused or failed says so, with the reason for the person who recorded it, in both languages", async (t) => {
   let shown: object = {};
   const env = await browserEnv({ fetch: async () => Response.json({ ...note, ...shown }) });
   t.after(env.close);
@@ -48,7 +48,12 @@ test("PRM-2160: a meeting whose write-up was refused or failed says so, with the
     "QM couldn't write up this meeting.",
   );
   assert.equal(await alertOf({ canShare: true, writeUpFailure: null }), undefined);
+  const spent = { status: "refused", reason: "made-up words with a link to Settings", setupCard: "model_connect" };
   localStorage.setItem("language", "ja");
   refreshLanguage();
   assert.equal(await alertOf(own), `QM はこの会議のまとめを書けませんでした。 ${refused.reason}`);
+  assert.equal(
+    await alertOf({ canShare: true, writeUpFailure: spent }),
+    "QM はこの会議のまとめを書けませんでした。 このワークスペースは、含まれるモデルの予算を使い切りました。",
+  );
 });

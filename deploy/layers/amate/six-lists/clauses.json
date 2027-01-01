@@ -2825,13 +2825,17 @@
     {
       "en": "and gives the reason to the recorder only;",
       "ja": "理由は録音した人にだけ返す。",
-      "held": ["meeting-write-up-reason-to-attendee"],
+      "held": ["meeting-write-up-reason-to-attendee", "meeting-write-up-setup-card-dropped"],
       "uncounted": "meetingView builds the one answer that carries the reason, and the calls that read a meeting for a person go through it"
     },
     {
-      "en": "the meeting page then shows that the meeting could not be written up, and shows the recorder the explanation that a message refused or failed in the same way gets in a chat",
-      "ja": "会議の画面は、まとめを書けなかったことを出し、録音した人には、会話の発言が同じ断られ方や失敗をしたときと同じ説明も出す",
-      "held": ["meeting-page-silent-on-failure", "meeting-page-drops-the-explanation"]
+      "en": "the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
+      "ja": "会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
+      "held": [
+        "meeting-page-silent-on-failure",
+        "meeting-page-drops-the-explanation",
+        "meeting-page-prints-the-budget-reason"
+      ]
     }
   ]
 }
