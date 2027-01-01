@@ -55,11 +55,7 @@ function pinTitle(pin: AppPinRow): string {
   return pin.title;
 }
 
-let pinsAskedSeq = 0;
-let pinsAppliedSeq = 0;
-
-function apply(list: PinList, seq = ++pinsAskedSeq): AppPinRow[] {
-  pinsAppliedSeq = seq;
+function apply(list: PinList): AppPinRow[] {
   pinsState.loaded = true;
   pinsState.limit = list.limit;
   pinsState.pins = list.pins.map((pin) => ({ ...pin, title: pinTitle(pin) }));
@@ -69,11 +65,8 @@ function apply(list: PinList, seq = ++pinsAskedSeq): AppPinRow[] {
 }
 
 export async function refreshPins(): Promise<void> {
-  const seq = ++pinsAskedSeq;
   try {
-    const list = await api<PinList>("/api/app-pins");
-    if (seq < pinsAppliedSeq) return;
-    apply(list, seq);
+    apply(await api<PinList>("/api/app-pins"));
   } catch (cause) {
     reportHandledError("app_pins_refresh", cause);
   }
