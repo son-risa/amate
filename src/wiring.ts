@@ -193,6 +193,7 @@ import { createWebhookReceiver, type WebhookReceiver } from "./webhooks/webhook-
 import {
   createDeployStore,
   deployTouchDebounceMs,
+  servesAppHosts,
   type PublishedApp,
   type AppDraft,
   type AppThumbnail,
@@ -2059,10 +2060,17 @@ export function buildApp(
   const isMemberEmail = async (email: string): Promise<boolean> =>
     (await vouchedInternalEmail(email)) ||
     (identity.isInternal(identity.classify(email)) && identity.externalMember(email) !== undefined);
+  const servedAppsDomain = servesAppHosts({
+    deployAppsDomain: config.awsDeploy.appsDomain,
+    deployGateSecret: config.awsDeploy.gateSecret,
+    deployAppsSessionSecret: config.deployAppsSessionSecret,
+  })
+    ? config.awsDeploy.appsDomain
+    : undefined;
   const deployService = createDeployService({
     deliveries,
     ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),
-    deployAppsDomain: config.awsDeploy.appsDomain,
+    deployAppsDomain: servedAppsDomain,
     deployAppsReservedNames: config.deployAppsReservedNames,
     publicLinksAvailable: !!(config.awsDeploy.appsDomain && config.awsDeploy.gateSecret),
     publicWebUrl: config.publicWebUrl,
@@ -2598,7 +2606,7 @@ export function buildApp(
     personaHandover,
     environments,
     deploy: deployService,
-    deployAppsDomain: config.awsDeploy.appsDomain,
+    deployAppsDomain: servedAppsDomain,
     isMemberEmail,
     idpAccounts,
     defaultLanguage: config.defaultLanguage,

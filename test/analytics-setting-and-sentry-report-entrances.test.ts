@@ -188,6 +188,12 @@ test("PRM-67: the error and timing reports the program sends to Sentry carry no 
   assert.doesNotMatch(JSON.stringify(sentry.events), /private/);
   assert.doesNotMatch(JSON.stringify(sentry.transactions), /private/);
   assert.doesNotMatch(JSON.stringify(sentry.headers), /private/);
+
+  const unnamed = await serving(t, { ...sentry.env, ORG_ID: "private-org" });
+  breakLiveRelease(unnamed, "private-pointer-words");
+  assert.equal((await unnamed.page(person, "/", { org: "private-org" })).status, 503);
+  await settle(() => releaseEvents(sentry.events).length >= 2);
+  assert.doesNotMatch(JSON.stringify(sentry.events), /private/);
 });
 
 test("PRM-1103: with SENTRY_TRACES_SAMPLE_RATE absent, 5 or 0 the program sends no transaction, still sends its 3 errors and exits 0", async (t) => {

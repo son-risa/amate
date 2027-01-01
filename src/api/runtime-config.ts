@@ -373,10 +373,13 @@ export async function turnModelRefusal(
   const modelCredentials = deps.modelCredentials && { ...deps.modelCredentials, availability: async () => providers! };
   let runtime: RuntimeChoice;
   let pickerModels: string[];
+  let allowlist: string[] | null;
   try {
-    [runtime, { models: pickerModels }] = await Promise.all([
-      resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose),
+    const conversation = req.model ? undefined : await deps.sessions.getByThread(req.conversation.threadRef);
+    [runtime, { models: pickerModels }, allowlist] = await Promise.all([
+      resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose, conversation ?? undefined),
       runtimeConfigBody({ deps: { ...deps, modelCredentials } }, scope),
+      deps.config.getWebuiModelsDurable(org),
     ]);
   } catch (error) {
     swallow("turn: runtime resolution", error);
@@ -384,5 +387,6 @@ export async function turnModelRefusal(
   }
   if (providers && !modelServiceable(runtime.modelId, providers))
     return "that model isn't available on this deployment (its provider isn't configured)";
-  return validateWebTurnModelOptions(req, pickerModels, providers);
+  const model = allowlist && !purpose ? runtime.modelId : req.model;
+  return validateWebTurnModelOptions({ ...req, model }, pickerModels, providers);
 }

@@ -198,6 +198,10 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   const choose = () => webTurn(person, `web:${person}:${randomUUID()}`, "hello", { model: dropped });
   await allow([kept, dropped]);
   await built.config.setRuntimeSelection(ORG, { modelId: kept });
+  const room = `web:${person}:${randomUUID()}`;
+  await answered(person, room, "hello", { model: dropped });
+  const resumed = await answered(person, room, "hello");
+  assert.equal(resumed.runtime?.modelId, dropped);
   await ok(person, "PUT", "/v1/runtime-config", { scopeId: `personal:${person}`, modelId: dropped });
   const covered = await picker();
   assert.deepEqual([...covered.models].sort(), [dropped, kept]);
@@ -212,12 +216,16 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   for (const modelId of stale.models)
     await answered(person, `web:${person}:${randomUUID()}`, "hello", { model: modelId });
   const ran = turns.length;
-  const refused = await choose();
-  assert.deepEqual(
-    [refused.status === 202, refused.json.reason ?? refused.json.error],
-    [false, "that model is not enabled for the web UI"],
-    refused.text,
-  );
+  const refusal = async (sent: ReturnType<typeof choose>) => {
+    const refused = await sent;
+    assert.deepEqual(
+      [refused.status === 202, refused.json.reason ?? refused.json.error],
+      [false, "that model is not enabled for the web UI"],
+      refused.text,
+    );
+  };
+  await refusal(choose());
+  await refusal(webTurn(person, `web:${person}:${randomUUID()}`, "hello"));
   assert.equal(turns.length, ran);
 
   await held(
@@ -233,6 +241,9 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     },
     { model: kept },
   );
+  const fresh = await answered(person, `web:${person}:${randomUUID()}`, "hello");
+  assert.equal(fresh.runtime?.modelId, kept);
+  await refusal(webTurn(person, room, "hello"));
 });
 
 test("PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host", async () => {

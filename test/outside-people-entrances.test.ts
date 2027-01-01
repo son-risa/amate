@@ -107,6 +107,7 @@ const config = testConfig({
   idpInvite: { url: `${idpUrl}/oidc/invites`, clientId: "plain", clientSecret: "plain" },
 });
 config.awsDeploy = { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: SECRET };
+config.deployAppsSessionSecret = "made-up-apps-session".repeat(3);
 const owner = await connectOutsideVendors(config.databaseUrl!);
 const built = stopAtEnd(buildApp(config));
 const server = createServer(built.app, {

@@ -38,7 +38,14 @@ import { FRAME_SESSION_COOKIE, portalSession, portalSessionFrom } from "../../de
 import { appHostLabel, appNameFromLabel, labelOfAppHost } from "../../tenants/app-handle.ts";
 import { isDnsLabel } from "../../../plugins/chassis/src/dns-label.ts";
 import { tenantAppHandle } from "../../tenants/settings.ts";
-import { appSubdomainUrlOf, appTitle, isPublicApp, type PublishedApp } from "../../deploy/deploy-store.ts";
+import {
+  appSubdomainUrlOf,
+  appTitle,
+  isPublicApp,
+  servesAppHosts,
+  type AppHostGate,
+  type PublishedApp,
+} from "../../deploy/deploy-store.ts";
 import type { AppGitCaller } from "../app-types.ts";
 import { canonicalPerson } from "../../directory/person.ts";
 import { ICON_HINT, validIcon } from "../../util/icon.ts";
@@ -56,13 +63,7 @@ function appProxyAgent(port?: number): { agent?: SocksProxyAgent } {
 const isStringRecord = (v: unknown): v is Record<string, string> =>
   isObj(v) && !Array.isArray(v) && Object.values(v).every((x) => typeof x === "string");
 
-type AppHostDeps = Pick<BaseCtx["deps"], "deployAppsDomain" | "deployGateSecret" | "deployAppsSessionSecret">;
-
-function servesAppHosts(deps: AppHostDeps): boolean {
-  return Boolean(deps.deployAppsDomain && deps.deployGateSecret && deps.deployAppsSessionSecret);
-}
-
-export function appHostUrl(deps: AppHostDeps, d: { id: string; name?: string } | null | undefined): string | undefined {
+export function appHostUrl(deps: AppHostGate, d: { id: string; name?: string } | null | undefined): string | undefined {
   if (!d || !servesAppHosts(deps)) return undefined;
   const handle = tenantAppHandle();
   return handle && isDnsLabel(appHostLabel(handle, d.name ?? d.id))

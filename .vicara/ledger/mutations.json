@@ -301,15 +301,27 @@
   },
   {
     "id": "app-url-needs-gate",
-    "file": "src/api/routes/apps.ts",
-    "find": "  return Boolean(deps.deployAppsDomain && deps.deployGateSecret && deps.deployAppsSessionSecret);\n",
-    "replace": "  return Boolean(deps.deployAppsDomain);\n",
+    "file": "src/deploy/deploy-store.ts",
+    "find": "  return Boolean(gate.deployAppsDomain && gate.deployGateSecret && gate.deployAppsSessionSecret);\n",
+    "replace": "  return Boolean(gate.deployAppsDomain);\n",
     "expect_red": ["TST-4957"],
     "runner": "core:named-person-entrances",
     "promise": "PRM-14",
     "aim": "the app's own address is offered only when the gate that serves it is configured",
     "why": "offers a subdomain nothing serves when the gate or the session secret is missing",
     "by": "hand, 2026-10-01"
+  },
+  {
+    "id": "app-link-needs-gate",
+    "file": "src/wiring.ts",
+    "find": "    ? config.awsDeploy.appsDomain\n    : undefined;\n",
+    "replace": "    ? config.awsDeploy.appsDomain\n    : config.awsDeploy.appsDomain;\n",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "the link an app is opened with is its own address only when the gate that serves it is configured",
+    "why": "the Open button leads to a subdomain nothing serves when the gate or the session secret is missing",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "web-ui-address",
@@ -374,8 +386,8 @@
   {
     "id": "share-notice-language-wiring",
     "file": "src/wiring.ts",
-    "find": "    ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),\n    deployAppsDomain: config.awsDeploy.appsDomain,\n",
-    "replace": "    deployAppsDomain: config.awsDeploy.appsDomain,\n",
+    "find": "    ...(config.defaultLanguage ? { defaultLanguage: config.defaultLanguage } : {}),\n    deployAppsDomain: servedAppsDomain,\n",
+    "replace": "    deployAppsDomain: servedAppsDomain,\n",
     "expect_red": ["TST-4924"],
     "runner": "core:outside-people-entrances",
     "promise": "PRM-13",
@@ -2930,6 +2942,18 @@
     "by": "hand, 2026-10-02"
   },
   {
+    "id": "microsoft-consent-says-what-is-missing",
+    "file": "src/api/routes/connectors.ts",
+    "find": "    if (known) inTenant(known, client);\n",
+    "replace": "",
+    "expect_red": ["TST-4958"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-18",
+    "aim": "a Microsoft app registered without its directory is refused with the setting to fix",
+    "why": "the refusal comes later, as a server error that names nothing",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "outlook-draft-then-send",
     "file": "skills-seed/outlook-mail/scripts/outlook.py",
     "find": "    return drafted(m)\n\n\ndef reply(",
@@ -3326,6 +3350,18 @@
     "by": "hand, 2026-10-04"
   },
   {
+    "id": "sentry-deployment-falls-back-to-org",
+    "file": "plugins/chassis/src/error-reporting.ts",
+    "find": "deployment: env.SENTRY_DEPLOYMENT }",
+    "replace": "deployment: env.SENTRY_DEPLOYMENT ?? env.ORG_ID }",
+    "expect_red": ["TST-4996"],
+    "runner": "core:analytics-setting-and-sentry-report-entrances",
+    "promise": "PRM-67",
+    "aim": "a report names the deployment only when the operator named it",
+    "why": "every error report carries the organization's id when SENTRY_DEPLOYMENT is unset",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "new-surface-promise-watch",
     "file": "deploy/layers/amate/new-surface.ts",
     "find": "  watchByPromises(repo, kept);\n",
@@ -3614,6 +3650,30 @@
     "by": "hand, 2026-10-07"
   },
   {
+    "id": "webui-unnamed-turn-skips-allowlist",
+    "file": "src/api/runtime-config.ts",
+    "find": "  const model = allowlist && !purpose ? runtime.modelId : req.model;\n",
+    "replace": "  const model = req.model;\n",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a turn that names no model is held to the web allowlist like one that does",
+    "why": "a saved choice the organization removed keeps answering as long as the message names no model",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-conversation-choice-skips-allowlist",
+    "file": "src/api/runtime-config.ts",
+    "find": "req.model ? undefined : await deps.sessions.getByThread(req.conversation.threadRef)",
+    "replace": "undefined",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "the model a conversation keeps is held to the web allowlist",
+    "why": "a conversation that once used a removed model keeps using it",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "title-language-asked",
     "file": "src/agent/session-title-prompt.ts",
     "find": "  \"Given the transcript, output ONLY the title: one line, 2–5 words, under 35 characters.\",\n  \"Write the title in the language the user writes in, even when the transcript also holds English names or\",\n",
@@ -3648,6 +3708,18 @@
     "aim": "full-width punctuation before a closing bracket is stripped",
     "why": "「…」。 kept its brackets because the trailing 。 hid the closing one",
     "by": "hand, 2026-10-07"
+  },
+  {
+    "id": "title-strips-full-width-colon",
+    "file": "src/agent/session-title-prompt.ts",
+    "find": "/[\\s.,;:!。、．，；：！]+$/",
+    "replace": "/[\\s.,;:!。、！]+$/",
+    "expect_red": ["TST-4944"],
+    "runner": "core:room-and-computer-entrances",
+    "promise": "PRM-78",
+    "aim": "every full-width counterpart of the stripped Latin punctuation is stripped",
+    "why": "a title asked for in Japanese keeps its trailing ：, ；, ， or ．",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "title-brackets-only-when-paired",
@@ -22056,6 +22128,18 @@
     "aim": "a Gmail thread that answers 404 is treated as gone",
     "why": "a deleted Gmail thread would fail every pass instead of closing",
     "by": "hand, 2026-11-20"
+  },
+  {
+    "id": "gmail-refused-token-as-gone",
+    "file": "src/loops/verdict/fetch.ts",
+    "find": "    return error.status === 404 ? \"The conversation is no longer available in Gmail.\" : undefined;",
+    "replace": "    return error.status === 404 || error.status === 401 ? \"The conversation is no longer available in Gmail.\" : undefined;",
+    "expect_red": ["TST-5078"],
+    "runner": "core:outside-source-and-secret-entrances",
+    "promise": "PRM-144",
+    "aim": "a Gmail token the mail service refuses is raised as a failure, not taken for a deleted conversation",
+    "why": "a person whose Gmail sign-in expired would see their open conversations closed as gone",
+    "by": "hand, 2027-01-01"
   },
   {
     "id": "core-env-drops-app-role",

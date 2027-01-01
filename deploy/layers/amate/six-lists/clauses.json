@@ -1388,8 +1388,8 @@
       "held": ["partner-connector-closed-to-guest-chats"]
     },
     {
-      "en": "Until an administrator opens the named MCP server to guests the list is empty,",
-      "ja": "名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、",
+      "en": "Until the named MCP server is marked as open to guests the list is empty,",
+      "ja": "名指した MCP サーバに、外の人に開いた印が付くまでは、一覧は空で、",
       "held": ["partner-connector-not-opened-to-guests"]
     },
     {
@@ -2300,6 +2300,79 @@
         "send-recipient-without-address-dropped",
         "slack-send-ignores-recipients"
       ]
+    }
+  ],
+  "PRM-63": [
+    {
+      "en": "A person's Outlook mail token never reaches the computer",
+      "ja": "人の Outlook のメールのトークンはコンピューターに届かない",
+      "held": ["mail-token-reaches-computer"],
+      "uncounted": "credential-catalog.ts is where a connection becomes a value on the computer, and its one branch for a brokered host returns the broker session; the entrance test reads what the computer was given"
+    },
+    {
+      "en": "(a Gmail token does reach the computer in the person's own private conversation):",
+      "ja": "（Gmail のトークンは、本人だけの会話のコンピューターには届く）。",
+      "held": [],
+      "unheld": "it says what the promise leaves out, read from credential-catalog.ts: a host without broker routes hands over its token, and a personal mail host only in the person's own scope",
+      "uncounted": "the scope check is one line in the one loop over the person's own connections, in credential-catalog.ts"
+    },
+    {
+      "en": "the mail broker passes reading, drafting and sending a draft for the owner only,",
+      "ja": "メールブローカーは、持ち主のためにだけ、読むこと・下書きを書くこと・下書きを送ることを通し、",
+      "held": [
+        "mail-broker-ignores-method",
+        "mail-broker-any-scope",
+        "mail-broker-any-body",
+        "mail-broker-sends-raw-body",
+        "mail-broker-sends-unattended",
+        "mail-broker-sends-without-authority",
+        "mail-broker-any-run",
+        "mail-session-without-run",
+        "mail-broker-prefer-header-split",
+        "mail-origin-speaker-turn-only",
+        "mail-origin-delegated-wake"
+      ],
+      "uncounted": "brokerMailCall checks the owner's scope once, before it looks at the route, and /v1/mail/broker is its one caller"
+    },
+    {
+      "en": "records every call,",
+      "ja": "呼び出しをすべて記録し、",
+      "held": [
+        "mail-broker-inactive-unrecorded",
+        "broker-outcome-always-ok",
+        "mail-broker-draft-check-refusal-as-non-draft"
+      ],
+      "uncounted": "every return of brokerMailCall and the inactive-run answer before it write an audit row; a call that throws is not counted here"
+    },
+    {
+      "en": "and a mail connector granted to a room is never handed to it",
+      "ja": "部屋に許したメールコネクタはその部屋に渡さない",
+      "held": ["mail-grant-reaches-computer"],
+      "uncounted": "grants reach a room's computer through one loop in credential-catalog.ts, which skips personal mail hosts"
+    }
+  ],
+  "PRM-144": [
+    {
+      "en": "An item whose source conversation was deleted or can no longer be read (the Slack channel or thread is missing, removed from the channel, archived, the Gmail thread is missing) is closed as skipped with that reason",
+      "ja": "元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、",
+      "held": ["gone-source-kept-open", "gmail-missing-thread-not-gone"]
+    },
+    {
+      "en": "and is not read again at the next judgment once the search no longer returns it,",
+      "ja": "検索に出なくなった後の次の判定では読み直さない。",
+      "held": ["gone-source-read-again"]
+    },
+    {
+      "en": "except that a Slack channel thread, and any item when the search itself did not run to its end, is looked at again about every two hours.",
+      "ja": "ただし Slack のチャンネルのスレッドと、検索そのものが終わりまで動かなかったときのすべての項目は、約 2 時間ごとにもう一度見に行く。",
+      "held": [],
+      "unheld": "read from the sweep condition in src/loops/verdict/pass.ts, not run: no test moves the clock two hours over a closed item",
+      "uncounted": "the sweep has one condition, in src/loops/verdict/pass.ts"
+    },
+    {
+      "en": "An authentication failure is not treated as the source being gone and is raised as a failure",
+      "ja": "認証の失敗は元が消えた扱いにせず、失敗として上げる",
+      "held": ["gmail-refused-token-as-gone"]
     }
   ]
 }

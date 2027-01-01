@@ -227,7 +227,7 @@ const github = makeTokenAdapters({ acceptJson: true, rejectErrorBody: true, labe
 
 const x = makeTokenAdapters({ acceptJson: true, rejectErrorBody: true, label: "x", clientAuth: "basic" });
 
-function inTenant(provider: OAuthProviderConfig, client: ResolvedClient): OAuthProviderConfig {
+export function inTenant(provider: OAuthProviderConfig, client: ResolvedClient): OAuthProviderConfig {
   if (!provider.authUrl.includes("{tenant}")) return provider;
   if (!client.hostedDomain)
     throw new Error("this provider needs the directory (tenant) ID or domain the app is registered in");
