@@ -167,7 +167,7 @@
     "src/api/routes/loops.ts": {
       "inboxPreviewEnabled": "1c1e46d4a37e2dcb8a6b42a4ba766d17d10b0970a8f9ed454b008f4c37611a62"
     },
-    "src/api/routes/meetings.ts": "cbe82f35c4c0f2b87e21f613509b94771c52aead61add85ca061bc4d7c952aaf",
+    "src/api/routes/meetings.ts": "19ad7f50d5276f253e03b52505b1d9fb5012d32919e4b8daa71dceab0d65eef9",
     "src/api/routes/reach.ts": "f2f0c3bfd6d356f9fdd9c1d693831f1fffd735f65bc9c4079f14fea2d2054d32",
     "src/api/routes/run-events.ts": "734fbd421ca17c3fa4d6f233f9ffe227ccdebcc5d4038c378b46191cea9a4189",
     "src/api/routes/secret-drop.ts": "68527167a7ad9c7460350ea48fd8b6314afecca7d8a91585944cbc238a9b779b",
@@ -535,7 +535,6 @@
     "src/api/routes/admin/slack-emoji.ts",
     "src/api/routes/context-policy.ts",
     "src/api/routes/egress-audit.ts",
-    "src/api/routes/meetings.ts",
     "src/api/routes/reach.ts",
     "src/api/routes/run-events.ts",
     "src/api/routes/session-sharing.ts",

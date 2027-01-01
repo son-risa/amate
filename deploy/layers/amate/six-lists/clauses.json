@@ -2815,5 +2815,28 @@
       "ja": "ほかの失敗で失敗したページの求めの event は送る",
       "held": ["rq-b-startup-drops-other-failures"]
     }
+  ],
+  "PRM-2160": [
+    {
+      "en": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with,",
+      "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、",
+      "held": ["meeting-write-up-failure-unsaid", "meeting-write-up-refusal-unsaid"]
+    },
+    {
+      "en": "and gives the reason to the recorder only;",
+      "ja": "理由は録音した人にだけ返す。",
+      "held": ["meeting-write-up-reason-to-attendee", "meeting-write-up-setup-card-dropped"],
+      "uncounted": "meetingView builds the one answer that carries the reason, and the calls that read a meeting for a person go through it"
+    },
+    {
+      "en": "the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
+      "ja": "会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
+      "held": [
+        "meeting-page-silent-on-failure",
+        "meeting-page-drops-the-explanation",
+        "meeting-page-prints-the-budget-reason",
+        "meeting-page-says-try-again"
+      ]
+    }
   ]
 }
