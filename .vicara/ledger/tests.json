@@ -21690,5 +21690,21 @@
     "name": "PRM-74: a message whose model is refused while the process lets go of its runs is handed back, not ended",
     "runner": "core:person-feature-entrances",
     "promises": ["PRM-74"]
+  },
+  "TST-5205": {
+    "file": "test/meeting-entrances.test.ts",
+    "name": "PRM-2160: When the turn that writes the meeting up is refused or fails, GET /v1/web/meetings/:id says so to everyone who can read the meeting and gives the reason only to the person who recorded it",
+    "runner": "core:meeting-entrances",
+    "promises": ["PRM-2160"]
+  },
+  "TST-5206": {
+    "file": "plugins/web-ui/test/meeting-write-up-failure.test.ts",
+    "name": "PRM-2160: a meeting whose write-up was refused or failed says so, with the explanation a chat gives for the person who recorded it, in both languages",
+    "runner": "web-ui:meeting-write-up-failure",
+    "promises": ["PRM-2160"]
+  },
+  "TST-5207": {
+    "file": "test/meeting-entrances.test.ts",
+    "promises": ["PRM-2160"]
   }
 }

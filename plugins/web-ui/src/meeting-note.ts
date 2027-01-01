@@ -17,6 +17,7 @@ import { suggestedActivities } from "./suggested-activities";
 import { shareButton } from "./share-dialog";
 import { tip } from "./tooltip";
 import { brandName, locale, serverText, t } from "./i18n.ts";
+import { type FailureLike, userFacingFailureText } from "../../chassis/src/failure-copy.ts";
 import type { SuggestedActivity } from "../../chassis/src/suggested-activities.ts";
 
 type Provider = keyof typeof models.labels;
@@ -50,6 +51,7 @@ interface Note {
   writeup: string | null;
   followUps: SuggestedActivity[];
   writing: boolean;
+  writeUpFailure: FailureLike | null;
 }
 
 const NOTE_REFRESH_MS = 3_000;
@@ -409,6 +411,10 @@ export function mountMeetingNote(
         ${markdown(n.writeup)}
       </section>`;
     else if (n.writing) writeup = html`<p class="meeting-empty">${t("QM is writing up the meeting…")}</p>`;
+    else if (n.writeUpFailure)
+      writeup = html`<p class="meeting-empty" role="alert">
+        ${t("QM couldn't write up this meeting.")} ${n.canShare ? userFacingFailureText(n.writeUpFailure, t) : nothing}
+      </p>`;
     const followUps = n.followUps.length
       ? html`<section class="meeting-followups">
           <div class="meeting-qm">${t("Follow ups")}</div>

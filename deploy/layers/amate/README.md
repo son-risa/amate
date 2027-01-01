@@ -835,6 +835,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | SESSION_ARCHIVES_ENABLED が true の配備では、作業場が消えるという知らせは、作業場の提供元の秘密が付いていなければ 401 で断る。答えは、その作業場が在っても無くても同じ | `test/harness-session-entrances.test.ts` | release-notice-tells-unknown-computers |
 | 取っておいた下書きのある Gmail か Outlook の項目を、本文なしで宛先（To）を渡して送ると、下書きの本文が、下書きの宛先ではなく、渡した宛先へ出る。渡さなかった CC は下書きのまま。メールアドレスの無い宛先や CC と、Slack の項目に渡した宛先や CC は 400 で断り、何も出ない | `test/inbox-loop-entrances.test.ts` | send-new-recipients-ignored, send-drops-the-held-cc, send-recipient-without-address-dropped, send-unreadable-recipients-fall-back, slack-send-ignores-recipients |
 | サインインの相手の案内に、中身を先に受け取る口（pushed authorization endpoint）が書いてあれば、ポータルはサインインの頼みの中身をそこへ直に送り、ブラウザには client の番号と、返ってきた参照の番号だけを持たせて authorize のエンドポイントへ送り出す。その口が断るか参照の番号を返さなければ、サインインを始めず、502 の失敗のページを出す | `plugins/portal/test/discovery-return-entrances.test.ts` | par-request-stays-in-the-browser, par-refusal-falls-back-to-the-browser, par-missing-reference-falls-back |
+| 録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には、会話の発言が同じ断られ方や失敗をしたときと同じ説明も出す | `test/meeting-entrances.test.ts` | meeting-write-up-failure-unsaid, meeting-write-up-refusal-unsaid, meeting-write-up-reason-to-attendee, meeting-page-silent-on-failure, meeting-page-drops-the-explanation |
 
 ## Tests no promise names
 
