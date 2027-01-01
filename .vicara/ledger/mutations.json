@@ -13205,11 +13205,11 @@
     "id": "composio-complete-body-user",
     "file": "src/api/routes/composio-callback.ts",
     "find": "      session_uri: sessionUri,\n      user_id: userId,",
-    "replace": "      session_uri: sessionUri,\n      user_id: (ctx.body as { user_id?: string }).user_id ?? userId,",
+    "replace": "      session_uri: sessionUri,\n      user_id: ctx.url.searchParams.get(\"user_id\") ?? userId,",
     "expect_red": ["TST-1841"],
     "runner": "core:composio-route",
     "promise": "PRM-480",
-    "aim": "the body's user_id is sent to complete_auth",
+    "aim": "the query's user_id is sent to complete_auth",
     "why": "a connection completes under another person's Composio identity",
     "by": "hand, 2026-11-04"
   },
