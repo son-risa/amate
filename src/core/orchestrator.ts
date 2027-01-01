@@ -213,6 +213,7 @@ import {
   isNonRetryable,
   NonRetryableTurnError,
   ProviderTurnError,
+  RefusedTurnError,
   turnErrorCode,
   turnFailureMessage,
   turnFailureItem,
@@ -2803,7 +2804,7 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
           requestedRuntime = userModelOverride ? { ...choice, modelId: userModelOverride } : choice;
         };
         if (restoredRuntime) await adoptRuntime(restoredRuntime.choice, restoredRuntime.lifetime);
-        if (savedModelRefusal && !requestedRuntime.modelId) throw new NonRetryableTurnError(savedModelRefusal);
+        if (savedModelRefusal && !requestedRuntime.modelId) throw new RefusedTurnError(savedModelRefusal);
         if (automatedTurn && input.model) {
           const error = await deps.validateScheduledRuntime?.(
             scopeId,
@@ -3560,12 +3561,12 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
             .append(writer, turnFailureItem(failureText, input.runId, setupCard))
             .catch(swallowAs("orchestrator: terminal turn failure record", undefined));
         }
-        if (budget)
+        if (budget || err instanceof RefusedTurnError)
           return {
             status: "refused",
             sessionId: session.id,
             reason: failureText,
-            refusalKind: "model_budget",
+            ...(budget ? { refusalKind: "model_budget" } : {}),
             ...(setupCard ? { setupCard } : {}),
           };
         throw err;

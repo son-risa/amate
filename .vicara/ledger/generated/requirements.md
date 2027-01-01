@@ -6021,12 +6021,13 @@
       - 検査 TST-77 `test/browser-model.test.ts` `company browser inference without a gateway counts against the AI budget too`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-59 Web の画面に出すモデルを、組織が選んだもの（Opus 5.5 と Sonnet 5.5）に絞る**（AMATE）
-    - PRM-74 組織が Web のモデルの許可リストを設定すると、Web のモデル選択は、その回が受け入れるものだけを出す。許可リストがもう覆わない保存済みの選択は出さず、使えない印を付けて入力欄に代わりを求め、その回と AI の実行時の道具は断り、理由は日本語で人に届く（AMATE）—— 変異 9 本、升 GRD-2・GRD-3・GRD-8
+    - PRM-74 組織が Web のモデルの許可リストを設定すると、Web のモデル選択は、その回が受け入れるものだけを出す。許可リストがもう覆わない保存済みの選択は出さず、使えない印を付けて入力欄に代わりを求め、その回と AI の実行時の道具は断り、理由は日本語で人に届く（AMATE）—— 変異 11 本、升 GRD-2・GRD-3・GRD-8
       - 検査 TST-388 `test/admin-resources.test.ts` `a saved company runtime the web allowlist no longer covers is offered as unavailable, matching the turn that refuses it`
       - 検査 TST-389 `plugins/web-ui/test/runtime-unavailable-copy.test.ts` `the reasons core gives for refusing or withholding a model reach a person in Japanese`
       - 検査 TST-390 `test/runtime-tool.test.ts` `a saved override removed from the model picker cannot be newly selected`
       - 検査 TST-4929 `test/person-feature-entrances.test.ts`
       - 検査 TST-4930 `test/person-feature-entrances.test.ts` `PRM-74: under a web model allowlist the picker offers only what the turn accepts, a saved choice it no longer covers is unavailable, and the turn and the runtime tool refuse it`
+      - 検査 TST-5198 `plugins/web-ui/test/runtime-unavailable-copy.test.ts` `a refused run shows why in the screen's language, while it is followed and after a reload`
     - PRM-1450 組織の webui-models に PUT すると、並べたモデルを順のまま、重なりを除いて保存し、範囲の読み取りと GET /v1/surface-config のどちらもその一覧を返す。空の一覧で消え、個人の範囲と知らないモデルには 400 を返す（AMATE）—— 変異 5 本、升 GRD-8
       - 検査 TST-3561 `test/admin-resources.test.ts` `webui-models is an org-wide string-list read back via admin GET and surface-config`
       - 検査 TST-4873 `test/shared-things-entrances.test.ts`

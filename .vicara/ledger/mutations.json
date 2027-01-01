@@ -3686,6 +3686,30 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "webui-refusal-ends-as-failure",
+    "file": "src/core/orchestrator.ts",
+    "find": "if (budget || err instanceof RefusedTurnError)",
+    "replace": "if (budget)",
+    "expect_red": ["TST-4930"],
+    "runner": "core:person-feature-entrances",
+    "promise": "PRM-74",
+    "aim": "a message refused when its run starts ends as a refusal, which a screen shows with its reason",
+    "why": "ends the run as a failure, so the person is told something went wrong and to try again",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "webui-reloaded-refusal-untranslated",
+    "file": "plugins/web-ui/src/core-bridge.ts",
+    "find": "errorMessage: knownText(e.text)",
+    "replace": "errorMessage: e.text",
+    "expect_red": ["TST-5198"],
+    "runner": "web-ui:runtime-unavailable-copy",
+    "promise": "PRM-74",
+    "aim": "the reason kept in the conversation reads in Japanese after a reload",
+    "why": "a Japanese screen shows the reason in English once the page is loaded again",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "title-language-asked",
     "file": "src/agent/session-title-prompt.ts",
     "find": "  \"Given the transcript, output ONLY the title: one line, 2–5 words, under 35 characters.\",\n  \"Write the title in the language the user writes in, even when the transcript also holds English names or\",\n",

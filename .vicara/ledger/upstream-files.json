@@ -57,7 +57,7 @@
     "plugins/web-ui/src/conversations.ts": {
       "approveFromPage": "5503ecbf86eb8aea74103fd1d295827aa12a0497952e33d8abcd2654e37dfd8b"
     },
-    "plugins/web-ui/src/core-bridge.ts": "bcfaa98ad93c5bb7fe09472a545a1b053f30492ebb4c4fd431270351cca7be5c",
+    "plugins/web-ui/src/core-bridge.ts": "9a44e28b9a685a34df149632f2fb7f1f9ba0eb9feac28fdc60f486032f25fe39",
     "plugins/web-ui/src/deep-link.ts": "75e5463569a0392761e48ffe7718a108312d68fb49f0c18a56ff4160d9856e1b",
     "plugins/web-ui/src/lazy-hljs.ts": "f26cd3e440c125cf267283bd1ebb0af9519a77ee69d1821840022a7b40222522",
     "plugins/web-ui/src/lazy-katex.ts": "c10af378a3c56c790a67f61c3d0d357d4ebee8f9fdfdde321d0d9031fb501769",
@@ -210,7 +210,7 @@
     "src/connectors/oauth.ts": "b5c9c4ce904b2fe0eac510eba44dea8cdef0bb1bc9d99b1c82d8f74051444c7c",
     "src/core/approval-requester.ts": "42a6b2458bf039e5c3fc722773db6633a0776ee1946884666051b27a321db96b",
     "src/core/attachments.ts": "c11164e11e0b416fb20711d86015c146fce5e313ae60795785e51eecf0a6314c",
-    "src/core/orchestrator.ts": "fa29d1d124ad125a472a468a467f14ebbd63a2e7f4099a1e0ca027363a7ab710",
+    "src/core/orchestrator.ts": "ac578cb4d26dde17360d6bf76667e489919003704d278491142e9e292e53a597",
     "src/core/orchestrator/approvals.ts": "f674c371d4f6adfab099852d6601e5d20966ded1ea9f56693d58e89f57440650",
     "src/core/orchestrator/earlier-approvals.ts": "bbc56fc9e263f9eb83d94a5c2a11aa9d7371e72a6ba1dc935d147931def097a5",
     "src/core/orchestrator/security-screen.ts": "54bb65cc1627a82ab69abebc3c7235f0975e49a7c8b47ed0970cd26dd9fc8a65",

@@ -253,7 +253,7 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     const sent = await browser(person, "POST", "/v1/web/turn", { threadRef: long, text: "hello" }, claims);
     await settle(async () => (await built.runs.get(sent.json.runId))?.finishedAt != null);
     const ended = await ok(person, "GET", `/v1/runs/${sent.json.runId}`);
-    assert.deepEqual([ended.status, ended.result.reason], ["failed", "that model is not enabled for the web UI"]);
+    assert.deepEqual([ended.result.status, ended.result.reason], ["refused", "that model is not enabled for the web UI"]);
   }
   assert.deepEqual([turns.length, summarizedOn], [ran, []]);
   await answered(person, long, "hello", { model: kept });
