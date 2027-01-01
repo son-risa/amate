@@ -324,6 +324,18 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "app-address-settings-sign-in",
+    "file": "src/deploy/deploy-service.ts",
+    "find": "    appsSignIn: deps.appsSignIn,\n",
+    "replace": "",
+    "expect_red": ["TST-4957"],
+    "runner": "core:named-person-entrances",
+    "promise": "PRM-14",
+    "aim": "the deploy service hands on whether the gate can sign a person in, for the link and for the invitation alike",
+    "why": "a missing setting counts as able to sign in, so a service that drops it links and invites to an address nobody can open",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "public-app-link-needs-sign-in",
     "file": "src/deploy/deploy-store.ts",
     "find": "    appsSignIn || (d.ownerScopeId !== undefined && isPublicApp({ ownerScopeId: d.ownerScopeId, public: d.public }))",

@@ -71,23 +71,23 @@ export function appTitle(
 type AppAddress = Pick<PublishedApp, "id"> &
   Partial<Pick<PublishedApp, "name" | "endpoint" | "ownerScopeId" | "public">>;
 
-export function hasOwnAddress(d: AppAddress, appsDomain: string | undefined, appsSignIn = true): boolean {
+interface AppAddressSettings {
+  sharedWebUrl: string | undefined;
+  appsDomain: string | undefined;
+  appsSignIn?: boolean;
+}
+
+export function hasOwnAddress(d: AppAddress, { appsDomain, appsSignIn = true }: AppAddressSettings): boolean {
   if (!appsDomain) return false;
   return (
     appsSignIn || (d.ownerScopeId !== undefined && isPublicApp({ ownerScopeId: d.ownerScopeId, public: d.public }))
   );
 }
 
-export function appUrlOf(
-  d: AppAddress,
-  {
-    sharedWebUrl,
-    appsDomain,
-    appsSignIn,
-  }: { sharedWebUrl: string | undefined; appsDomain: string | undefined; appsSignIn?: boolean },
-): string | undefined {
+export function appUrlOf(d: AppAddress, settings: AppAddressSettings): string | undefined {
+  const { sharedWebUrl, appsDomain } = settings;
   const path = `/d/${encodeURIComponent(d.name ?? d.id)}/`;
-  const own = !appsDomain || hasOwnAddress(d, appsDomain, appsSignIn);
+  const own = !appsDomain || hasOwnAddress(d, settings);
   return (
     (own ? (appSubdomainUrlOf(d, appsDomain) ?? publicUrlOf(d.endpoint)) : undefined) ??
     (sharedWebUrl ? `${trimTrailingSlashes(sharedWebUrl)}${path}` : undefined)

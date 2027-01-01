@@ -300,12 +300,12 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
   const leaderLease = deps.leaderLease;
   const advisoryLock = deps.advisoryLock;
   const deployQueue = createKeyedQueue();
-  const appUrl = (d: PublishedApp): string | undefined =>
-    appUrlOf(d, {
-      sharedWebUrl: deps.publicWebUrl,
-      appsDomain: deps.deployAppsDomain,
-      appsSignIn: deps.appsSignIn,
-    });
+  const addressSettings = {
+    sharedWebUrl: deps.publicWebUrl,
+    appsDomain: deps.deployAppsDomain,
+    appsSignIn: deps.appsSignIn,
+  };
+  const appUrl = (d: PublishedApp): string | undefined => appUrlOf(d, addressSettings);
   const noticeDeps = {
     ...deps,
     deploy: { appUrl },
@@ -749,7 +749,7 @@ export function createDeployService(deps: DeployServiceDeps): DeployService {
 
   return {
     appUrl,
-    hasOwnAddress: (d) => hasOwnAddress(d, deps.deployAppsDomain, deps.appsSignIn),
+    hasOwnAddress: (d) => hasOwnAddress(d, addressSettings),
     providerProfile: deps.provider.profile,
     assertShareAllowed,
     deploy,
