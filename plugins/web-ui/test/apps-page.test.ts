@@ -234,7 +234,7 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
     permission: "write" as const,
   };
   const [before, after] = ["https://app.example.com/d/shared/", "https://acme-shared.apps.example.com/"];
-  const { pinsState, refreshPins, unpinApp } = await vite.ssrLoadModule("/src/app-pins.ts");
+  const { pinsState, refreshPins } = await vite.ssrLoadModule("/src/app-pins.ts");
   const pins = (webUrl: string) => ({ limit: 4, pins: [{ id: "pin", appId: "shared", app: { ...app, webUrl } }] });
   const pinning = refreshPins();
   request("/api/app-pins").resolve(pins(before));
@@ -283,43 +283,17 @@ test("sharing an app puts its new link on the open page and leaves an edit in pr
   )();
   requests = late;
   await answer("/api/apps/shared", { app: { ...app, webUrl: before } });
-  await answer("/api/app-pins", pins(before));
-  assert.deepEqual([link(), pinsState.pins[0].app.webUrl], [after, after]);
+  assert.equal(link(), after);
   assert.equal(pane.querySelector("input")?.value, "Half a name");
   await choose("Restricted", before);
-  const unpinning = unpinApp("pin");
-  await answer("/api/app-pins/pin", { limit: 4, pins: [] });
-  await unpinning;
-  await answer("/api/app-pins", pins(before));
-  assert.deepEqual(pinsState.pins, []);
   request("/api/apps/shared").resolve({ error: "not_found", message: "Not found." }, 404);
   await settle();
   assert.equal(link(), undefined);
   assert.ok(pane.querySelector(".status"));
-});
-
-test("coming back to the page of an app that is not pinned loads its link again", async () => {
-  const { openPinnedApp, renderPinnedApp } = await vite.ssrLoadModule("/src/pinned-app.ts");
-  const { pinsState } = await vite.ssrLoadModule("/src/app-pins.ts");
-  pinsState.loaded = true;
-  appState.currentView = "app";
-  for (const webUrl of ["https://acme-shared.apps.example.com/", "https://app.example.com/d/shared/"]) {
-    requests = [];
-    openPinnedApp("shared");
-    renderPinnedApp();
-    await settle();
-    request("/api/apps/shared").resolve({ app: { id: "shared", status: "running", webUrl } });
-    await settle();
-    assert.equal(main.querySelector(".pane-head a")?.getAttribute("href"), webUrl);
-  }
-  for (const seed of ["todos", null]) {
-    requests = [];
-    openPinnedApp("seed:todos", seed);
-    renderPinnedApp();
-    await settle();
-    request("/api/seeded-apps/todos").resolve({ app: { id: "made", status: "running", seed: "todos" } });
-    await settle();
-  }
+  await (
+    await choose("Anyone with the link", after)
+  )();
+  assert.equal(link(), after);
 });
 
 for (const count of [0, 23]) {

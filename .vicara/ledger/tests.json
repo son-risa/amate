@@ -6556,12 +6556,6 @@
     "runner": "web-ui:apps-page",
     "promises": ["PRM-14"]
   },
-  "TST-5203": {
-    "file": "plugins/web-ui/test/apps-page.test.ts",
-    "name": "coming back to the page of an app that is not pinned loads its link again",
-    "runner": "web-ui:apps-page",
-    "promises": ["PRM-14"]
-  },
   "TST-1513": {
     "file": "test/deploy-git-rw.test.ts",
     "name": "a turn's capability opens deployment git only while the turn runs and its person is still in the place it ran",

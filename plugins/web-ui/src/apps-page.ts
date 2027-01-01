@@ -379,6 +379,7 @@ async function loadApp(d: AppView): Promise<void> {
     const response = await api<{ app?: AppView }>(`/api/apps/${encodeURIComponent(d.id)}`);
     if (seq !== appLoadSeq || appState.currentView !== "apps" || activeApp?.id !== d.id) return;
     const loaded = response.app ?? d;
+    missingApp = null;
     activeApp = loaded;
     appList = appList.map((listed) => (listed.id === d.id ? { ...listed, ...loaded } : listed));
     drawAppDetail(activeApp);
@@ -733,7 +734,7 @@ export async function saveAppSetting(id: string, setting: string, body: object):
 }
 
 async function reloadSharedApp(d: AppView): Promise<void> {
-  if (isPinned(d.id)) void refreshPins();
+  void refreshPins();
   await refreshApps();
   if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();
   appNotices.detail = null;

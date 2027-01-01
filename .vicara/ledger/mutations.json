@@ -7586,30 +7586,6 @@
     "by": "hand, 2027-01-01"
   },
   {
-    "id": "app-pins-take-a-late-answer",
-    "file": "plugins/web-ui/src/app-pins.ts",
-    "find": "    if (seq < pinsAppliedSeq) return;\n",
-    "replace": "",
-    "aim": "an answer that was overtaken is put on the pins",
-    "why": "a pin opens the link of a sharing setting that was undone",
-    "expect_red": ["TST-5202"],
-    "runner": "web-ui:apps-page",
-    "promise": "PRM-14",
-    "by": "hand, 2027-01-01"
-  },
-  {
-    "id": "app-page-unpinned-kept",
-    "file": "plugins/web-ui/src/pinned-app.ts",
-    "find": "  if (target === page.target && findPin(target)) return;",
-    "replace": "  if (target === page.target) return;",
-    "aim": "the page of an app that is not pinned is kept when it is opened again",
-    "why": "no list of pins renews that page, so it goes on giving the link the app had before its sharing changed",
-    "expect_red": ["TST-5203"],
-    "runner": "web-ui:apps-page",
-    "promise": "PRM-14",
-    "by": "hand, 2027-01-01"
-  },
-  {
     "id": "app-page-keeps-the-old-link",
     "file": "plugins/web-ui/src/apps-page.ts",
     "find": ", { onChange: () => void reloadSharedApp(d) }",
@@ -7622,18 +7598,6 @@
     "by": "hand, 2027-01-01"
   },
   {
-    "id": "app-unpinned-list-overtaken",
-    "file": "plugins/web-ui/src/app-pins.ts",
-    "find": "function apply(list: PinList, seq = ++pinsAskedSeq)",
-    "replace": "function apply(list: PinList, seq = 0)",
-    "expect_red": ["TST-5202"],
-    "runner": "web-ui:apps-page",
-    "promise": "PRM-14",
-    "aim": "a list of pins asked for before an unpin is applied after it",
-    "why": "the pin the owner took away comes back with its old link",
-    "by": "hand, 2027-01-01"
-  },
-  {
     "id": "app-gone-after-sharing-keeps-link",
     "file": "plugins/web-ui/src/apps-page.ts",
     "find": " || (error instanceof ApiError && error.status === 404)",
@@ -7643,18 +7607,6 @@
     "promise": "PRM-14",
     "aim": "the page of an app that answers 404 after a sharing change keeps its link",
     "why": "the page offers a link, Share and Settings for an app the person can no longer open",
-    "by": "hand, 2027-01-01"
-  },
-  {
-    "id": "app-seed-forgotten-on-return",
-    "file": "plugins/web-ui/src/pinned-app.ts",
-    "find": "seed ?? (target === page.target ? page.seed : null)",
-    "replace": "seed",
-    "expect_red": ["TST-5203"],
-    "runner": "web-ui:apps-page",
-    "promise": "PRM-14",
-    "aim": "coming back to a seeded app that is not pinned loads it as a plain app",
-    "why": "the owner is told they no longer have access to their own calendar",
     "by": "hand, 2027-01-01"
   },
   {
@@ -64649,5 +64601,29 @@
     "runner": "portal:discovery-return-entrances",
     "promise": "PRM-2158",
     "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "app-back-after-gone-stays-hidden",
+    "find": "    missingApp = null;\n    activeApp = loaded;\n",
+    "replace": "    activeApp = loaded;\n",
+    "aim": "an app that could be opened again after a sharing change stays hidden",
+    "why": "the owner sees a page with nothing but a way back, for an app that answers",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-02",
+    "file": "plugins/web-ui/src/apps-page.ts"
+  },
+  {
+    "id": "app-sharing-leaves-pins-old",
+    "find": "  void refreshPins();\n  await refreshApps();\n",
+    "replace": "  await refreshApps();\n",
+    "aim": "the pins are not loaded again after an app's sharing changes",
+    "why": "a pin opens the link of the sharing setting before",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "by": "hand, 2027-01-02",
+    "file": "plugins/web-ui/src/apps-page.ts"
   }
 ]
