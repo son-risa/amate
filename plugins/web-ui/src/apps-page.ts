@@ -436,7 +436,7 @@ function drawAppDetail(d: AppView, loading = false): void {
             ${contextScope && contextScope !== d.ownerScopeId ? html`<span class="app-secondary-context">${t("Created in")} ${scopeChip(contextScope)}</span>` : nothing}
             ${d.createdBy && !d.ownedByCreator ? html`<span class="app-secondary-context">${t("Created by {who}", { who: d.createdByName ?? scopePersonLabel(`personal:${d.createdBy}`) })}</span>` : nothing}
           </div>
-          ${d.canShare ? shareButton({ type: "deploy", id: d.id, title: appTitle(d), owner: d.ownerScopeId! }) : permissionBadge(d)}
+          ${d.canShare ? shareButton({ type: "deploy", id: d.id, title: appTitle(d), owner: d.ownerScopeId! }, { onChange: () => void reloadSharedApp(d) }) : permissionBadge(d)}
         </div>
 
         ${
@@ -722,6 +722,13 @@ export async function saveAppSetting(id: string, setting: string, body: object):
   });
   if (isPinned(id)) void refreshPins();
   return saved.app;
+}
+
+async function reloadSharedApp(d: AppView): Promise<void> {
+  if (isPinned(d.id)) void refreshPins();
+  await refreshApps();
+  if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();
+  await openApp(appList.find((item) => item.id === d.id) ?? d);
 }
 
 async function commitEditApp(d: AppView): Promise<void> {
