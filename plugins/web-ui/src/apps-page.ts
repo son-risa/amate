@@ -369,6 +369,10 @@ async function openApp(d: AppView): Promise<void> {
   activeApp = d;
   history.replaceState(null, "", deepLinkPath(UI_BASE, "apps", null, null, d.id));
   drawAppDetail(d, true);
+  await loadApp(d);
+}
+
+async function loadApp(d: AppView): Promise<void> {
   try {
     const response = await api<{ app?: AppView }>(`/api/apps/${encodeURIComponent(d.id)}`);
     if (appState.currentView !== "apps" || activeApp?.id !== d.id) return;
@@ -728,7 +732,8 @@ async function reloadSharedApp(d: AppView): Promise<void> {
   if (isPinned(d.id)) void refreshPins();
   await refreshApps();
   if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();
-  await openApp(appList.find((item) => item.id === d.id) ?? d);
+  activeApp = { ...activeApp!, ...appList.find((item) => item.id === d.id) };
+  await loadApp(activeApp);
 }
 
 async function commitEditApp(d: AppView): Promise<void> {

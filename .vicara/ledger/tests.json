@@ -6547,7 +6547,7 @@
   },
   "TST-5202": {
     "file": "plugins/web-ui/test/apps-page.test.ts",
-    "name": "sharing an app with anyone who has the link puts its new link on the open page",
+    "name": "sharing an app puts its new link on the open page and leaves an edit in progress alone",
     "runner": "web-ui:apps-page",
     "promises": ["PRM-14"]
   },

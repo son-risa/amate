@@ -222,11 +222,17 @@ test("the detail page shows the URL core gives the app, not one built from its s
   assert.equal(urlSetting?.querySelector("code")?.textContent, "https://acme-sales.apps.example.com/");
 });
 
-test("sharing an app with anyone who has the link puts its new link on the open page", async () => {
+test("sharing an app puts its new link on the open page and leaves an edit in progress alone", async () => {
   document.defaultView!.HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
-  const app = { id: "shared", status: "running", ownerScopeId: "personal:tester", canShare: true };
+  const app = {
+    id: "shared",
+    status: "running",
+    ownerScopeId: "personal:tester",
+    canShare: true,
+    permission: "write" as const,
+  };
   const [before, after] = ["https://app.example.com/d/shared/", "https://acme-shared.apps.example.com/"];
   const pane = await openDetail({ ...app, webUrl: before });
   const link = () => pane.querySelector(".app-detail-heading a")?.getAttribute("href");
@@ -246,6 +252,9 @@ test("sharing an app with anyone who has the link puts its new link on the open 
   };
   const offers = { org: true, manage: true, email: true, public: true };
   const sharing = (open: boolean) => ({ public: open, externalSharing: true, offers, grantees: [], contexts: [] });
+  await press(pane, "Edit");
+  pane.querySelector("input")!.value = "Half a name";
+  pane.querySelector("input")!.dispatchEvent(new Event("input", { bubbles: true }));
   await press(pane, "Share");
   await answer("/api/shares/deploy/shared", sharing(false));
   await press(document.querySelector(".general-access-control")!, "");
@@ -254,6 +263,7 @@ test("sharing an app with anyone who has the link puts its new link on the open 
   await answer("/api/apps", { apps: [{ ...app, webUrl: after }] });
   await answer("/api/apps/shared", { app: { ...app, webUrl: after } });
   assert.equal(link(), after);
+  assert.equal(pane.querySelector("input")?.value, "Half a name");
 });
 
 for (const count of [0, 23]) {
