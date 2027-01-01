@@ -802,7 +802,7 @@
 - RD-1269: owner が member を加えて共有した会話（試験の会話）で、DELETE /v1/sessions/:id/participants/:memberId は、member が owner を外そうとすると 403 forbidden を返し、owner が member を外すと 200 を返し、その後 member はその会話を読めない（A-599）
 - RD-1270: その会話で、owner が member を加え、その後外すと、members_changed の行が added、removed の順に 2 行残り、どちらも変えた人に owner、メンバーに member を名指す。どちらの行もモデルに渡す履歴に載らない（A-598・A-599）
 - RD-1271: 別の組織（other）のために作った state を、state が名指す本人（U1）のサインインで渡すと、GET /v1/connectors/oauth/google/callback は、別の組織と述べる message 付きの 400 を返し、提供元とコードを交換しない（A-203・A-514）
-- RD-1280: SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` と `Connection terminated due to connection timeout` の失敗の event を Sentry に送らず、ほかの失敗の event は送る（S-381）
+- RD-1280: SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` か `Connection terminated due to connection timeout` で失敗したページの求めの event を Sentry に送らず、ほかの失敗で失敗したページの求めの event は送る（S-381）
 - RD-1281: canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す試験の配備で、src が変わっていない版は、置き場 b の木に置き、入口を b に向け、a の木は古い版のまま残す
 - RD-1282: canary.sh に 2 つの置き場の木を渡し（MYQM_SLOT_DIRS）、入口が置き場 a を指す macOS の試験の配備で、src が変わった版は止める入れ替えに落ち、a の木を新しい版に動かして launchctl kickstart でその job を起こし直し、入口は a のまま、置き場 b は起こさない
 - RD-1283: start-all.sh のポートを待つ関数は、本物の process として走らせると、渡したポートに渡した道（試したのは /healthz）を訊き、答えれば 0 を返し、何も答えないポートには、上限 3 秒を渡すと 5 秒以内に 1 を返す

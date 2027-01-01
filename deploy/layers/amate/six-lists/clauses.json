@@ -2806,13 +2806,13 @@
   ],
   "PRM-1280": [
     {
-      "en": "Just after it starts, a program with SENTRY_DSN set sends Sentry no event for the failures `timeout exceeded when trying to connect` and `Connection terminated due to connection timeout`,",
-      "ja": "SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` と `Connection terminated due to connection timeout` の失敗の event を Sentry に送らず、",
+      "en": "Just after it starts, a program with SENTRY_DSN set sends Sentry no event for a page request that fails with `timeout exceeded when trying to connect` or `Connection terminated due to connection timeout`,",
+      "ja": "SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` か `Connection terminated due to connection timeout` で失敗したページの求めの event を Sentry に送らず、",
       "held": ["rq-b-startup-grace-zero", "rq-b-startup-misses-terminated"]
     },
     {
-      "en": "and sends the event for another failure",
-      "ja": "ほかの失敗の event は送る",
+      "en": "and sends the event for a page request that fails with another failure",
+      "ja": "ほかの失敗で失敗したページの求めの event は送る",
       "held": ["rq-b-startup-drops-other-failures"]
     }
   ]

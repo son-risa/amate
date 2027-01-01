@@ -3230,7 +3230,7 @@
   - **REQ-174 権限で断った操作も、監査に残す**（AMATE、planned）
   - **REQ-175 サインインの方式（passkey・パスワード・メールのリンク）を、監査に残す**（AMATE、planned）
   - **REQ-195 起動から 5 分以内の DB の接続の時間切れは、reportBackendError から Sentry に送らない**（AMATE）
-    - PRM-1280 SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` と `Connection terminated due to connection timeout` の失敗の event を Sentry に送らず、ほかの失敗の event は送る（AMATE）—— 変異 3 本
+    - PRM-1280 SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` か `Connection terminated due to connection timeout` で失敗したページの求めの event を Sentry に送らず、ほかの失敗で失敗したページの求めの event は送る（AMATE）—— 変異 3 本
       - 検査 TST-3331 `test/error-reporting.test.ts` `real SDK does not send a database connect timeout raised right after start, but still sends other failures`
       - 検査 TST-4995 `test/analytics-setting-and-sentry-report-entrances.test.ts`
       - 検査 TST-4998 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1280: just after start the program sends no event for either database connect timeout, and does send another failure`
