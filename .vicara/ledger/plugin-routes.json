@@ -29,73 +29,73 @@
       "reason": "CORS を許す道を選ぶ判定で、道は CHAT_API_ROUTES を受ける側が持つ"
     },
     {
-      "at": "plugins/portal/src/index.ts:1022",
+      "at": "plugins/portal/src/index.ts:1023",
       "mark": "\"/auth/trusted/callback\"].includes(pathname)",
       "method": "GET",
       "path": "/auth/login",
       "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
     },
     {
-      "at": "plugins/portal/src/index.ts:1022",
+      "at": "plugins/portal/src/index.ts:1023",
       "mark": "\"/auth/trusted/callback\"].includes(pathname)",
       "method": "GET",
       "path": "/auth/callback",
       "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
     },
     {
-      "at": "plugins/portal/src/index.ts:1022",
+      "at": "plugins/portal/src/index.ts:1023",
       "mark": "\"/auth/trusted/callback\"].includes(pathname)",
       "method": "GET",
       "path": "/auth/trusted/login",
       "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
     },
     {
-      "at": "plugins/portal/src/index.ts:1022",
+      "at": "plugins/portal/src/index.ts:1023",
       "mark": "\"/auth/trusted/callback\"].includes(pathname)",
       "method": "GET",
       "path": "/auth/trusted/callback",
       "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
     },
     {
-      "at": "plugins/portal/src/index.ts:1023",
+      "at": "plugins/portal/src/index.ts:1024",
       "mark": "pathname === \"/auth/logout\"",
       "method": "POST",
       "path": "/auth/logout",
       "reason": "再認証かを選ぶ判定で、道は下の if で受ける"
     },
     {
-      "at": "plugins/portal/src/index.ts:1166",
+      "at": "plugins/portal/src/index.ts:1167",
       "mark": "pathname.startsWith(\"/auth/impersonate\")",
       "method": "*",
       "path": "/auth/impersonate*",
       "reason": "正規化の対象を選ぶ判定で、道ではない"
     },
     {
-      "at": "plugins/portal/src/index.ts:1242",
+      "at": "plugins/portal/src/index.ts:1243",
       "mark": "pathname.includes(\"/..\")",
       "reason": "道の字の検査で、道ではない"
     },
     {
-      "at": "plugins/portal/src/index.ts:1333",
+      "at": "plugins/portal/src/index.ts:1334",
       "mark": "pathname === \"/v1\" || pathname.startsWith(\"/v1/\")",
       "method": "*",
       "path": "/v1",
       "reason": "/v1 の残りを 404 で断る"
     },
     {
-      "at": "plugins/portal/src/index.ts:1333",
+      "at": "plugins/portal/src/index.ts:1334",
       "mark": "pathname === \"/v1\" || pathname.startsWith(\"/v1/\")",
       "method": "*",
       "path": "/v1/*",
       "reason": "/v1 の残りを 404 で断る"
     },
     {
-      "at": "plugins/portal/src/index.ts:1412",
+      "at": "plugins/portal/src/index.ts:1413",
       "mark": "url.pathname.endsWith(\"/redeem\")",
       "reason": "desktopLogin の中の振り分けで、道は desktopLogin を呼ぶ判定の /auth/desktop/redeem"
     },
     {
-      "at": "plugins/portal/src/index.ts:1690",
+      "at": "plugins/portal/src/index.ts:1691",
       "mark": "url.pathname === \"/auth/trusted/login\"",
       "method": "*",
       "path": "/auth/trusted/login",
@@ -104,13 +104,13 @@
   ],
   "override": [
     {
-      "at": "plugins/portal/src/index.ts:1034",
+      "at": "plugins/portal/src/index.ts:1035",
       "mark": "pathname === CARD_SCENE_PATH",
       "path": "<CARD_SCENE_PATH>",
       "reason": "カードの背景の絵。道の字は chassis の HARBOUR_SCENE_PATH が持ち、portal は CARD_SCENE_PATH の名で受ける"
     },
     {
-      "at": "plugins/portal/src/index.ts:1383",
+      "at": "plugins/portal/src/index.ts:1384",
       "mark": "pathname === DESKTOP_DOWNLOAD_PATH",
       "path": "<DESKTOP_DOWNLOAD_PATH>",
       "reason": "会社を名指した配布の入口。道の字は company-install.ts の DESKTOP_DOWNLOAD_PATH が持ち、portal は会社の組織へ署名し直して出すか、そのまま core へ渡す"
@@ -156,28 +156,28 @@
       "reason": "Composio の知らせの受け口。道の字は chassis の inbox-push.ts が持ち、portal は表の名で受けて core へ中継"
     },
     {
-      "at": "plugins/portal/src/index.ts:1005",
+      "at": "plugins/portal/src/index.ts:1006",
       "mark": "proxyToAppHost(req, res, CORE",
       "method": "*",
       "path": "<APPS_DOMAIN の子の host>/*",
       "reason": "host で振り分け、proxyToAppHost で core へ"
     },
     {
-      "at": "plugins/portal/src/index.ts:1365",
+      "at": "plugins/portal/src/index.ts:1366",
       "mark": "if (isAppPath) {",
       "method": "*",
       "path": "/d/*",
       "reason": "先頭の区切りで振り分け、アプリの道として core へ中継"
     },
     {
-      "at": "plugins/portal/src/index.ts:1397",
+      "at": "plugins/portal/src/index.ts:1398",
       "mark": "return core ? core.shell(withoutInternalHeaders(req), res)",
       "method": "*",
       "path": "/*",
       "reason": "core が受けない残りは全部 core.shell（web-ui の画面）へ"
     },
     {
-      "at": "plugins/portal/src/index.ts:1336",
+      "at": "plugins/portal/src/index.ts:1337",
       "mark": "if (seg === \"web-ui\") {",
       "method": "*",
       "path": "/web-ui/*",

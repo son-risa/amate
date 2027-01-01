@@ -2,6 +2,7 @@ type FetchLike = typeof fetch;
 
 export interface OidcDiscovery {
   authEndpoint?: string;
+  parEndpoint?: string;
   tokenEndpoint?: string;
   userinfoEndpoint?: string;
   jwksUri?: string;
@@ -40,6 +41,9 @@ export async function discoverOidc(
   return {
     ...(endpoint(d, "authorization_endpoint", issuer)
       ? { authEndpoint: endpoint(d, "authorization_endpoint", issuer)! }
+      : {}),
+    ...(endpoint(d, "pushed_authorization_request_endpoint", issuer)
+      ? { parEndpoint: endpoint(d, "pushed_authorization_request_endpoint", issuer)! }
       : {}),
     ...(endpoint(d, "token_endpoint", issuer) ? { tokenEndpoint: endpoint(d, "token_endpoint", issuer)! } : {}),
     ...(endpoint(d, "userinfo_endpoint", issuer)

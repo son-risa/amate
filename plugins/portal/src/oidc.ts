@@ -7,6 +7,7 @@ type FetchLike = typeof fetch;
 
 export interface OidcConfig {
   authEndpoint: string;
+  parEndpoint?: string;
   tokenEndpoint: string;
   userinfoEndpoint: string;
   clientId: string;
@@ -57,10 +58,14 @@ export function pkcePair(): { verifier: string; challenge: string } {
   return { verifier, challenge: pkceChallenge(verifier) };
 }
 
-export function buildAuthorizeUrl(
-  cfg: OidcConfig,
-  args: { state: string; nonce: string; challenge: string; prompt?: "login" },
-): string {
+interface AuthorizeArgs {
+  state: string;
+  nonce: string;
+  challenge: string;
+  prompt?: "login";
+}
+
+export function buildAuthorizeUrl(cfg: OidcConfig, args: AuthorizeArgs): string {
   const u = new URL(cfg.authEndpoint);
   u.searchParams.set("response_type", "code");
   u.searchParams.set("client_id", cfg.clientId);
@@ -74,6 +79,30 @@ export function buildAuthorizeUrl(
   if (prompt) u.searchParams.set("prompt", prompt);
   if (cfg.expectedTeamId) u.searchParams.set("team", cfg.expectedTeamId);
   if (cfg.hostedDomain) u.searchParams.set("hd", cfg.hostedDomain);
+  return u.toString();
+}
+
+export async function authorizeLocation(
+  cfg: OidcConfig,
+  args: AuthorizeArgs,
+  fetchImpl: FetchLike = fetch,
+): Promise<string> {
+  const direct = buildAuthorizeUrl(cfg, args);
+  if (!cfg.parEndpoint) return direct;
+  const r = await postAsClient(
+    fetchImpl,
+    cfg.parEndpoint,
+    { id: cfg.clientId, secret: cfg.clientSecret, assertion: cfg.assertion },
+    Object.fromEntries(new URL(direct).searchParams),
+    { headers: { accept: "application/json" } },
+  );
+  const json = await readJson(r, "pushed authorization endpoint");
+  if (!r.ok) throw new Error(`pushed authorization failed: HTTP ${r.status} ${String(json.error ?? "")}`.trim());
+  const requestUri = json.request_uri;
+  if (typeof requestUri !== "string" || !requestUri) throw new Error("pushed authorization returned no request_uri");
+  const u = new URL(cfg.authEndpoint);
+  u.searchParams.set("client_id", cfg.clientId);
+  u.searchParams.set("request_uri", requestUri);
   return u.toString();
 }
 

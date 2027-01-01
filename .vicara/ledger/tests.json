@@ -20335,7 +20335,7 @@
   },
   "TST-4974": {
     "file": "plugins/portal/test/discovery-return-entrances.test.ts",
-    "promises": ["PRM-10", "PRM-487"]
+    "promises": ["PRM-10", "PRM-487", "PRM-2158"]
   },
   "TST-4975": {
     "file": "plugins/portal/test/discovery-return-entrances.test.ts",
@@ -21667,5 +21667,11 @@
     "name": "PRM-2157: a send that names only recipients takes the held mail to them, and on a Slack item is refused with nothing posted",
     "runner": "core:inbox-loop-entrances",
     "promises": ["PRM-2157"]
+  },
+  "TST-5197": {
+    "file": "plugins/portal/test/discovery-return-entrances.test.ts",
+    "name": "PRM-2158: when the discovery document names a pushed authorization endpoint, the portal hands the sign-in request over there and the browser carries only its reference",
+    "runner": "portal:discovery-return-entrances",
+    "promises": ["PRM-2158"]
   }
 }

@@ -85,7 +85,7 @@ import {
 } from "./session.ts";
 import {
   pkcePair,
-  buildAuthorizeUrl,
+  authorizeLocation,
   exchangeCode,
   fetchUserinfo,
   issuerUserinfo,
@@ -333,6 +333,7 @@ async function applyOidcDiscovery(): Promise<void> {
   fill("tokenEndpoint", "OIDC_TOKEN_ENDPOINT");
   fill("userinfoEndpoint", "OIDC_USERINFO_ENDPOINT");
   fill("jwksUri", "OIDC_JWKS_URI");
+  if (found.parEndpoint) OIDC.parEndpoint = found.parEndpoint;
   if (!endSessionEndpoint && found.endSessionEndpoint) endSessionEndpoint = found.endSessionEndpoint;
 }
 const CORE_CALL_TIMEOUT_MS = 5_000;
@@ -1830,7 +1831,7 @@ function setAuthenticatedSession(
   ]);
 }
 
-function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): void {
+async function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo"), PUBLIC_URL, APPS_DOMAIN, APPS_RESERVED_NAMES);
   if (
     trustedOidc &&
@@ -1863,14 +1864,19 @@ function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): void {
   const { verifier, challenge } = pkcePair();
   const now = Math.floor(Date.now() / 1000);
   const tmp: TmpClaims = { k: "tmp", state, nonce, pkceVerifier: verifier, returnTo, iat: now, exp: now + TMP_TTL_S };
+  const prompt = url.searchParams.get("prompt") === "login" ? "login" : undefined;
+  let location: string;
+  try {
+    location = await authorizeLocation(OIDC, { state, nonce, challenge, ...(prompt ? { prompt } : {}) });
+  } catch (e) {
+    console.warn(`[portal] sign-in could not start: ${errMessage(e, "unknown")}`);
+    const t = translatorFor(req.headers["accept-language"]);
+    return sendHtml(res, 502, signInErrorHtml(t, htmlLang(req.headers["accept-language"]), t("sign-in failed")));
+  }
   setSession(res, [
     setCookie("portal_oidc_tmp", seal(tmp, tmpKey), { path: "/auth", maxAge: TMP_TTL_S, secure: SECURE_COOKIES }),
   ]);
-  const prompt = url.searchParams.get("prompt") === "login" ? "login" : undefined;
-  res.writeHead(302, {
-    location: buildAuthorizeUrl(OIDC, { state, nonce, challenge, ...(prompt ? { prompt } : {}) }),
-    "cache-control": "no-store",
-  });
+  res.writeHead(302, { location, "cache-control": "no-store" });
   res.end();
 }
 
