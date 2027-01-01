@@ -13,7 +13,14 @@ const MD = join(DIR, "generated", "requirements.md");
 const MAP_HEADER = "| Promise | Gate | Mutations |";
 
 export type Level = "large" | "medium";
-export const CLOSED_REASONS = ["検査の道具の性質", "表示の文言だけ"] as const;
+export const CLOSED_REASONS = [
+  "検査の道具の性質",
+  "表示の文言だけ",
+  "配備する人の命令",
+  "一覧に無い裏の処理",
+  "多くの操作に共通の決まり",
+  "操作の一覧に無い所",
+] as const;
 type Requirement = {
   name: string;
   chapter?: string;
@@ -194,7 +201,7 @@ export function placementFaults(ledger: Ledger, gridCells: GridCells): string[] 
   return out;
 }
 
-const UNEXPLAINED_EMPTY_CEILING = 340;
+const UNEXPLAINED_EMPTY_CEILING = 9;
 
 export function unexplainedFaults(ledger: Ledger): string[] {
   const empty = Object.entries(ledger.promises)

@@ -77,7 +77,7 @@ test("the field check turns red on each way the fields can break", () => {
       /A-999, which six-lists/,
     ],
     [
-      "a closed reason outside the two types",
+      "a closed reason that is not on the list",
       (ps) => (Object.values(ps).find((p) => "closed" in p)!.closed = "その他"),
       /closed is "その他", not one of/,
     ],
