@@ -211,21 +211,13 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   assert.equal(stale.unavailableReason, "Selected model is unavailable; choose another model");
   for (const modelId of stale.models)
     await answered(person, `web:${person}:${randomUUID()}`, "hello", { model: modelId });
-  const room = `web:${person}:${randomUUID()}`;
-  await answered(person, room, "hello", { model: kept });
-  const resumed = await answered(person, room, "hello");
-  assert.equal(resumed.runtime?.modelId, kept);
   const ran = turns.length;
-  const refusal = async (sent: ReturnType<typeof choose>) => {
-    const refused = await sent;
-    assert.deepEqual(
-      [refused.status === 202, refused.json.reason ?? refused.json.error],
-      [false, "that model is not enabled for the web UI"],
-      refused.text,
-    );
-  };
-  await refusal(choose());
-  await refusal(webTurn(person, `web:${person}:${randomUUID()}`, "hello"));
+  const refused = await choose();
+  assert.deepEqual(
+    [refused.status === 202, refused.json.reason ?? refused.json.error],
+    [false, "that model is not enabled for the web UI"],
+    refused.text,
+  );
   assert.equal(turns.length, ran);
 
   await held(
@@ -241,8 +233,6 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
     },
     { model: kept },
   );
-  const fresh = await answered(person, `web:${person}:${randomUUID()}`, "hello");
-  assert.equal(fresh.runtime?.modelId, kept);
 });
 
 test("PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host", async () => {

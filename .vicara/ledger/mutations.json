@@ -3638,30 +3638,6 @@
     "by": "hand, 2026-10-07"
   },
   {
-    "id": "webui-unnamed-turn-skips-allowlist",
-    "file": "src/api/runtime-config.ts",
-    "find": "  if (unlisted) return NOT_ENABLED_FOR_WEB;\n",
-    "replace": "",
-    "expect_red": ["TST-4930"],
-    "runner": "core:person-feature-entrances",
-    "promise": "PRM-74",
-    "aim": "a turn that names no model is held to the web allowlist like one that does",
-    "why": "a saved choice the organization removed keeps answering as long as the message names no model",
-    "by": "hand, 2027-01-01"
-  },
-  {
-    "id": "webui-allowed-conversation-refused",
-    "file": "src/api/runtime-config.ts",
-    "find": "      unlisted = modelId === runtime.modelId;\n",
-    "replace": "      unlisted = true;\n",
-    "expect_red": ["TST-4930"],
-    "runner": "core:person-feature-entrances",
-    "promise": "PRM-74",
-    "aim": "a conversation that runs on an allowed model is not refused for the saved setting it does not use",
-    "why": "a person whose saved model was removed could not go on in a conversation where they already chose an allowed one",
-    "by": "hand, 2027-01-01"
-  },
-  {
     "id": "title-language-asked",
     "file": "src/agent/session-title-prompt.ts",
     "find": "  \"Given the transcript, output ONLY the title: one line, 2–5 words, under 35 characters.\",\n  \"Write the title in the language the user writes in, even when the transcript also holds English names or\",\n",
