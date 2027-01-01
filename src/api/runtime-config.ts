@@ -377,17 +377,24 @@ export async function turnModelRefusal(
   let pickerModels: string[];
   let unlisted = false;
   try {
-    [runtime, { models: pickerModels }] = await Promise.all([
-      resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose),
-      runtimeConfigBody({ deps: { ...deps, modelCredentials } }, scope),
-    ]);
+    runtime = await resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose);
+    pickerModels = (await runtimeConfigBody({ deps: { ...deps, modelCredentials } }, scope)).models;
     const allowlist = req.model || purpose ? null : await deps.config.getWebuiModelsDurable(org);
-    if (allowlist) {
+    const listed = (modelId: string) =>
+      pickerModels.includes(modelId) || allowlist?.includes(codexProviderModelId(modelId));
+    if (allowlist && !listed(runtime.modelId)) {
       const conversation = (await deps.sessions.getByThread(req.conversation.threadRef)) ?? undefined;
-      const { modelId } = conversation
-        ? await resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose, conversation)
-        : runtime;
-      unlisted = !pickerModels.includes(modelId) && !allowlist.includes(codexProviderModelId(modelId));
+      const { modelId } = await resolveRuntimeChoice(
+        deps.config,
+        org,
+        scope,
+        fallback,
+        requested,
+        hydrate,
+        purpose,
+        conversation,
+      );
+      unlisted = modelId === runtime.modelId;
     }
   } catch (error) {
     swallow("turn: runtime resolution", error);

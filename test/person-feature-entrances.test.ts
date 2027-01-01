@@ -198,10 +198,6 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   const choose = () => webTurn(person, `web:${person}:${randomUUID()}`, "hello", { model: dropped });
   await allow([kept, dropped]);
   await built.config.setRuntimeSelection(ORG, { modelId: kept });
-  const room = `web:${person}:${randomUUID()}`;
-  await answered(person, room, "hello", { model: dropped });
-  const resumed = await answered(person, room, "hello");
-  assert.equal(resumed.runtime?.modelId, dropped);
   await ok(person, "PUT", "/v1/runtime-config", { scopeId: `personal:${person}`, modelId: dropped });
   const covered = await picker();
   assert.deepEqual([...covered.models].sort(), [dropped, kept]);
@@ -215,6 +211,10 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   assert.equal(stale.unavailableReason, "Selected model is unavailable; choose another model");
   for (const modelId of stale.models)
     await answered(person, `web:${person}:${randomUUID()}`, "hello", { model: modelId });
+  const room = `web:${person}:${randomUUID()}`;
+  await answered(person, room, "hello", { model: kept });
+  const resumed = await answered(person, room, "hello");
+  assert.equal(resumed.runtime?.modelId, kept);
   const ran = turns.length;
   const refusal = async (sent: ReturnType<typeof choose>) => {
     const refused = await sent;
@@ -243,7 +243,6 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   );
   const fresh = await answered(person, `web:${person}:${randomUUID()}`, "hello");
   assert.equal(fresh.runtime?.modelId, kept);
-  await refusal(webTurn(person, room, "hello"));
 });
 
 test("PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host", async () => {

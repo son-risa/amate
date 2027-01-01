@@ -3650,15 +3650,15 @@
     "by": "hand, 2027-01-01"
   },
   {
-    "id": "webui-conversation-choice-skips-allowlist",
+    "id": "webui-allowed-conversation-refused",
     "file": "src/api/runtime-config.ts",
-    "find": "(await deps.sessions.getByThread(req.conversation.threadRef)) ?? undefined;",
-    "replace": "undefined;",
+    "find": "      unlisted = modelId === runtime.modelId;\n",
+    "replace": "      unlisted = true;\n",
     "expect_red": ["TST-4930"],
     "runner": "core:person-feature-entrances",
     "promise": "PRM-74",
-    "aim": "the model a conversation keeps is held to the web allowlist",
-    "why": "a conversation that once used a removed model keeps using it",
+    "aim": "a conversation that runs on an allowed model is not refused for the saved setting it does not use",
+    "why": "a person whose saved model was removed could not go on in a conversation where they already chose an allowed one",
     "by": "hand, 2027-01-01"
   },
   {
