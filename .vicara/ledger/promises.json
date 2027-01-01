@@ -589,8 +589,8 @@
     "settings": []
   },
   "PRM-63": {
-    "name": "A person's mail token never reaches the computer: the mail broker passes reading, drafting and sending a draft for the owner only, records every call, and a mail connector granted to a room is never handed to it",
-    "ja": "人のメールのトークンはコンピューターに届かない。メールブローカーは、持ち主のためにだけ、読むこと・下書きを書くこと・下書きを送ることを通し、呼び出しをすべて記録し、部屋に許したメールコネクタはその部屋に渡さない",
+    "name": "A person's Outlook mail token never reaches the computer (a Gmail token does reach the computer in the person's own private conversation): the mail broker passes reading, drafting and sending a draft for the owner only, records every call, and a mail connector granted to a room is never handed to it",
+    "ja": "人の Outlook のメールのトークンはコンピューターに届かない（Gmail のトークンは、本人だけの会話のコンピューターには届く）。メールブローカーは、持ち主のためにだけ、読むこと・下書きを書くこと・下書きを送ることを通し、呼び出しをすべて記録し、部屋に許したメールコネクタはその部屋に渡さない",
     "requirement": "REQ-1",
     "origin": "amate",
     "state": "current",
@@ -1419,8 +1419,8 @@
     "closed": "一覧に無い裏の処理"
   },
   "PRM-144": {
-    "name": "An item whose source conversation was deleted or can no longer be read (the Slack channel or thread is missing, removed from the channel, archived, the Gmail thread is missing) is closed as skipped with that reason and is not read again at the next judgment. An authentication failure is not treated as the source being gone and is raised as a failure",
-    "ja": "元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、次の判定では読み直さない。認証の失敗は元が消えた扱いにせず、失敗として上げる",
+    "name": "An item whose source conversation was deleted or can no longer be read (the Slack channel or thread is missing, removed from the channel, archived, the Gmail thread is missing) is closed as skipped with that reason and is not read again at the next judgment once the search no longer returns it, except that a Slack channel thread is looked at again about every two hours, and that while the search fails any item whose two-hourly turn has come since the last completed judgment is looked at at every judgment, unless the source is rate limited, when none is. An authentication failure is not treated as the source being gone and is raised as a failure",
+    "ja": "元の会話が消えたか読めなくなった項目（Slack のチャンネルやスレッドが無い、チャンネルから外れた、アーカイブされた、Gmail のスレッドが無い）は、その理由を付けて skipped で閉じ、検索に出なくなった後の次の判定では読み直さない。ただし Slack のチャンネルのスレッドは、約 2 時間ごとにもう一度見に行く。検索が失敗している間は、最後に終わりまで動いた判定の後に 2 時間ごとの番が来た項目を、判定のたびに見に行き、元のサービスが回数の制限を返したときは、どの項目も見に行かない。認証の失敗は元が消えた扱いにせず、失敗として上げる",
     "requirement": "REQ-86",
     "origin": "upstream",
     "state": "current",
@@ -17608,8 +17608,8 @@
     "settings": []
   },
   "PRM-2121": {
-    "name": "When a signed partner-chat event names an MCP server for a message, the MCP servers listed to the AI's turn for that message are that one and no other, in a chat of the organization's own people and in one with a guest. Until an administrator opens the named MCP server to guests the list is empty, and a call to it carries the account, chat and message it came from",
-    "ja": "パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバを、管理者が外の人のいる会話に開くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く",
+    "name": "When a signed partner-chat event names an MCP server for a message, the MCP servers listed to the AI's turn for that message are that one and no other, in a chat of the organization's own people and in one with a guest. Until the named MCP server is marked as open to guests the list is empty, and a call to it carries the account, chat and message it came from",
+    "ja": "パートナーチャットの署名の合った事象が、発言に使う MCP サーバを名指すと、その発言への AI の回に出る MCP サーバの一覧にはその MCP サーバが出て、ほかの MCP サーバは出ず、組織の中の人どうしの会話でも、組織の外の人がいる会話でも同じである。名指した MCP サーバに、外の人に開いた印が付くまでは、一覧は空で、その MCP サーバへの呼び出しには、頼みの元の口座と会話と発言の番号が付く",
     "requirement": "REQ-433",
     "origin": "amate",
     "state": "current",

@@ -207,7 +207,7 @@
       "toPublicConnectorClient": "81928cbfbc44853833206e7761e65c27a17116fb52dd8029987d5e1570635aaf"
     },
     "src/connectors/gmail-push.ts": "9d41c2c1e3b8aedfe45f8edc583702179d3dd2e8179a134c2f7177bb8d23a8bb",
-    "src/connectors/oauth.ts": "31821fa1a38545c11acbb471965f1c784b28f4e1ed3d86f7342a009a07e41671",
+    "src/connectors/oauth.ts": "b5c9c4ce904b2fe0eac510eba44dea8cdef0bb1bc9d99b1c82d8f74051444c7c",
     "src/core/approval-requester.ts": "42a6b2458bf039e5c3fc722773db6633a0776ee1946884666051b27a321db96b",
     "src/core/attachments.ts": "c11164e11e0b416fb20711d86015c146fce5e313ae60795785e51eecf0a6314c",
     "src/core/orchestrator.ts": "a3fa68ecef519693bbbd9888de7bc38a5e13a86e7d2a0f08c56c754e7e319519",
