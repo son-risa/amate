@@ -2827,7 +2827,7 @@
       - 検査 TST-3211 `test/soul-read-membership.test.ts` `source-authenticated SOUL reads require the portal-verified principal to belong to the scope`
       - 検査 TST-4796 `test/admin-unlock-read-entrances.test.ts`
       - 検査 TST-4803 `test/admin-unlock-read-entrances.test.ts` `PRM-1201: GET /v1/soul answers 200 with the scope's SOUL to its owner and its members, and the org scope to a teammate`
-    - PRM-1366 移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。（上流）—— 変異 0 本
+    - PRM-1366 移行 0064 は、SOUL の行がある scope の古い SOUL の版と、その行のいまの内容を、行の中の履歴へ写す。並びは新しい順で、同じ版は重ならない。同じ版が 2 か所にあるときは、行の履歴の物を古い版の表の物より、古い版の表の物を行のいまの内容より先に残す。2 回目に走らせても何も変わらない。（上流）—— 変異 0 本
       - 検査 TST-3439 `test/fold-soul-history-migration.test.ts` `0049 folds old soul_history rows and the current revision into each SOUL row's embedded history`
       - 検査 TST-5072 `test/old-rows-migration-entrances.test.ts`
       - 検査 TST-5073 `test/old-rows-migration-entrances.test.ts` `PRM-1366: migration 0064 folds every old SOUL revision into its row, newest first, once each, the row's copy winning, and a second run changes nothing`
@@ -6073,7 +6073,7 @@
       - 検査 TST-860 `test/gateway-catalog.test.ts` `malformed and oversized catalogs cannot grant access`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-119 本人のモデルの鍵（本人が登録したモデルの鍵）で動く求めは、その鍵だけを使い、鍵が使えなくなっても、組織のモデルの鍵にもほかの提供元のモデルの鍵にも移らない**（上流）
-    - PRM-215 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（上流）—— 変異 1 本、升 GRD-5・GRD-8
+    - PRM-215 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、Web の会話でモデルを選んでいれば、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、両方の提供元を使うと決めていてモデルを選んでいなければ、もう片方の提供元の本人のモデルの鍵で続き、組織のモデルの鍵は渡らず、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（上流）—— 変異 4 本、升 GRD-5・GRD-8
       - 検査 TST-867 `test/personal-model-account-execution.test.ts` `disconnecting a queued personal account fails without invoking any main agent or another connected provider`
       - 検査 TST-868 `test/personal-model-account-execution.test.ts` `personal web selections reject wrong providers, policy exclusions and disconnected keys`
       - 検査 TST-869 `test/personal-model-account-execution.test.ts` `a queued web selection cannot fall back to another personal provider after disconnect`
@@ -6511,7 +6511,7 @@
       - 検査 TST-3827 `test/migrate-principals.test.ts` `kv re-run after a crash between insert and delete cleans up the redundant old row`
       - 検査 TST-3828 `test/migrate-principals.test.ts` `kv pass streams in batches — rows beyond one batch are all re-keyed`
       - 検査 TST-3829 `test/migrate-principals.test.ts` `apply refuses while another client is connected; dry run only warns`
-    - PRM-1552 アプリのサインインが前に作った仕事に印を付ける DB の移行は、後でアプリに結ばれた名前で作ったループを、アプリの物と印し、自動の出荷を止めて待たせ、出荷の許しをシステムの名で取り消す。もともとアプリの物と印のあるループの自動の出荷は、そのまま残す（上流）—— 変異 0 本
+    - PRM-1552 アプリのサインインが前に作った仕事に印を付ける DB の移行は、名前を 2 つ以上持つアプリの名で作ったループを、アプリの物と印し、前から印があってもなくても自動の出荷を止めて待たせ、そうした名で与えた出荷の許しをシステムの名で取り消す。名簿に人として載る名で作った物には触れない。ほかの名で作ったループの自動の出荷は、前からアプリの物と印があっても、そのまま残す（上流）—— 変異 0 本
       - 検査 TST-3874 `test/postgres-hold-bot-loop-ships-migration.test.ts` `0001-mark-earlier-links marks and holds earlier work of linked app sign-ins without re-holding unrelated bot loops`
       - 検査 TST-5072 `test/old-rows-migration-entrances.test.ts`
       - 検査 TST-5074 `test/old-rows-migration-entrances.test.ts` `PRM-1552: the move marking earlier work of app sign-ins marks a loop made under a linked name as an app's, holds its shipping and revokes its grant as the system, and leaves an app loop of another name shipping`

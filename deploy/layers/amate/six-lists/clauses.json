@@ -2815,5 +2815,74 @@
       "ja": "ほかの失敗で失敗したページの求めの event は送る",
       "held": ["rq-b-startup-drops-other-failures"]
     }
+  ],
+  "PRM-215": [
+    {
+      "en": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits and has set their model access to one provider",
+      "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、",
+      "held": ["personal-one-provider-reads-both"]
+    },
+    {
+      "en": "or has selected a model in the web chat;",
+      "ja": "Web の会話でモデルを選んでいれば、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、",
+      "held": ["personal-picked-model-swapped"]
+    },
+    {
+      "en": "when the person has set it to both providers and selected no model, the request goes on with the person's own key for the other provider, and the organization's model key is not passed;",
+      "ja": "両方の提供元を使うと決めていてモデルを選んでいなければ、もう片方の提供元の本人のモデルの鍵で続き、組織のモデルの鍵は渡らず、",
+      "held": ["personal-both-providers-stops"]
+    },
+    {
+      "en": "a request that selected a model the person's own key cannot use, a request that selected a mechanism that cannot be combined with the models of the person's own key's provider even among allowed AI-running mechanisms, and a request that selected a model the organization removed are refused;",
+      "ja": "本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、",
+      "held": [],
+      "unheld": "no break is written for these refusals; TST-5103 sends a request with a model the key cannot use and one with a model the organization removed, and checks that both are refused"
+    },
+    {
+      "en": "when there is no person's own model key at all, the path running on a person's own model key is not chosen and the organization's model key is not passed instead",
+      "ja": "本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない",
+      "held": ["personal-routing-falls-back-to-deployment-key"],
+      "uncounted": "at all means that the person holds no key; it does not speak of every place in the code"
+    }
+  ],
+  "PRM-1366": [
+    {
+      "en": "Migration 0064 copies the old SOUL revisions of a scope that has a SOUL row, and the row's current content, into the history inside that row, newest first, with no version repeated.",
+      "ja": "移行 0064 は、SOUL の行がある scope の古い SOUL の版と、その行のいまの内容を、行の中の履歴へ写す。並びは新しい順で、同じ版は重ならない。",
+      "held": [],
+      "unheld": "breaking the migration alone stops at the checksum check of db/schema.sql, so a break of one file does not reach the test; TST-5073 compares the whole history of two scopes and that a scope without a row gets none"
+    },
+    {
+      "en": "Where a version is held in two places, the copy in the row's history wins over the one in the old revision table, and that one wins over the row's current content.",
+      "ja": "同じ版が 2 か所にあるときは、行の履歴の物を古い版の表の物より、古い版の表の物を行のいまの内容より先に残す。",
+      "held": [],
+      "unheld": "breaking the migration alone stops at the checksum check of db/schema.sql, so a break of one file does not reach the test; TST-5073 gives each pair of places different words and checks which one is kept"
+    },
+    {
+      "en": "Running it a second time changes nothing.",
+      "ja": "2 回目に走らせても何も変わらない。",
+      "held": [],
+      "unheld": "breaking the migration alone stops at the checksum check of db/schema.sql, so a break of one file does not reach the test; TST-5073 runs it twice and compares the rows"
+    }
+  ],
+  "PRM-1552": [
+    {
+      "en": "The database move that marks earlier work of app sign-ins handles a loop made under a name of an app that has more than one name: it marks the loop as an app's, holds its automatic shipping whether or not it was marked before, and revokes in the system's name a shipping grant given under such a name.",
+      "ja": "アプリのサインインが前に作った仕事に印を付ける DB の移行は、名前を 2 つ以上持つアプリの名で作ったループを、アプリの物と印し、前から印があってもなくても自動の出荷を止めて待たせ、そうした名で与えた出荷の許しをシステムの名で取り消す。",
+      "held": [],
+      "unheld": "breaking the migration alone stops at the checksum check of db/schema.sql, so a break of one file does not reach the test; TST-5074 checks the mark, the shipping and the grant of a loop that was marked before and of one that was not"
+    },
+    {
+      "en": "It leaves alone what was made under a name that the directory lists as a person.",
+      "ja": "名簿に人として載る名で作った物には触れない。",
+      "held": [],
+      "unheld": "breaking the migration alone stops at the checksum check of db/schema.sql, so a break of one file does not reach the test; TST-5074 makes a loop under such a name and checks that nothing in it changes"
+    },
+    {
+      "en": "A loop made under another name keeps its automatic shipping even if it was marked as an app's before",
+      "ja": "ほかの名で作ったループの自動の出荷は、前からアプリの物と印があっても、そのまま残す",
+      "held": [],
+      "unheld": "breaking the migration alone stops at the checksum check of db/schema.sql, so a break of one file does not reach the test; TST-5074 makes a loop marked before under another name and checks that it still ships"
+    }
   ]
 }

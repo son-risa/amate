@@ -320,20 +320,33 @@ test("PRM-215: a turn on a person's own key never moves to another key, and unus
   await keys.setApiKey("U1", "anthropic", "personal claude words");
   await keys.setApiKey("U1", "openai", "personal openai words");
   await config.setPersonalModelAuth("U1", true, "openai");
+  await keys.setApiKey("U2", "anthropic", "second claude words");
+  await keys.setApiKey("U2", "openai", "second openai words");
+  await config.setPersonalModelAuth("U2", true);
 
   const queued = await submit("U1", "gpt-5.6-terra", { async: true });
+  const picked = await submit("U2", "claude-sonnet-5", { async: true });
+  const unpicked = await submit("U2", undefined, { async: true });
   assert.ok(queued.json.runId, JSON.stringify(queued.json));
   const dropped = await own.signed("U1", "POST", "/v1/user-model-auth/disconnect", {
     principalId: "U1",
     provider: "chatgpt",
   });
   assert.equal(dropped.status, 200, JSON.stringify(dropped.json));
+  await keys.delete("U2", "anthropic");
   seen.length = 0;
   runtime.start();
   const finished = await own.built.runs.waitFor(queued.json.runId, 10_000);
   assert.equal(finished.status, "failed", JSON.stringify(finished.result));
   assert.match(JSON.stringify(finished.result), /personal AI account is unavailable/);
-  assert.equal(seen.length, 0);
+  const unserved = await own.built.runs.waitFor(picked.json.runId, 10_000);
+  assert.match(JSON.stringify(unserved.result), /connected AI account cannot serve this model/);
+  assert.equal((await own.built.runs.waitFor(unpicked.json.runId, 10_000)).status, "done");
+  assert.deepEqual(
+    seen.map((turn) => turn.providerKeys),
+    [{ openai: "second openai words" }],
+  );
+  await keys.delete("U2", "openai");
 
   await keys.setApiKey("U1", "openai", "personal openai words");
   await config.setPersonalModelAuth("U1", true, "openai");

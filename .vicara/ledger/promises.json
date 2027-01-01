@@ -2136,8 +2136,8 @@
     "settings": ["S-462", "S-592", "S-622"]
   },
   "PRM-215": {
-    "name": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits; a request that selected a model the person's own key cannot use, a request that selected a mechanism that cannot be combined with the models of the person's own key's provider even among allowed AI-running mechanisms, and a request that selected a model the organization removed are refused; when there is no person's own model key at all, the path running on a person's own model key is not chosen and the organization's model key is not passed instead",
-    "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない",
+    "name": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits and has set their model access to one provider or has selected a model in the web chat; when the person has set it to both providers and selected no model, the request goes on with the person's own key for the other provider, and the organization's model key is not passed; a request that selected a model the person's own key cannot use, a request that selected a mechanism that cannot be combined with the models of the person's own key's provider even among allowed AI-running mechanisms, and a request that selected a model the organization removed are refused; when there is no person's own model key at all, the path running on a person's own model key is not chosen and the organization's model key is not passed instead",
+    "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、Web の会話でモデルを選んでいれば、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、両方の提供元を使うと決めていてモデルを選んでいなければ、もう片方の提供元の本人のモデルの鍵で続き、組織のモデルの鍵は渡らず、本人のモデルの鍵で使えないモデルを選んだ求め・許した AI を動かす仕組みでも本人のモデルの鍵の提供元のモデルと組み合わせられない仕組みを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない",
     "requirement": "REQ-119",
     "origin": "upstream",
     "state": "current",
@@ -9922,8 +9922,8 @@
     "settings": []
   },
   "PRM-1366": {
-    "name": "Migration 0064 moves every old SOUL revision into the history inside its SOUL row, newest first, with no version repeated and the row's own copy kept when both have one. Running it a second time changes nothing.",
-    "ja": "移行 0064 は、古い SOUL の版をすべて SOUL の行の中の履歴へ移す。並びは新しい順で、同じ版は重ならず、両方にある版は行の側を残す。2 回目に走らせても何も変わらない。",
+    "name": "Migration 0064 copies the old SOUL revisions of a scope that has a SOUL row, and the row's current content, into the history inside that row, newest first, with no version repeated. Where a version is held in two places, the copy in the row's history wins over the one in the old revision table, and that one wins over the row's current content. Running it a second time changes nothing.",
+    "ja": "移行 0064 は、SOUL の行がある scope の古い SOUL の版と、その行のいまの内容を、行の中の履歴へ写す。並びは新しい順で、同じ版は重ならない。同じ版が 2 か所にあるときは、行の履歴の物を古い版の表の物より、古い版の表の物を行のいまの内容より先に残す。2 回目に走らせても何も変わらない。",
     "requirement": "REQ-151",
     "origin": "upstream",
     "state": "current",
@@ -11798,8 +11798,8 @@
     "settings": []
   },
   "PRM-1552": {
-    "name": "The database move that marks earlier work of app sign-ins handles a loop made under a name later linked to an app: it marks the loop as an app's, holds its automatic shipping, and revokes its shipping grant in the system's name. A loop that was already marked as an app's keeps its automatic shipping",
-    "ja": "アプリのサインインが前に作った仕事に印を付ける DB の移行は、後でアプリに結ばれた名前で作ったループを、アプリの物と印し、自動の出荷を止めて待たせ、出荷の許しをシステムの名で取り消す。もともとアプリの物と印のあるループの自動の出荷は、そのまま残す",
+    "name": "The database move that marks earlier work of app sign-ins handles a loop made under a name of an app that has more than one name: it marks the loop as an app's, holds its automatic shipping whether or not it was marked before, and revokes in the system's name a shipping grant given under such a name. It leaves alone what was made under a name that the directory lists as a person. A loop made under another name keeps its automatic shipping even if it was marked as an app's before",
+    "ja": "アプリのサインインが前に作った仕事に印を付ける DB の移行は、名前を 2 つ以上持つアプリの名で作ったループを、アプリの物と印し、前から印があってもなくても自動の出荷を止めて待たせ、そうした名で与えた出荷の許しをシステムの名で取り消す。名簿に人として載る名で作った物には触れない。ほかの名で作ったループの自動の出荷は、前からアプリの物と印があっても、そのまま残す",
     "requirement": "REQ-32",
     "origin": "upstream",
     "state": "current",
