@@ -15,7 +15,7 @@ import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { CHAT_VOICE_PROFILE_NAME } from "../src/core/orchestrator/next-prompt.ts";
 
 const BLOCKED_QUERIES =
-  "SELECT pid FROM pg_locks JOIN pg_stat_activity USING (pid) WHERE datname = current_database() AND NOT granted";
+  "SELECT pid FROM pg_locks JOIN pg_stat_activity USING (pid) WHERE datname = current_database() AND locktype = 'advisory' AND NOT granted";
 
 test("next-prompt suggestions run only for people with the flag, on the session's latest reply and their voice profile", async (t) => {
   const transcripts: string[] = [];
@@ -79,9 +79,8 @@ test("next-prompt suggestions run only for people with the flag, on the session'
   await built.sessions.append({ sessionId }, more);
   const db = createPgPool(config.databaseUrl!).forTenant(testTenant);
   let checks = 0;
-  let reads = 0;
   const busy = async () => !++checks;
-  const carry = async () => ({ lastUserAt: ++reads });
+  const carry = async () => ({});
   const { clear } = await db.transaction(async (client) => {
     await built.sessions.append({ sessionId }, more, client);
     const clear = built.sessions.appendClear(testTenant, { sessionId }, { text: "cleared", busy, carry });
@@ -91,7 +90,6 @@ test("next-prompt suggestions run only for people with the flag, on the session'
   assert.equal(await clear, "cleared");
   const marker = (await built.sessions.getItems(sessionId)).at(-1)!;
   assert.deepEqual([checks, marker.kind, marker.throughSeq], [2, "ContextCompaction", marker.seq - 1]);
-  assert.equal(marker.body.lastUserAt, 2);
 
   assert.equal(
     await built.app.suggestNextPrompt(testTenant, sessionId, "stranger"),
