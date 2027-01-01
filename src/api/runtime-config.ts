@@ -341,6 +341,16 @@ export function validateWebTurnModelOptions(
   return null;
 }
 
+export async function savedModelRefusal(
+  ctx: { deps: RuntimeDeps },
+  scope: ScopeId,
+  modelId: string,
+): Promise<string | null> {
+  const allowlist = await ctx.deps.config!.getWebuiModelsDurable(orgScope());
+  if (!allowlist || allowlist.includes(codexProviderModelId(modelId))) return null;
+  return validateWebTurnModelOptions({ model: modelId }, (await runtimeConfigBody(ctx, scope)).models);
+}
+
 export async function turnModelRefusal(
   deps: AppDeps,
   req: TurnRequest,
@@ -373,34 +383,16 @@ export async function turnModelRefusal(
   const modelCredentials = deps.modelCredentials && { ...deps.modelCredentials, availability: async () => providers! };
   let runtime: RuntimeChoice;
   let pickerModels: string[];
-  let model = req.model;
   try {
-    runtime = await resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose);
-    pickerModels = (
-      await runtimeConfigBody({ deps: { ...deps, baseModelDefault: fallback.modelId, modelCredentials } }, scope)
-    ).models;
-    const allowlist = req.model || purpose ? null : await deps.config.getWebuiModelsDurable(org);
-    const listed = (modelId: string) =>
-      pickerModels.includes(modelId) || allowlist?.includes(codexProviderModelId(modelId));
-    if (allowlist && !listed(runtime.modelId)) {
-      const conversation = (await deps.sessions.getByThread(req.conversation.threadRef)) ?? undefined;
-      const { modelId } = await resolveRuntimeChoice(
-        deps.config,
-        org,
-        scope,
-        fallback,
-        requested,
-        hydrate,
-        purpose,
-        conversation,
-      );
-      if (modelId === runtime.modelId) model = modelId;
-    }
+    [runtime, { models: pickerModels }] = await Promise.all([
+      resolveRuntimeChoice(deps.config, org, scope, fallback, requested, hydrate, purpose),
+      runtimeConfigBody({ deps: { ...deps, baseModelDefault: fallback.modelId, modelCredentials } }, scope),
+    ]);
   } catch (error) {
     swallow("turn: runtime resolution", error);
     return `I couldn't set up that runtime choice — ${genericFailureClause((key) => key)}`;
   }
   if (providers && !modelServiceable(runtime.modelId, providers))
     return "that model isn't available on this deployment (its provider isn't configured)";
-  return validateWebTurnModelOptions({ ...req, model }, pickerModels, providers);
+  return validateWebTurnModelOptions(req, pickerModels, providers);
 }

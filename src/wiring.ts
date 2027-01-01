@@ -20,6 +20,7 @@ import {
   availableRuntimeError,
   personalRuntimeAccess,
   requestedRuntimeError,
+  savedModelRefusal,
   type RuntimeDeps,
 } from "./api/runtime-config.ts";
 import { currentModelRequestContext } from "./model/request-context.ts";
@@ -364,6 +365,7 @@ import {
   resolveRuntimeChoice,
   withResolvedRuntime,
 } from "./agent/runtime-choice.ts";
+import { NonRetryableTurnError } from "./core/turn-error.ts";
 import { selectableModelCatalog } from "./model/model-catalog.ts";
 import type { Agent, RuntimeChoice, SessionRoute } from "./agent/agent.ts";
 import { createSecurityScreenProxy, type SecurityScreener } from "./security/security-screener.ts";
@@ -1645,7 +1647,7 @@ export function buildApp(
       route.runtimePurpose,
       route.session,
     );
-  const resolveSessionRuntime = async (route: SessionRoute): Promise<RuntimeChoice> => {
+  const resolveSessionRuntime = async (route: SessionRoute): ReturnType<typeof resolveRuntimeChoice> => {
     if (!route.runtimePinned || !route.runtime?.modelId) return resolveRequestedRuntime(route, route.runtime);
     if (!modelSupported(route.runtime.modelId)) throw new Error(`Unsupported model: ${route.runtime.modelId}`);
     return { ...route.runtime, modelId: route.runtime.modelId };
@@ -1653,12 +1655,18 @@ export function buildApp(
   const agent = withResolvedRuntime(
     baseAgent,
     async (input, routedBy) => {
+      const rule = (await input.turnStart?.())?.find((r) => r.runtime);
       const routed = await routeTurnRuntime(
-        (await input.turnStart?.())?.find((r) => r.runtime),
+        rule,
         (requested) => resolveRequestedRuntime(input, requested),
         () => resolveSessionRuntime(input),
       );
       if (routed.routedBy) routedBy(routed.routedBy);
+      const { modelId, settingModelId } = routed.choice;
+      if (input.holdToModelList && !rule && modelId === settingModelId) {
+        const refusal = await savedModelRefusal({ deps: runtimeDeps }, input.scopeLabel, modelId);
+        if (refusal) throw new NonRetryableTurnError(refusal);
+      }
       return routed.choice;
     },
     resolveSessionRuntime,

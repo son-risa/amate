@@ -3104,6 +3104,14 @@ export function createOrchestrator(deps: OrchestratorDeps): Orchestrator {
               ? { runtimePinned: true }
               : {}),
             runtimeActorId: actor.id,
+            ...(humanInput &&
+            usesModelPicker(input) &&
+            !runtimePurpose &&
+            !personalAuth &&
+            !input.approval &&
+            !requestedRuntime.modelId
+              ? { holdToModelList: true }
+              : {}),
             ...(turnDecisions ? { turnStart: turnDecisions } : {}),
             onRuntime: (reported: TurnRuntime) => {
               const runtime: TurnRuntime = agentSwitch ? { ...reported, change: { agent: agentSwitch } } : reported;

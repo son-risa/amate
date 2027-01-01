@@ -222,17 +222,29 @@ test("PRM-74: under a web model allowlist the picker offers only what the turn a
   await answered(person, room, "hello", { model: kept });
   const resumed = await answered(person, room, "hello");
   assert.equal(resumed.runtime?.modelId, kept);
+  const later = `web:${person}:${randomUUID()}`;
+  let followUp = "";
+  await held(
+    person,
+    later,
+    async () => {
+      followUp = (await webTurn(person, later, "and this", { midTurn: "queue" })).json.runId;
+    },
+    { model: kept },
+  );
+  await settle(async () => (await built.runs.get(followUp))?.status === "done");
+  assert.equal(turns.find((turn) => turn.input.includes("and this"))?.runtime?.modelId, kept);
   const ran = turns.length;
-  const refusal = async (sent: ReturnType<typeof choose>) => {
-    const refused = await sent;
-    assert.deepEqual(
-      [refused.status === 202, refused.json.reason ?? refused.json.error],
-      [false, "that model is not enabled for the web UI"],
-      refused.text,
-    );
-  };
-  await refusal(choose());
-  await refusal(webTurn(person, `web:${person}:${randomUUID()}`, "hello"));
+  const refused = await choose();
+  assert.deepEqual(
+    [refused.status === 202, refused.json.reason ?? refused.json.error],
+    [false, "that model is not enabled for the web UI"],
+    refused.text,
+  );
+  const unnamed = await webTurn(person, `web:${person}:${randomUUID()}`, "hello");
+  await settle(async () => (await built.runs.get(unnamed.json.runId))?.finishedAt != null);
+  const ended = await ok(person, "GET", `/v1/runs/${unnamed.json.runId}`);
+  assert.deepEqual([ended.status, ended.result.reason], ["failed", "that model is not enabled for the web UI"]);
   assert.equal(turns.length, ran);
 
   await held(
