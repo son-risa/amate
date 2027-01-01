@@ -234,13 +234,14 @@
   - PRM-318 core が Google と Microsoft に出すメール呼び出しはリダイレクトを辿らず、core が確かめる、または送る先は、求めた資源のままである（AMATE）—— 変異 1 本、升 GRD-10
     - 検査 TST-1323 `test/provider-request-safety.test.ts`
     - 検査 TST-1326 `test/provider-request-safety.test.ts` `every mail call refuses to follow a redirect, so what is checked is what was asked for`
-  - PRM-330 受信箱項目の画像プロキシは、Slack の URL から https の Slack の host へのリダイレクトだけを最大 3 回まで辿り、各要求にその人の Slack トークンを付けて送る。ほかのリダイレクトは、行き先の host に尋ねずに断る（AMATE）—— 変異 6 本、升 GRD-5・GRD-10
+  - PRM-330 受信箱項目の画像プロキシは、Slack の URL から https の Slack の host へのリダイレクトだけを最大 3 回まで辿る。その人の Slack トークンは、Slack のファイルの住所（files.slack.com か files-origin.slack.com の /files-pri/ か /files-tmb/）への要求にだけ付ける。リダイレクトが Slack のほかの所へ移った後は、トークンを付けずに読む。ほかのリダイレクトは、行き先の host に尋ねずに断る（AMATE）—— 変異 6 本、升 GRD-5・GRD-10
     - 検査 TST-1370 `test/loop-item-routes.test.ts` `the item image proxy refuses to follow a redirect from a URL that is not Slack's, so the agent's URL cannot hop to another host`
     - 検査 TST-1391 `test/loop-item-routes.test.ts` `the item image proxy follows Slack's redirect to another Slack host and sends the person's token on every request`
     - 検査 TST-1392 `test/loop-item-routes.test.ts` `the item image proxy refuses a Slack redirect that leaves Slack or drops to http, and never asks the next host`
     - 検査 TST-1393 `test/loop-item-routes.test.ts` `the item image proxy stops following Slack's redirects after three`
     - 検査 TST-4929 `test/person-feature-entrances.test.ts`
     - 検査 TST-4931 `test/person-feature-entrances.test.ts` `PRM-330: the inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, with the person's token, and never asks a refused host`
+    - 検査 TST-5204 `test/loop-item-routes.test.ts` `the item image proxy follows a redirect to a Slack host that serves no files without the person's token`
   - PRM-332 人の Slack 接続は、Slack のファイルの url_private の裏の画像を読むのに要る files:read を Slack に求める（AMATE）—— 変異 1 本、升 GRD-5
     - 検査 TST-1394 `test/oauth.test.ts` `Slack consent requests files:read so the inbox can show the images on a person's Slack messages`
     - 検査 TST-5136 `test/swarm-and-owner-entrances.test.ts`
@@ -333,7 +334,7 @@
       - 検査 TST-1761 `test/oauth.test.ts` `X refresh captures the ROTATED refresh token (single-use) — the connection survives past 2h`
       - 検査 TST-1762 `test/oauth.test.ts` `X exchange uses HTTP Basic client auth, sends the PKCE verifier, keeps secret out of the body`
   - **REQ-233 AI が本人の X の接続で画像を上げる（Composio の proxy で X の media upload に送る）**（上流）
-    - PRM-475 POST /v1/composio/twitter/media は、ブラウザのセッション、能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。5 MB の画像は、segment 0、1、2 として append される。アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。initialize の後に回が終わると、append せずに 403 inactive_run を返す。X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す（AMATE）—— 変異 29 本
+    - PRM-475 POST /v1/composio/twitter/media は、ブラウザのセッション、署名した本人の印を必須にしない配備での能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。5 MB の画像は、segment 0、1、2 として append される。アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。initialize の後に回が終わると、append せずに 403 inactive_run を返す。X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す（AMATE）—— 変異 29 本
       - 検査 TST-1819 `test/composio-twitter-media.test.ts` `uploads an image through the caller's own X connection and returns only the media id`
       - 検査 TST-1820 `test/composio-twitter-media.test.ts` `images larger than one proxy request are appended in ordered segments`
       - 検査 TST-1821 `test/composio-twitter-media.test.ts` `other owners, inactive or disabled accounts and non-X connections are refused before uploading`
@@ -382,7 +383,7 @@
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4634 `test/app-connection-entrances.test.ts` `an AI runs an app's tool only through its own person's connection, while its turn runs`
   - **REQ-237 Composio の認可のリンクは人が始めた回でだけ作り、本人の user_id で、戻り先は https と手元の http だけ、Composio の認可の頁へだけ送る**（上流）
-    - PRM-479 alice のブラウザからの、本文に toolkit gmail と user_id と principalId bob を持つ POST /v1/composio/authorize は、gmail だけを有効にし manage_connections を切って、alice の Composio のユーザー id の Composio の tool-router セッションを開き、connect.composio.dev/link/lk_test と app.composio.dev/link/lt_test のリンクを伴って 200 を返す。evil.example、connect.composio.dev.evil.example、user:pass つき、http、connect.composio.dev の /other のリンクには 502 を返す。callbackUrl が javascript:alert(1)、http://evil.example/、https://user:password@example.com/ のときは、提供元の呼び出しなしで 400 を返し、alice の人の権限を持たない能力は 403 を返す（AMATE）—— 変異 6 本
+    - PRM-479 alice のブラウザからの、本文に toolkit gmail と user_id と principalId bob を持つ POST /v1/composio/authorize は、gmail だけを有効にし manage_connections を切って、alice の Composio のユーザー id の Composio の tool-router セッションを開き、connect.composio.dev/link/lk_test と app.composio.dev/link/lt_test のリンクを伴って 200 を返す。evil.example、connect.composio.dev.evil.example、user:pass つき、http、connect.composio.dev の /other のリンクには 502 を返す。alice の回の能力の札からの頼みでは、callbackUrl が javascript:alert(1)、http://evil.example/、https://user:password@example.com/ のときは、提供元の呼び出しなしで 400 を返し、alice の人の権限を持たない能力は 403 を返す（AMATE）—— 変異 6 本
       - 検査 TST-1837 `test/composio-route.test.ts` `authorization binds the session to the authenticated actor, ignoring supplied identity`
       - 検査 TST-1838 `test/composio-route.test.ts` `invalid toolkits and unsafe authorization destinations are rejected`
       - 検査 TST-1839 `test/composio-route.test.ts` `authorization supplies the callback and account binding without accepting unsafe callback schemes`
@@ -393,7 +394,7 @@
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4629 `test/app-connection-entrances.test.ts` `connecting an app starts in the signed-in person's name and comes back only to this site`
   - **REQ-238 Composio の認可の完了は、ブラウザの本人の user_id で complete_auth を呼び、戻り先の記録を一度使ったら消し、失敗も監査に残す**（上流）
-    - PRM-480 alice のブラウザからの POST /v1/composio/complete-auth は、callback https://qm.example/s/chat?composioReturn=state での authorize の呼び出しの後、本文に user_id bob があっても、不透明な session_uri と alice の Composio のユーザー id で complete_auth を呼び、その callback URL の returnTo を返し、保存された戻りを残さない。すでに期限切れの保存された戻りには returnTo null を返して削除する。alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された callback URL を返し、保存された戻りを残さない。Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する（AMATE）—— 変異 5 本
+    - PRM-480 alice のブラウザからの GET /v1/composio/callback は、returnTo /s/chat と state を付けた authorize の呼び出し（戻り先は https://qm.example/s/chat?composioReturn=state になる）の後、住所の問い合わせ部分に user_id bob があっても、session_uri の値 opaque と alice の Composio のユーザー id で complete_auth を呼び、その戻り先への 303 を返し、保存された戻りを残さない。すでに期限切れの保存された戻りには web の設定画面への 303 を返して削除する。alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された戻り先への 303 を返し、保存された戻りを残さない。Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する（AMATE）—— 変異 5 本
       - 検査 TST-1841 `test/composio-route.test.ts` `callback completion is browser-only and preserves the durable return URL`
       - 検査 TST-1842 `test/composio-route.test.ts` `expired callback returns are discarded after successful browser verification`
       - 検査 TST-1843 `test/composio-route.test.ts` `consent and browser verification use the canonical identity when signed in through an alias`
@@ -1212,7 +1213,7 @@
     - PRM-796 personas の旗が入っていて Ada への役割を持たない U_BOB への、U_ALICE の persona Ada の personas.detail は、not_found を返す（AMATE、retired）—— 変異 0 本
     - PRM-797 personas.create は、personas の旗が切れているあいだ U_ALICE に disabled を返し、入った後も彼女は persona を持たない（AMATE、retired）—— 変異 0 本
     - PRM-803 U_ALICE の persona Ada の personas.assign は、Ada への役割を持たない U_BOB の DM と、役割を持たない U_DAVE に not_found を返し、U_DAVE の DM は persona を持たないままである（AMATE、retired）—— 変異 0 本
-    - PRM-920 personas.list は、U_ALICE の persona Ada への役割を持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、空の一覧で ok を返し、Ada に属するスキルは、Ada への役割を持たない U_CAROL が見られるスキルに入らない（AMATE）—— 変異 1 本
+    - PRM-920 GET /v1/personas は、U_ALICE の Ada を含めてどの persona への役割も持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、200 で空の一覧を返し、Ada に属するスキルは、Ada への役割を持たない U_CAROL に GET /v1/skills が出すスキルに入らない（AMATE）—— 変異 1 本
       - 検査 TST-2323 `test/personas.test.ts` `the creator owns the personas they make and others cannot see them`
       - 検査 TST-2325 `test/personas.test.ts` `a conversation's persona shapes the turn only for people who hold a role on it`
       - 検査 TST-2532 `test/personas.test.ts` `skills written into a persona show for everyone with a role on it, and nobody else`
@@ -1307,7 +1308,7 @@
     - PRM-924 channelPersonas.set は、personas が組織全体で入っていないあいだは disabled を返す。入った後は、#design にいない dan@example.com に、design と C0DESIGN について、Ada が現れず #design で終わる文字列のない返答で not_found を、Ada の書き手の bob@example.com に forbidden を、live でない回の ann@example.com に forbidden を返し、#design は persona をまとわない（AMATE、retired）—— 変異 0 本
   - **REQ-389 Web の会話に人を加えて共有し、参加者を見て外す**（上流）
     - 面: `route:GET /v1/sessions/:id/participants`、`route:POST /v1/sessions/:id/participants`、`route:DELETE /v1/sessions/:id/participants/:memberId`
-    - PRM-1269 owner が member を加えて共有した会話（試験の会話）で、removeSessionParticipant（DELETE /v1/sessions/:id/participants/:memberId の裏）は、member が owner を外そうとすると forbidden を返し、owner が member を外すと ok を返し、その後 member はその会話を読めない（AMATE）—— 変異 2 本
+    - PRM-1269 owner が member を加えて共有した会話（試験の会話）で、DELETE /v1/sessions/:id/participants/:memberId は、member が owner を外そうとすると 403 forbidden を返し、owner が member を外すと 200 を返し、その後 member はその会話を読めない（AMATE）—— 変異 2 本
       - 検査 TST-3206 `test/shared-chat.test.ts` `adding a colleague turns a private chat into a group chat in place, after confirmation`
       - 検査 TST-5031 `test/conversation-access-entrances.test.ts`
       - 検査 TST-5040 `test/conversation-access-entrances.test.ts` `PRM-1269: in a shared chat a member cannot remove the owner, and a member the owner removes can no longer read it`
@@ -1359,7 +1360,7 @@
       - 検査 TST-4864 `test/bot-and-inbox-entrances.test.ts`
       - 検査 TST-4870 `test/bot-and-inbox-entrances.test.ts` `PRM-1151: In the case tried, with the one-line brief `Summarize my email every morning`, POST /v1/personas/suggest answers that brief as the description when the model's answer has none, picks 📬 from the word email instead of the model's 🤖 emoji, and when the model's answer is not JSON names the persona `Summarize Email Every`, leaving out the filler word my`
   - **REQ-409 Web の会話の参加者は、会話を枝分かれさせ、次の発言の候補を受け取り、止まった目標を再開し、同僚を加えられ、参加していない人の求めには答えない**（AMATE）
-    - PRM-1186 U1 が参加する一時的でない Web の会話を U1 が枝分かれさせると（POST /v1/sessions/:id/fork の裏の forkSession）、別の id で新しい web:U1: の thread の Web の会話ができ、元の保存した発言のうち U1 に見えるものを写す。upToSeq を渡すと、その番号より後の人の発言（試した 1 つ）は写さない。枝分かれの先での回は、元の会話の発言の数を変えない（AMATE）—— 変異 4 本
+    - PRM-1186 U1 が参加する一時的でない Web の会話を U1 が枝分かれさせると（POST /v1/sessions/:id/fork、200 を返す）、別の id で新しい web:U1: の thread の Web の会話ができ、元の保存した発言のうち U1 に見えるものを写す。upToSeq を渡すと、その番号より後の人の発言（試した 1 つ）は写さない。枝分かれの先での回は、元の会話の発言の数を変えない（AMATE）—— 変異 4 本
       - 検査 TST-1203 `test/session-fork.test.ts` `forking copies the transcript into a fresh independent web session`
       - 検査 TST-3196 `test/session-fork.test.ts` `upToSeq truncates the copy at the cut point`
       - 検査 TST-3197 `test/session-fork.test.ts` `the fork inherits a marked title and the original keeps its own history`
@@ -1369,7 +1370,7 @@
       - 検査 TST-1196 `test/session-fork.test.ts` `a stranger cannot fork someone else's conversation`
       - 検査 TST-1925 `test/session-fork.test.ts` `side-chat reads bind the query principal to the authenticated portal identity`
       - 検査 TST-3198 `test/session-fork.test.ts`
-    - PRM-1188 U1 の個人の範囲の、U1 が参加する Web の会話で、POST /v1/sessions/:id/next-prompt の裏の suggestNextPrompt は、U1 には、モデルが返した次の発言の候補と U1 の個人の範囲を返し、その会話を読めない人（stranger）には null を返す。モデルに渡す会話には、隠した発言（hidden の wake）を入れない（AMATE）—— 変異 3 本
+    - PRM-1188 U1 の個人の範囲の、U1 が参加する Web の会話で、POST /v1/sessions/:id/next-prompt は、U1 には 200 でモデルが返した次の発言の候補を返し、U1 の個人の範囲を付けた session.next_prompt の監査の行を残す。その会話を読めない人（stranger）には 404 not_found を返す。モデルに渡す会話には、隠した発言（hidden の wake）を入れない（AMATE）—— 変異 3 本
       - 検査 TST-3199 `test/next-prompt.test.ts` `next-prompt suggestions run only for people with the flag, on the session's latest reply and their voice profile`
       - 検査 TST-3200 `test/next-prompt.test.ts` `a hidden wake that ends without a reply leaves the suggestion on the latest visible reply`
       - 検査 TST-5031 `test/conversation-access-entrances.test.ts`
@@ -1377,14 +1378,14 @@
     - PRM-1189 試した場合（app が候補 `merge it` を範囲 `personal:U1` で答える）に、POST /v1/sessions/:id/next-prompt は、200 と scopeId を外した候補を返し、そのセッションへの session.next_prompt の監査の行を 1 行残す（AMATE）—— 変異 2 本
       - 検査 TST-3202 `test/surface-session-audit.test.ts` `a next-prompt suggestion audits the scope the app answered with, without reading the session again`
       - 検査 TST-3204 `test/surface-session-audit.test.ts`
-    - PRM-1190 U1 の個人の範囲の会話の止まった（paused）目標で、POST /v1/sessions/:id/goal/resume の裏の resumeSessionGoal は、参加していない U2 には null を返し、持ち主 U1 には目標を active にして resumed true を返す。目標が active になった後、回が走っているあいだは busy を、目標を取り消した後は no_open_goal を、resumed false とともに返す（AMATE）—— 変異 4 本
+    - PRM-1190 U1 の個人の範囲の会話の止まった（paused）目標で、POST /v1/sessions/:id/goal/resume は、参加していない U2 には 404 not_found を返し、持ち主 U1 には目標を active にして 200 と resumed true を返す。目標が active になった後、回が走っているあいだは 409 busy を、目標を取り消した後は 409 no_open_goal を返す（AMATE）—— 変異 4 本
       - 検査 TST-3205 `test/session-goal-cancel.test.ts` `the owner resumes a paused goal from the goal bar; a running reply or a closed goal refuses`
       - 検査 TST-5031 `test/conversation-access-entrances.test.ts`
       - 検査 TST-5038 `test/conversation-access-entrances.test.ts` `PRM-1190: only the owner resumes a paused goal, not while a run is running and not once it is cancelled`
     - PRM-1191 試した場合（app が、目標を再開したと範囲 `personal:U1` で答える）に、POST /v1/sessions/:id/goal/resume は、200 と resumed・goal を返し、そのセッションへの session.goal.resume の監査の行を 1 行残す（AMATE）—— 変異 2 本
       - 検査 TST-3203 `test/surface-session-audit.test.ts` `resuming a goal audits the scope the app answered with, without reading the session again`
       - 検査 TST-3204 `test/surface-session-audit.test.ts`
-    - PRM-1192 member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）で、POST /v1/sessions/:id/participants の裏の addSessionParticipants は、参加していない member が人を加えようとすると not_found を返し、owner が audience なしで member を加えようとすると、confirm_audience と、gains に member を返す（AMATE）—— 変異 2 本
+    - PRM-1192 member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）で、POST /v1/sessions/:id/participants は、参加していない member が人を加えようとすると 404 not_found を返し、owner が audience なしで member を加えようとすると、409 confirm_audience と、gains に member を返す（AMATE）—— 変異 2 本
       - 検査 TST-3206 `test/shared-chat.test.ts` `adding a colleague turns a private chat into a group chat in place, after confirmation`
       - 検査 TST-5031 `test/conversation-access-entrances.test.ts`
       - 検査 TST-5039 `test/conversation-access-entrances.test.ts` `PRM-1192: adding to a private chat answers not_found to an outsider to it and asks its owner to confirm who gains it`
@@ -1533,7 +1534,7 @@
       - 検査 TST-2109 `test/background-tool-context.test.ts` `backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses`
       - 検査 TST-4891 `test/agent-computer-and-model-entrances.test.ts`
       - 検査 TST-4895 `test/agent-computer-and-model-entrances.test.ts` `PRM-640: backgroundStop asks the broker which computer runs the job and never stops a job the broker refuses`
-    - PRM-641 handleFor が p-1 のための sandbox r-job のコンピューター job-box を答え、在庫が r-job を jobOnly とするとき、道具の文脈の "ABCD-1234\n" の p-1 への backgroundWrite は、非公開の認証情報を使うジョブは入力を受けないので拒まれ、ブローカーは何も書かない。r-job が jobOnly でないときは、job-box の p-1 に "ABCD-1234\n" を 1 度書く（AMATE）—— 変異 1 本
+    - PRM-641 裏で動くジョブ p-1 が、非公開の認証情報を使うジョブ専用のコンピューターで動いているとき、AI が p-1 へ "ABCD-1234\n" を入力しようとすると、そのようなジョブは入力を受けないので断られ、何も書かれない。p-1 がふつうのコンピューターで動いているときは、p-1 に "ABCD-1234\n" が 1 度書かれる（AMATE）—— 変異 1 本
       - 検査 TST-2110 `test/background-tool-context.test.ts` `backgroundWrite refuses input to a job whose computer is a job-only sandbox`
       - 検査 TST-5076 `test/outside-source-and-secret-entrances.test.ts`
       - 検査 TST-5079 `test/outside-source-and-secret-entrances.test.ts` `PRM-641: a job on a computer that uses private credentials takes no input, and a job on an ordinary computer takes it once`
@@ -3181,7 +3182,7 @@
     - PRM-1038 browserErrorConfig は、SENTRY_DSN だけなら何も返さない。SENTRY_BROWSER_DSN https://public@sentry.example.com/1 と GIT_SHA abc1234 なら、その DSN と release abc1234 を返し、tracesSampleRate は持たない。壊れた DSN・http の DSN・秘密を持つ DSN・公開の鍵の無い DSN・project でない道の DSN・query か fragment を持つ DSN は「public HTTPS DSN」で断る。SENTRY_BROWSER_TRACES_SAMPLE_RATE の 0.1 は 0.1 になり、2・-1・nope・空は付けない（上流）—— 変異 16 本
       - 検査 TST-2798 `plugins/web-ui/test/browser-errors.test.ts` `browser config is opt-in and does not expose a backend secret DSN`
       - 検査 TST-2799 `plugins/web-ui/test/browser-timing.test.ts` `browser trace sampling is opt-in, bounded, and omitted when zero`
-    - PRM-1103 SENTRY_TRACES_SAMPLE_RATE を持たない試験の process の env を引き継ぎ、SENTRY_DSN を試験の受け口に向けて TRACED_REQUESTS を走らせる報告の run は、試験が SENTRY_TRACES_SAMPLE_RATE を足さないとき、"5" を足すとき、"0" を足すときのどれでも、code 0 で終わり、受け口には transaction が 0 件、誤りの event が 3 件届く。（AMATE）—— 変異 4 本
+    - PRM-1103 SENTRY_DSN を置き、SENTRY_TRACES_SAMPLE_RATE が未設定か "5" か "0" のとき、プログラムは Sentry に transaction を送らず、失敗した 3 回のページの求めには誤りの event を 3 件送り、止めると code 0 で終わる。（AMATE）—— 変異 4 本
       - 検査 TST-3091 `test/error-reporting.test.ts` `tracing is off unless a valid sample rate is configured; errors still report`
       - 検査 TST-4995 `test/analytics-setting-and-sentry-report-entrances.test.ts`
       - 検査 TST-4997 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1103: with SENTRY_TRACES_SAMPLE_RATE absent, 5 or 0 the program sends no transaction, still sends its 3 errors and exits 0`
@@ -3229,7 +3230,7 @@
   - **REQ-174 権限で断った操作も、監査に残す**（AMATE、planned）
   - **REQ-175 サインインの方式（passkey・パスワード・メールのリンク）を、監査に残す**（AMATE、planned）
   - **REQ-195 起動から 5 分以内の DB の接続の時間切れは、reportBackendError から Sentry に送らない**（AMATE）
-    - PRM-1280 SENTRY_DSN を試験の受け口に向けて起こした直後の報告の process（試験の process）で、reportFailure は、`timeout exceeded when trying to connect` と `Connection terminated due to connection timeout` の誤りの event を送らず、試した 3 つの失敗のうち `scheduler: tick` の event だけを送る（AMATE）—— 変異 3 本
+    - PRM-1280 SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` か `Connection terminated due to connection timeout` で失敗したページの求めの event を Sentry に送らず、ほかの失敗で失敗したページの求めの event は送る（AMATE）—— 変異 3 本
       - 検査 TST-3331 `test/error-reporting.test.ts` `real SDK does not send a database connect timeout raised right after start, but still sends other failures`
       - 検査 TST-4995 `test/analytics-setting-and-sentry-report-entrances.test.ts`
       - 検査 TST-4998 `test/analytics-setting-and-sentry-report-entrances.test.ts` `PRM-1280: just after start the program sends no event for either database connect timeout, and does send another failure`
@@ -3762,12 +3763,12 @@
       - 検査 TST-1939 `test/loop-routes.test.ts` `decisions and grants raise approval cards`
       - 検査 TST-4786 `test/loop-entrances.test.ts`
       - 検査 TST-4794 `test/loop-entrances.test.ts` `PRM-537: POST /v1/loops/:id/grants for open_pr from josh's capability token without his person authority answers 202 approval_required and adds no grant`
-    - PRM-538 DELETE /v1/loops/:id/grants/:grantId は、josh として署名されたソースの呼び出しに 403 approval_unavailable を返す（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-538 DELETE /v1/loops/:id/grants/:grantId は、署名した本人の印を必須にしない配備では、josh の名を挙げるがサインインした本人の印の無いソースの呼び出しに 403 approval_unavailable を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1940 `test/loop-routes.test.ts` `ship grants become stale after policy edits and can be revoked by their owner`
       - 検査 TST-4740 `test/loop-routes.test.ts` `a bare principalId caller cannot change a loop's triage or revoke its grants`
       - 検査 TST-5085 `test/persona-and-app-entrances.test.ts`
       - 検査 TST-5087 `test/persona-and-app-entrances.test.ts` `PRM-538: a source call signed as josh cannot revoke a ship grant`
-    - PRM-539 open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を、josh として署名されたソースの呼び出しに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-539 open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を返し、署名した本人の印を必須にしない配備では、josh の名を挙げるがサインインした本人の印の無いソースの呼び出しに 403 を返す（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1942 `test/loop-routes.test.ts` `introducing an auto ship gate raises an approval card and applies once approved`
       - 検査 TST-5085 `test/persona-and-app-entrances.test.ts`
       - 検査 TST-5088 `test/persona-and-app-entrances.test.ts` `PRM-539: an auto ship gate asks for approval from josh's token without person authority and refuses a source call`
@@ -4558,7 +4559,7 @@
     - PRM-993 carol のブラウザのセッションを通した POST /v1/admin/slack-installation/start は、メッセージ admin grant required for this scope つきで 403 forbidden を返し、導入を始めず slack-installation.managed-start イベントを書かず、admin-alice の同じ求めは導入の URL つきで 200 を返し、導入の手順を 1 度始めて slack-installation.managed-start イベントを 1 つ書く（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-2645 `test/person-route-refusals.test.ts` `a member who is not an org admin cannot start the Slack installation, and it does not start`
       - 検査 TST-2646 `test/person-route-refusals.test.ts`
-    - PRM-1024 memory-http と skill-packs-routes の試験が立てる、署名を確かめない試験用の server は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない x-admin-actor nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。登録されたパックの GET /v1/admin/skill-packs/:id/catalog。登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。登録されたパックの POST /v1/admin/skill-packs/:id/sync（AMATE）—— 変異 15 本、升 GRD-1
+    - PRM-1024 core は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。登録されたパックの GET /v1/admin/skill-packs/:id/catalog。登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。登録されたパックの POST /v1/admin/skill-packs/:id/sync（AMATE）—— 変異 15 本、升 GRD-1
       - 検査 TST-2115 `test/memory-http.test.ts` `a non-admin's DELETE of a scope's facts is refused with 403 and the notebook keeps them`
       - 検査 TST-2116 `test/memory-http.test.ts` `the admin memory directory lists every known scope, notebooks-first (powers the picker)`
       - 検査 TST-2117 `test/skill-packs-routes.test.ts` `a non-admin cannot browse a pack's catalog`
@@ -4849,7 +4850,7 @@
       - 検査 TST-1903 `test/run-signal-route.test.ts` `web: shared-chat roster revisions revoke pending run status, signals, and events`
       - 検査 TST-1904 `test/run-signal-route.test.ts` `run control follows current shared membership while public history requires an active principal`
       - 検査 TST-1922 `test/run-signal-route.test.ts`
-    - PRM-907 alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1 の a-slack に 404 not_found を返し、どれも app.turn や signalRun に届かない（AMATE）—— 変異 2 本、升 GRD-1
+    - PRM-907 alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1（alice 自身の web のスレッドでも、その承認が保存された会話のスレッドでもない）で、承認の札が alice 宛てでない a-slack に 404 not_found を返し、どれも app.turn や signalRun に届かない（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-2512 `test/web-turn-browser.test.ts` `a malformed approval or one that is not the approver's own is refused, never resolved as a denial`
       - 検査 TST-5021 `test/connection-and-sent-mail-entrances.test.ts`
       - 検査 TST-5027 `test/connection-and-sent-mail-entrances.test.ts` `PRM-907: a malformed approval or one that is not the approver's own is refused and resolves nothing`
@@ -4887,10 +4888,10 @@
       - 検査 TST-1921 `test/oauth-routes.test.ts`
 - 掛かる業務の節: REQ-42 AI と会話する
   - **REQ-252 会話の目標を取り消す・子の会話を親から切り離すのは、その会話の範囲に今書ける人だけ**（上流）
-    - PRM-507 U1 の Web セッションの有効なゴールまたは一時停止したゴールの取り消し（POST /v1/sessions/:id/goal/cancel の裏のアプリの cancelSessionGoal）は、U2 が U1 の個人の範囲に書けない参加者であるとき、U2 に null を返し、ゴールは開いたままである（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-507 U1 の Web セッションの有効なゴールまたは一時停止したゴールの取り消し（POST /v1/sessions/:id/goal/cancel）は、U2 が U1 の個人の範囲に書けない参加者であるとき、U2 に 404 not_found を返し、ゴールは開いたままである（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-5031 `test/conversation-access-entrances.test.ts`
       - 検査 TST-5033 `test/conversation-access-entrances.test.ts` `PRM-507: a participant who cannot write U1's personal scope cannot cancel U1's active or paused goal`
-    - PRM-509 非公開チャンネル C1 の subagent セッションを親から切り離す操作（POST /v1/sessions/:id/detach の裏のアプリの detachSession）は、U1 が C1 を離れた後は U1 に null を返し、セッションは親を保つ（AMATE）—— 変異 1 本、升 GRD-1
+    - PRM-509 非公開チャンネルの subagent セッションを親から切り離す操作（POST /v1/sessions/:id/detach）は、U1 がそのチャンネルを離れた後は U1 に 404 not_found を返し、セッションは親を保つ（AMATE）—— 変異 1 本、升 GRD-1
       - 検査 TST-1909 `test/session-parentage.test.ts` `detaching a subagent session requires current channel membership`
       - 検査 TST-5031 `test/conversation-access-entrances.test.ts`
       - 検査 TST-5034 `test/conversation-access-entrances.test.ts` `PRM-509: U1, having left private channel C7, cannot detach its subagent session from the parent`
@@ -4967,7 +4968,7 @@
       - 検査 TST-5035 `test/conversation-access-entrances.test.ts` `PRM-520: GET /v1/contexts lists no private channel to a non-member and no group to a person the directory does not record in it`
 - 掛かる業務の節: REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）
   - **REQ-257 アプリを分け与えた相手の一覧は、アプリの持ち主にだけ見える**（上流）
-    - PRM-521 GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す（AMATE）—— 変異 2 本、升 GRD-1
+    - PRM-521 アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 には 403 を返す。サインインした人の印も能力も無い、署名した source の求めには、署名した本人の印を必須にする配備では 401 を返し、必須にしない配備では 403 を返す（AMATE）—— 変異 2 本、升 GRD-1
       - 検査 TST-12 `test/share-app.test.ts`
       - 検査 TST-1930 `test/share-app.test.ts` `app permissions are visible to the owner and managers, not to viewers`
       - 検査 TST-5188 `test/app-access-entrances.test.ts` `PRM-521: an app's sharing is told to its owner and to those who manage it, not to a viewer or a call that names no one`
