@@ -468,7 +468,7 @@
     "src/webhooks/webhook-receiver.ts": {
       "createWebhookReceiver": "75ff48ed4dec240f18827078e18b68e492c89b0f0acf1ba2ae46d3d7f723e919"
     },
-    "src/wiring.ts": "b37ebb566c27460fd17cb6856ba86bc49b15b2390fb4307ea21077a4215ed7e4"
+    "src/wiring.ts": "407bb92efc39d4d25de4b749b30c046b98f9cd182b62645c103b062e45e5bf43"
   },
   "upstream": [
     "cli/src/aws-lease.ts",

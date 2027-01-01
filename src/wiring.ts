@@ -367,7 +367,7 @@ import {
 } from "./agent/runtime-choice.ts";
 import { NonRetryableTurnError } from "./core/turn-error.ts";
 import { selectableModelCatalog } from "./model/model-catalog.ts";
-import type { Agent, RuntimeChoice, SessionRoute } from "./agent/agent.ts";
+import type { Agent, SessionRoute } from "./agent/agent.ts";
 import { createSecurityScreenProxy, type SecurityScreener } from "./security/security-screener.ts";
 import { createMemoryStrategy } from "./memory/strategy.ts";
 import { createOrchestrator, egressClaimAllowingControlPlane, type OrchestratorDeps } from "./core/orchestrator.ts";
