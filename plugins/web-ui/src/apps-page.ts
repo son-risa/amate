@@ -7,7 +7,7 @@ import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { AppWindow, Archive, Check, Copy, ExternalLink, Plus, RotateCcw, Trash2, X } from "lucide";
 import { isPinned, onPinsChange, pinButton, pinsState, refreshPins, startAppDrag } from "./app-pins";
-import { api, withBase } from "./core-fetch";
+import { api, ApiError, withBase } from "./core-fetch";
 import { errMessage } from "../../chassis/src/errors";
 import { copyText, relTime } from "./ui";
 import { icon } from "./icons";
@@ -384,7 +384,7 @@ async function loadApp(d: AppView): Promise<void> {
     drawAppDetail(activeApp);
   } catch (error) {
     if (seq !== appLoadSeq || activeApp?.id !== d.id) return;
-    if (!d.status) missingApp = d.id;
+    if (!d.status || (error instanceof ApiError && error.status === 404)) missingApp = d.id;
     appNotices.detail = { id: d.id, text: errMessage(error, t("Could not load app details.")) };
     drawAppDetail(d);
   }

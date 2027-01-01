@@ -7586,9 +7586,45 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "app-unpinned-list-overtaken",
+    "file": "plugins/web-ui/src/app-pins.ts",
+    "find": "function apply(list: PinList, seq = ++pinsAskedSeq)",
+    "replace": "function apply(list: PinList, seq = 0)",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "aim": "a list of pins asked for before an unpin is applied after it",
+    "why": "the pin the owner took away comes back with its old link",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "app-gone-after-sharing-keeps-link",
+    "file": "plugins/web-ui/src/apps-page.ts",
+    "find": " || (error instanceof ApiError && error.status === 404)",
+    "replace": "",
+    "expect_red": ["TST-5202"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "aim": "the page of an app that answers 404 after a sharing change keeps its link",
+    "why": "the page offers a link, Share and Settings for an app the person can no longer open",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "app-seed-forgotten-on-return",
+    "file": "plugins/web-ui/src/pinned-app.ts",
+    "find": "seed ?? (target === page.target ? page.seed : null)",
+    "replace": "seed",
+    "expect_red": ["TST-5203"],
+    "runner": "web-ui:apps-page",
+    "promise": "PRM-14",
+    "aim": "coming back to a seeded app that is not pinned loads it as a plain app",
+    "why": "the owner is told they no longer have access to their own calendar",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "deploy-missing-app-shows-badges",
     "file": "plugins/web-ui/src/apps-page.ts",
-    "find": "    if (!d.status) missingApp = d.id;\n",
+    "find": "    if (!d.status || (error instanceof ApiError && error.status === 404)) missingApp = d.id;\n",
     "replace": "",
     "expect_red": ["TST-1509"],
     "runner": "web-ui:apps-page",
