@@ -1987,7 +1987,7 @@
   },
   "TST-454": {
     "file": "test/cron-store.test.ts",
-    "name": "a disabled cron is never due",
+    "name": "a cron disabled through update is never due until re-enabled",
     "runner": "core:cron-store",
     "promises": ["PRM-103"]
   },
@@ -13806,7 +13806,7 @@
   },
   "TST-3765": {
     "file": "test/command-policy.test.ts",
-    "name": "literal stdin executed by a shell and simple command variables stay inside the gate",
+    "name": "evaluated payloads, literal stdin executed by a shell and simple command variables stay inside the gate",
     "promises": ["PRM-1529"]
   },
   "TST-3766": {
@@ -13990,7 +13990,7 @@
   },
   "TST-3801": {
     "file": "test/spend-summary.test.ts",
-    "name": "summarizeSpend: cache hit ratio comes from the shared helper and is null without cache data",
+    "name": "summarizeSpend: cache hit ratio is a fraction, and null without cache data",
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
@@ -14038,7 +14038,7 @@
   },
   "TST-3809": {
     "file": "test/spend-summary.test.ts",
-    "name": "spendCsv: model export retains totals, unknown models, and safe escaping",
+    "name": "spendCsv: model export retains totals and unknown models",
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
@@ -14084,7 +14084,7 @@
   },
   "TST-3816": {
     "file": "test/spend-summary.test.ts",
-    "name": "spendCsv: cron export names each cron by id, title, owner and spend scope, and de-fangs titles",
+    "name": "spendCsv: cron export names each cron by id, title, owner and spend scope",
     "runner": "core:spend-summary",
     "promises": ["PRM-1534"]
   },
@@ -16604,12 +16604,6 @@
   "TST-4293": {
     "file": "test/resolution.test.ts",
     "name": "channel sees ONLY org + that channel — never personal (spec §9)",
-    "runner": "core:resolution",
-    "promises": ["PRM-1806"]
-  },
-  "TST-4294": {
-    "file": "test/resolution.test.ts",
-    "name": "resolution.systemPrompt is the org/scope policy layer only — protocol guidance moved to the orchestrator",
     "runner": "core:resolution",
     "promises": ["PRM-1806"]
   },

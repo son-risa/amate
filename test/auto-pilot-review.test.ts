@@ -304,7 +304,8 @@ test("a change that names more files than one command argument can hold still ge
   }
   sh("git add -A && git commit -qm many");
   const { record } = await pilot(dir, ACCEPT).autoPilot.review({ dir, base: "main" });
-  assert.deepEqual(record.tier, { decision: "low-risk", reason: "copy" });
+  assert.equal(record.tier?.decision, "needs-human");
+  assert.equal(record.held?.filter((reason) => reason.includes("/package.json: protected")).length, 700);
 });
 
 test("a base that already holds HEAD is refused, and the record keeps the commit the reviewed diff started at", async () => {
