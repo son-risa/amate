@@ -89,14 +89,18 @@ test("PRM-1366: migration 0064 folds every old SOUL revision into its row, newes
 test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made under a linked name as an app's, holds its shipping and revokes its grant as the system, and leaves an app loop of another name shipping", async () => {
   const databaseUrl = config.databaseUrl!;
   const users = createPostgresUserStore(databaseUrl);
-  for (const id of ["U1", "U2"]) await users.record({ id, source: "turn", at: Date.now() });
-  await users.markApps(["U2"]);
+  for (const id of ["U1", "U2", "U3", "solo"]) await users.record({ id, source: "turn", at: Date.now() });
   await storeMembers(built.directory, [{ principalId: "U2", displayName: "U2", type: "internal", isBot: false }]);
-  await users.link({ principalId: "kit", canonicalId: "U2", evidence: "qa", linkedBy: "", createdAt: 1 });
-  for (const person of ["U1", "U2", "kit"])
+  for (const [principalId, canonicalId] of [
+    ["kit", "U2"],
+    ["robot", "U3"],
+  ] as const)
+    await users.link({ principalId, canonicalId, evidence: "qa", linkedBy: "", createdAt: 1 });
+  await users.markApps(["U2", "U3", "solo"]);
+  for (const person of ["U1", "U2", "kit", "U3", "solo"])
     await built.featureFlags.setEnabled("inbox_loops", personalScope(person), true, "admin-alice");
   const shipActions = ["send_email", "post_slack"].map((action) => ({ action, gate: "auto" as const }));
-  const make = async (createdBy: string, more: { botActor?: true } = {}) => {
+  const make = async (createdBy: string, more: { botActor?: true } = {}, grantedBy = createdBy) => {
     const { loop } = await built.loops.store.create({
       name: `loop-${randomUUID()}`,
       owner: createdBy,
@@ -111,7 +115,7 @@ test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made 
       id: `grant-${loop.id}`,
       loopId: loop.id,
       shipAction: "send_email",
-      actorId: createdBy,
+      actorId: grantedBy,
       policyVersion: 1,
       createdAt: Date.now(),
     });
@@ -121,6 +125,10 @@ test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made 
   const markedBefore = await make("kit", { botActor: true });
   const listedPerson = await make("U2");
   const already = await make("U1", { botActor: true });
+  const firstName = await make("U3");
+  const singleName = await make("solo");
+  const grantOfPerson = await make("kit", {}, "U1");
+  const grantOfApp = await make("U1", {}, "kit");
   const read = async (person: string, id: string) => {
     const res = await signed(person, "GET", `/v1/loops/${id}?principalId=${person}`);
     assert.equal(res.status, 200, JSON.stringify(res.json));
@@ -147,6 +155,10 @@ test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made 
   assert.deepEqual(await read("kit", markedBefore), held);
   assert.deepEqual(await read("U2", listedPerson), { botActor: undefined, ...untouched });
   assert.deepEqual(await read("U1", already), { botActor: true, ...untouched });
+  assert.deepEqual(await read("U3", firstName), held);
+  assert.deepEqual(await read("solo", singleName), { botActor: undefined, ...untouched });
+  assert.deepEqual(await read("kit", grantOfPerson), { ...held, revoked: false, revokedBy: undefined });
+  assert.deepEqual(await read("U1", grantOfApp), { ...held, botActor: undefined, gates: ["auto", "auto"] });
 });
 
 const BEFORE_HANDLES = `

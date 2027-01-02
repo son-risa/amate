@@ -2315,6 +2315,19 @@
       "held": ["par-refusal-falls-back-to-the-browser", "par-missing-reference-falls-back"]
     }
   ],
+  "PRM-2159": [
+    {
+      "en": "When the issuer's discovery document offers DPoP with ES256, the portal makes a new key pair for each sign-in and sends a proof of that key with the code exchange, once more with the provider's nonce when the provider asks for one;",
+      "ja": "サインインの相手の案内に、ES256 の DPoP（鍵を持っていることの証明）を受け取ると書いてあれば、ポータルはサインインのたびに新しい鍵の組を作り、コードの引き換えにその鍵の証明を付ける。相手が使い捨ての番号（nonce）を求めたら、それを入れて 1 回だけ送り直す。",
+      "held": ["dpop-offer-ignored", "dpop-sent-without-es256", "dpop-one-key-for-all", "dpop-nonce-ignored"],
+      "uncounted": "one function, exchangeCode, makes the key, and the test reads the key of the proofs of two sign-ins one after the other"
+    },
+    {
+      "en": "an access token the provider tied to the key goes to the userinfo endpoint with a proof of the same key, and a token it did not tie is sent as a bearer token",
+      "ja": "相手が鍵に結びつけたトークンは、同じ鍵の証明を付けて userinfo へ送り、結びつけなかったトークンは Bearer として送る",
+      "held": ["dpop-one-proof-for-both", "dpop-bound-token-sent-as-bearer", "dpop-bearer-token-sent-as-bound"]
+    }
+  ],
   "PRM-63": [
     {
       "en": "A person's Outlook mail token never reaches the computer",
@@ -2818,14 +2831,19 @@
   ],
   "PRM-215": [
     {
-      "en": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits and has set their model access to one provider,",
-      "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、",
-      "held": ["personal-one-provider-reads-both"]
+      "en": "A request running on a person's own model key fails, without moving to the organization's model key or the person's own key for another provider, if the person removes the key while it waits and has set their model access to one provider or picked one provider's account in the chat,",
+      "ja": "本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、会話で 1 つの提供元の口座を選んでいるか、",
+      "held": ["personal-one-provider-reads-both", "personal-chat-account-ignored"]
     },
     {
-      "en": "or if they wrote the request and its model was fixed, by their selection in the chat or by the organization's model for helpers in a helper's chat;",
-      "ja": "本人が書いた求めでモデルが決まっていれば（会話で本人が選んだか、手伝いの AI の会話で組織が手伝い用のモデルを決めている）、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、",
+      "en": "or if they wrote the request and its model was fixed, by their selection in the chat or by the organization's model for helpers in a helper's chat,",
+      "ja": "本人が書いた求めでモデルが決まっているか（会話で本人が選んだか、手伝いの AI の会話で組織が手伝い用のモデルを決めている）、",
       "held": ["personal-picked-model-swapped"]
+    },
+    {
+      "en": "or if a schedule started the request and names its own model;",
+      "ja": "予定の仕事が始めた求めで使うモデルを名指ししていれば、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、",
+      "held": ["personal-scheduled-model-unchecked"]
     },
     {
       "en": "otherwise the request goes on with the person's own key for the other provider if they hold one, and the organization's model key is not passed;",

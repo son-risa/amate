@@ -338,6 +338,13 @@ test("PRM-215: a turn on a person's own key never moves to another key, and unus
   await config.setPurposeRuntime("subagent", { modelId: "claude-sonnet-5" });
   const conversation = { kind: "dm", threadRef: helper!.threadRef };
   const inHelper = await submit("U2", undefined, { async: true, conversation });
+  const byAccount = await submit("U2", undefined, { async: true, modelAccount: "anthropic" });
+  const scheduled = await submit("U2", "claude-sonnet-5", {
+    async: true,
+    surface: "cron",
+    origin: { kind: "automation", fire: true },
+    conversation: { kind: "dm", threadRef: `cron:${randomUUID()}`, audience: [{ externalId: "U2" }] },
+  });
   assert.ok(queued.json.runId, JSON.stringify(queued.json));
   const dropped = await own.signed("U1", "POST", "/v1/user-model-auth/disconnect", {
     principalId: "U1",
@@ -350,9 +357,16 @@ test("PRM-215: a turn on a person's own key never moves to another key, and unus
   const finished = await own.built.runs.waitFor(queued.json.runId, 10_000);
   assert.equal(finished.status, "failed", JSON.stringify(finished.result));
   assert.match(JSON.stringify(finished.result), /personal AI account is unavailable/);
-  for (const decided of [picked, inHelper]) {
+  for (const [decided, reason] of [
+    [picked, /connected AI account cannot serve this model/],
+    [inHelper, /connected AI account cannot serve this model/],
+    [byAccount, /personal AI account is unavailable/],
+    [scheduled, /claude-sonnet-5 can't run here/],
+  ] as const) {
+    assert.ok(decided.json.runId, JSON.stringify(decided.json));
     const unserved = await own.built.runs.waitFor(decided.json.runId, 10_000);
-    assert.match(JSON.stringify(unserved.result), /connected AI account cannot serve this model/);
+    assert.equal(unserved.status, "failed", JSON.stringify(unserved.result));
+    assert.match(JSON.stringify(unserved.result), reason);
   }
   assert.equal((await own.built.runs.waitFor(unpicked.json.runId, 10_000)).status, "done");
   assert.deepEqual(

@@ -7,7 +7,7 @@ import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { AppWindow, Archive, Check, Copy, ExternalLink, Plus, RotateCcw, Trash2, X } from "lucide";
 import { isPinned, onPinsChange, pinButton, pinsState, refreshPins, startAppDrag } from "./app-pins";
-import { api, withBase } from "./core-fetch";
+import { api, ApiError, withBase } from "./core-fetch";
 import { errMessage } from "../../chassis/src/errors";
 import { copyText, relTime } from "./ui";
 import { icon } from "./icons";
@@ -81,6 +81,7 @@ const APP_STATUS: Record<string, () => string> = {
 };
 
 let appRefreshSeq = 0;
+let appLoadSeq = 0;
 const APPS_LAYOUT_KEY = "qm.apps.layout";
 let appsLayout: ListLayout = readListLayout(APPS_LAYOUT_KEY);
 
@@ -369,14 +370,22 @@ async function openApp(d: AppView): Promise<void> {
   activeApp = d;
   history.replaceState(null, "", deepLinkPath(UI_BASE, "apps", null, null, d.id));
   drawAppDetail(d, true);
+  await loadApp(d);
+}
+
+async function loadApp(d: AppView): Promise<void> {
+  const seq = ++appLoadSeq;
   try {
     const response = await api<{ app?: AppView }>(`/api/apps/${encodeURIComponent(d.id)}`);
-    if (appState.currentView !== "apps" || activeApp?.id !== d.id) return;
-    activeApp = response.app ?? d;
+    if (seq !== appLoadSeq || appState.currentView !== "apps" || activeApp?.id !== d.id) return;
+    const loaded = response.app ?? d;
+    missingApp = null;
+    activeApp = loaded;
+    appList = appList.map((listed) => (listed.id === d.id ? { ...listed, ...loaded } : listed));
     drawAppDetail(activeApp);
   } catch (error) {
-    if (activeApp?.id !== d.id) return;
-    if (!appList.some((listed) => listed.id === d.id)) missingApp = d.id;
+    if (seq !== appLoadSeq || activeApp?.id !== d.id) return;
+    if (!d.status || (error instanceof ApiError && error.status === 404)) missingApp = d.id;
     appNotices.detail = { id: d.id, text: errMessage(error, t("Could not load app details.")) };
     drawAppDetail(d);
   }
@@ -436,7 +445,7 @@ function drawAppDetail(d: AppView, loading = false): void {
             ${contextScope && contextScope !== d.ownerScopeId ? html`<span class="app-secondary-context">${t("Created in")} ${scopeChip(contextScope)}</span>` : nothing}
             ${d.createdBy && !d.ownedByCreator ? html`<span class="app-secondary-context">${t("Created by {who}", { who: d.createdByName ?? scopePersonLabel(`personal:${d.createdBy}`) })}</span>` : nothing}
           </div>
-          ${d.canShare ? shareButton({ type: "deploy", id: d.id, title: appTitle(d), owner: d.ownerScopeId! }) : permissionBadge(d)}
+          ${d.canShare ? shareButton({ type: "deploy", id: d.id, title: appTitle(d), owner: d.ownerScopeId! }, { onChange: () => void reloadSharedApp(d) }) : permissionBadge(d)}
         </div>
 
         ${
@@ -722,6 +731,18 @@ export async function saveAppSetting(id: string, setting: string, body: object):
   });
   if (isPinned(id)) void refreshPins();
   return saved.app;
+}
+
+async function reloadSharedApp(d: AppView): Promise<void> {
+  if (currentAppActionView(d.id) === "target") {
+    appLoadSeq++;
+    appNotices.detail = null;
+  }
+  void refreshPins();
+  await refreshApps();
+  if (currentAppActionView(d.id) !== "target") return drawCurrentAppView();
+  activeApp = { ...activeApp!, ...appList.find((item) => item.id === d.id) };
+  await loadApp(activeApp);
 }
 
 async function commitEditApp(d: AppView): Promise<void> {

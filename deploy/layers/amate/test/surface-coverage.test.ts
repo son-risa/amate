@@ -60,7 +60,7 @@ const COUNTS: Record<string, number> = {
   "user-setting": 2,
 };
 
-const UNCOUNTED = { "outbound-host": 41, spawn: 43, "identity-header": 119 };
+const UNCOUNTED = { "outbound-host": 41, spawn: 43, "identity-header": 120 };
 
 type Requirements = Record<string, { state: string; home?: string; surfaces?: string[] }>;
 
