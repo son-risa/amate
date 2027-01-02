@@ -22,7 +22,7 @@
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 112（上流 65、AMATE 47）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 112（上流 64、AMATE 48）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 16（上流 5、AMATE 11）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
@@ -2741,8 +2741,9 @@
       - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
   - **REQ-439 個人用トークンを作った人は、スクリプトから、自分の Web のセッションを始め、読み、続けることができ、ほかのことはできない。取り消したトークンは通らない**（上流）
     - 面: `route:GET /v1/personal-tokens`、`route:POST /v1/personal-tokens`、`route:DELETE /v1/personal-tokens/:id`
-    - PRM-2161 個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（上流）—— 変異 6 本
+    - PRM-2161 個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（AMATE）—— 変異 6 本
       - 検査 TST-5208 `test/personal-tokens.test.ts` `a personal token starts, reads and continues its owner's web sessions, and nothing else`
+      - 検査 TST-5210 `test/personal-tokens.test.ts`
 - **REQ-53 管理画面と組織の設定**（上流）
   - 区分: `src/admin`、`src/decisions`、`src/feature-flags.ts`
   - 面: `admin-view:customize`、`admin-view:governance`、`admin-view:onboarding`、`agent-api:GET /v1/admin/crons|apps|skills?scope=`、`plugin-route:portal POST /auth/impersonate`、`route:GET /v1/admin/resources`、`route:GET /v1/admin/security/flags`、`route:POST /v1/admin/grants`、`route:POST /v1/admin/impersonate`、`route:POST /v1/admin/users/:principalId/reset`、`route:PUT /v1/admin/users/:principalId/onboarding`、`route:GET /v1/admin/crons`、`route:GET /v1/admin/apps`、`route:GET /v1/admin/skills`

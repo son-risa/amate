@@ -21694,5 +21694,9 @@
     "name": "only a person with Auto-pilot can turn on full autonomy, and only for themselves",
     "runner": "core:web-me",
     "promises": ["PRM-2162"]
+  },
+  "TST-5210": {
+    "file": "test/personal-tokens.test.ts",
+    "promises": ["PRM-2161"]
   }
 }
