@@ -165,9 +165,7 @@ src/sandbox/agent37-sandbox.ts Agent37SandboxOptions namePrefix
 src/sandbox/agent37-sandbox.ts Agent37SandboxOptions template
 src/sandbox/aws-sandbox.ts AwsSandboxOptions agentPort
 src/sandbox/aws-sandbox.ts AwsSandboxOptions api
-src/sandbox/aws-sandbox.ts AwsSandboxOptions cpus
 src/sandbox/aws-sandbox.ts AwsSandboxOptions defaultTimeoutSec
-src/sandbox/aws-sandbox.ts AwsSandboxOptions diskGb
 src/sandbox/aws-sandbox.ts AwsSandboxOptions egressConnectorArns
 src/sandbox/aws-sandbox.ts AwsSandboxOptions egressProxyUrl
 src/sandbox/aws-sandbox.ts AwsSandboxOptions executionRoleArn
@@ -225,6 +223,7 @@ src/sandbox/sandbox.ts ProvisionOptions egressToken
 src/sandbox/sandbox.ts ProvisionOptions env
 src/sandbox/sandbox.ts ProvisionOptions memoryGb
 src/sandbox/sandbox.ts ProvisionOptions onStatus
+src/sandbox/sandbox.ts ProvisionOptions runId
 src/sandbox/sandbox.ts ProvisionOptions sandboxId
 src/sandbox/sandbox.ts ProvisionOptions scratch
 src/sandbox/smolmachines-sandbox.ts SmolmachinesSandboxOptions autoStopSec

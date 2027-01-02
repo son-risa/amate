@@ -111,6 +111,8 @@ route:GET /v1/deliveries
 route:POST /v1/deliveries/:id/ack
 route:GET /v1/web/dictation
 route:GET /v1/auth/broker/email-tenants
+route:GET /v1/auth/broker/link-tenant
+route:GET /v1/auth/broker/org-tenant
 route:GET /v1/auth/broker/principal-tenants
 route:POST /v1/loop-ingress/gmail
 route:GET /v1/apps/export
