@@ -147,9 +147,11 @@ test(
         flyOrg: "operator-org",
         sandbox: { app: "acme-sb" },
         plugins: [{ name: "signer", image: "ghcr.io/acme/signer:1" }],
+        env: { core: { DEPLOY_APPS_DOMAIN: "apps.acme.example" } },
       }),
     );
     const { push, stored } = host;
+    const gate = { AWS_DEPLOY_GATE_SECRET: "apps-gate".repeat(4) };
 
     for (const key of [
       "CORE_SIGNING_SECRET",
@@ -157,9 +159,10 @@ test(
       "CAPABILITY_SECRET",
       "PORTAL_IDENTITY_SECRET",
       "PORTAL_SESSION_SECRET",
+      "AWS_DEPLOY_GATE_SECRET",
     ]) {
       for (const typed of ["", "short\n"]) {
-        writeDotEnv(host.dir, { [key]: typed ? "" : "short" });
+        writeDotEnv(host.dir, { ...gate, [key]: typed ? "" : "short" });
         const weak = await push({}, typed ? { NODE_OPTIONS: TERMINAL } : {}, typed);
         assert.notEqual(weak.code, 0, weak.output);
         assert.match(weak.output, new RegExp(`${key}.*too short`));
@@ -167,7 +170,7 @@ test(
       }
     }
 
-    writeDotEnv(host.dir);
+    writeDotEnv(host.dir, gate);
     const fresh = await push();
     assert.equal(fresh.code, 0, fresh.output);
     assert.ok(stored().includes("acme-core CAPABILITY_SECRET"), fresh.output);

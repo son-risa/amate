@@ -44599,6 +44599,18 @@
     "by": "hand, 2027-01-01"
   },
   {
+    "id": "short-apps-gate-key-taken",
+    "file": "cli/src/util.ts",
+    "find": "      name === \"AWS_DEPLOY_GATE_SECRET\" ||\n",
+    "replace": "",
+    "expect_red": ["TST-4970"],
+    "runner": "cli:database-url-and-secrets-push-entrances",
+    "promise": "PRM-1584",
+    "aim": "a short AWS_DEPLOY_GATE_SECRET is accepted",
+    "why": "core refuses the key and does not start",
+    "by": "hand, 2027-01-02"
+  },
+  {
     "id": "fly-missing-secret-made-up",
     "file": "cli/src/backends/fly.ts",
     "find": "const value = supplied ?? (await promptHidden(secret.name));",

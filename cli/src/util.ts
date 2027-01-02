@@ -284,6 +284,7 @@ export function isInvalidSecret(name: string, value: string | undefined): boolea
       name === "CAPABILITY_SECRET" ||
       name === "PORTAL_IDENTITY_SECRET" ||
       name === "PORTAL_SESSION_SECRET" ||
+      name === "AWS_DEPLOY_GATE_SECRET" ||
       name === "DEPLOYMENT_CONTROL_SECRET") &&
     candidate.length < 32
   );
