@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { errMessage } from "../../chassis/src/errors";
 import { reportHandledError } from "./browser-errors";
 import { api } from "./core-fetch";
+import { locale, t } from "./i18n.ts";
 import { settingsSection } from "./settings-layout";
 
 const PATH = "/api/personal-tokens";
@@ -61,30 +62,29 @@ class PersonalTokens extends LitElement {
 
   protected render() {
     return settingsSection(
-      "Personal tokens",
+      t("Personal tokens"),
       html`
         <form class="settings-row" @submit=${this.create}>
           <div class="settings-row-copy">
-            <div class="settings-row-title">Start QM from a script</div>
+            <div class="settings-row-title">${t("Start QM from a script")}</div>
             <div class="settings-row-note">
-              Use it with <code>qm chat</code> or the QM API to start, read and continue your sessions. If you’re an
-              admin, it can only read them.
+              ${t("Use it with qm chat or the QM API to start, read and continue your sessions. If you’re an admin, it can only read them.")}
             </div>
             <label class="project-name-field"
-              ><span>Name</span><input name="name" required placeholder="Laptop scripts"
+              ><span>${t("Name")}</span><input name="name" required placeholder=${t("Laptop scripts")}
             /></label>
             <label class="project-name-field"
-              ><span>Expires</span
+              ><span>${t("Expires")}</span
               ><input name="expiry" type="date" required min=${dayFromNow(1)} value=${dayFromNow(30)}
             /></label>
           </div>
-          <button class="btn settings-row-action" ?disabled=${this.busy}>Create token</button>
+          <button class="btn settings-row-action" ?disabled=${this.busy}>${t("Create token")}</button>
         </form>
         ${
           this.issued
             ? html`<div class="settings-row">
                 <label class="settings-row-copy project-name-field"
-                  ><span>Copy this token now. It won’t be shown again.</span
+                  ><span>${t("Copy this token now. It won’t be shown again.")}</span
                   ><input
                     readonly
                     .value=${this.issued}
@@ -98,16 +98,18 @@ class PersonalTokens extends LitElement {
             html`<div class="settings-row">
               <div class="settings-row-copy">
                 <div class="settings-row-title">${name}</div>
-                <div class="settings-row-note">Expires ${new Date(expiresAt).toLocaleDateString()}</div>
+                <div class="settings-row-note">
+                  ${t("Expires {when}", { when: new Date(expiresAt).toLocaleDateString(locale()) })}
+                </div>
               </div>
               <button
                 class="btn settings-row-action"
                 type="button"
-                aria-label=${`Revoke ${name}`}
+                aria-label=${t("Revoke {name}", { name })}
                 ?disabled=${this.busy}
                 @click=${() => this.change(() => api(`${PATH}/${id}`, { method: "DELETE" }))}
               >
-                Revoke
+                ${t("Revoke")}
               </button>
             </div>`,
         )}

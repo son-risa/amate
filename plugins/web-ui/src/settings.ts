@@ -434,7 +434,11 @@ async function syncFullAutonomy(on?: boolean): Promise<void> {
     fullAutonomy.on = (await api<{ on: boolean }>("/api/full-autonomy", change)).on;
   } catch (error) {
     reportHandledError("web:full_autonomy", error);
-    fullAutonomy.error = `Could not ${on === undefined ? "load" : "change"} this setting: ${errMessage(error)}`;
+    const reason = errMessage(error);
+    fullAutonomy.error =
+      on === undefined
+        ? t("Could not load this setting: {reason}", { reason })
+        : t("Could not change this setting: {reason}", { reason });
   }
   fullAutonomy.busy = false;
   drawSettings();
@@ -448,12 +452,14 @@ function fullAutonomyRow(): TemplateResult {
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">Full autonomy</div>
+        <div class="settings-row-title">${t("Full autonomy")}</div>
         <div class="settings-row-note">
           ${
             fullAutonomy.error
               ? html`<span class="settings-row-error">${fullAutonomy.error}</span>`
-              : `${brandName()} stops asking for your approval and works until the task is done. In your private chats it can send, buy, share, merge and run commands on your Mac without checking, and something it reads could lead it to. Turn this off and it asks again from its next step.`
+              : t(
+                  "QM stops asking for your approval and works until the task is done. In your private chats it can send, buy, share, merge and run commands without checking, and something it reads could lead it to. Turn this off and it asks again from its next step.",
+                )
           }
         </div>
       </div>
@@ -461,7 +467,7 @@ function fullAutonomyRow(): TemplateResult {
         class="settings-switch"
         type="button"
         role="switch"
-        aria-label="Full autonomy"
+        aria-label=${t("Full autonomy")}
         aria-checked=${fullAutonomy.on ? "true" : "false"}
         ?disabled=${fullAutonomy.busy}
         @click=${() => void syncFullAutonomy(!fullAutonomy.on)}
