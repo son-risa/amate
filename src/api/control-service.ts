@@ -1,8 +1,11 @@
+import { canonicalJson } from "../../cli/src/canonical-json.ts";
 import { isDeepStrictEqual } from "node:util";
 import { isPullKey } from "../auto-pilot/pull-watch.ts";
 import { isSubagentThreadRef } from "../sessions/session-syscalls.ts";
 import { canReconfigureCron } from "../../plugins/chassis/src/cron.ts";
 import type { Destination } from "../types.ts";
+import type { SignOffStep } from "../tools/sign-off.ts";
+import { webhookSignOff } from "../webhooks/sign-off.ts";
 import type { Cron, CronFireLogEntry, CronSchedule, CronScript, Webhook } from "../triggers/types.ts";
 import { cronScriptFrom, scriptTrialRefusal } from "../cron/script.ts";
 import { ADMIN_PRIVATE_READ, PRIVATE_THINGS_ELSEWHERE, selfReadAudience } from "../auth/self-read-audience.ts";
@@ -37,7 +40,7 @@ import { withSlackUnfurlOption, principalDestination } from "../reach/reach.ts";
 import { resolveRoomAudience, type ResolvedRoomAudience } from "../reach/room-audience.ts";
 import { ownsAppInScope } from "../deploy/deploy-store.ts";
 import { notifyOwnerOfCronEdit, type CronEditDetail } from "../triggers/edit-notice.ts";
-import { errMessage, swallowAs, swallow } from "../util/errors.ts";
+import { errMessage, swallow } from "../util/errors.ts";
 import { rosterSnapshot, samePersonInDirectory } from "../directory/person.ts";
 import { SoulUpdateDeniedError, SoulVersionConflictError, type SessionViewer } from "./app-types.ts";
 import { AdminError } from "../admin/admin-service.ts";
@@ -48,6 +51,7 @@ import {
   isMultiMemberSkillScope,
   carriesPersonAuthority,
   resolveShareTarget,
+  shareSignOff,
   type ShareAccessResult,
   type ShareArtifactRequest,
   type ShareArtifactResult,
@@ -58,6 +62,7 @@ import {
 import { parseScopeId, scopeId, type Permission, type ScopeId } from "../types.ts";
 import {
   administersCron,
+  administersCronFires,
   canAdministerCron,
   cronTaskRewrite,
   ownsGuestCron,
@@ -134,7 +139,7 @@ export type WebhookCreateResult =
       message: string;
     };
 
-type SignOff = (step: { summary: string; key: string; shown?: unknown }) => Promise<boolean>;
+type SignOff = (step: SignOffStep) => Promise<boolean>;
 
 const SIGN_OFF_PENDING = "this step waits on the approval card sent to the person";
 const unsigned: SignOff = async () => false;
@@ -519,7 +524,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
   }
   async function authorizedCronRun(id: string, capability: ActionClaims) {
     const ownerOnly = "Use the cron owner's private conversation for runs and run history.";
-    const auth = await authorizedCron(id, capability, false, administersCron, ownerOnly);
+    const auth = await authorizedCron(id, capability, false, administersCronFires, ownerOnly);
     if (!auth.ok || parseScopeId(auth.cron.ownerScopeId).kind !== "personal") return auth;
     if (
       capability.audienceScopeId !== auth.cron.ownerScopeId ||
@@ -684,6 +689,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
         ...(typeof req.title === "string" ? { title: req.title } : {}),
         ...(destination ? { destination } : {}),
         ...(script ? { script } : {}),
+        ...(capability.fullAutonomy ? { fullAutonomy: true as const } : {}),
       };
       const sessionRef = conversationSessionRef(capability, ownerScopeId);
       if (sessionRef && req.session !== false) input.sessionRef = sessionRef;
@@ -830,7 +836,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
           message: "the note can't include the cron runtime context markers — write a plain report instead",
         };
       }
-      const auth = await authorizedCron(id, capability, true);
+      const auth = await authorizedCron(id, capability, true, administersCronFires);
       if (!auth.ok) return auth;
       const { cron, ownFire } = auth;
       if (cron.archived) {
@@ -905,7 +911,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
     },
 
     async retargetCron(id, destinationKey, capability) {
-      const auth = await authorizedCron(id, capability);
+      const auth = await authorizedCron(id, capability, false, administersCronFires);
       if (!auth.ok) return auth;
       const { cron } = auth;
       const resolved = resolveCapabilityDestination(capability, destinationKey);
@@ -926,10 +932,6 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
       if (!resolved.ok) return UNKNOWN_DESTINATION;
       const home = await personaOwner(app, capability, req.persona ?? null, false, "webhook");
       if (typeof home === "object") return home;
-      const shown = { ...req, verification: { ...req.verification, secret: "***" } };
-      const summary = `Register webhook "${req.title}"${home ? ` for ${home}` : ""}`;
-      if (!(await signOff({ summary, key: `webhook:${JSON.stringify(req)}`, shown })))
-        return { ok: false, code: "approval_required", message: SIGN_OFF_PENDING };
       const input: CreateWebhookInput = {
         ...(req.title !== undefined ? { title: req.title } : {}),
         action: req.action,
@@ -940,6 +942,9 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
         ...(req.filters?.length ? { filters: req.filters } : {}),
         ...(resolved.destination ? { destination: resolved.destination } : {}),
       };
+      const key = `webhook:${canonicalJson([req, input])}`;
+      if (!(await signOff(webhookSignOff(input, home, key))))
+        return { ok: false, code: "approval_required", message: SIGN_OFF_PENDING };
       try {
         const webhook = await app.createWebhook(input);
         const incomingPath = `/v1/webhooks/incoming/${webhook.id}`;
@@ -972,7 +977,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
       const auth = await authorizedWebhook(id, viewer, enabled ? "enable" : "disable");
       if (!auth.ok) return auth;
       const summary = `${enabled ? "Enable" : "Disable"} webhook ${id}`;
-      if (!(await signOff({ summary, key: summary })))
+      if (!(await signOff({ summary, key: summary, decision: summary })))
         return { ok: false, code: "approval_required", message: SIGN_OFF_PENDING };
       await app.setWebhookEnabled(
         id,
@@ -988,7 +993,7 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
       const auth = await authorizedWebhook(id, viewer, "update");
       if (!auth.ok) return auth;
       const summary = `Update webhook ${id}`;
-      if (!(await signOff({ summary, key: `${summary}:${JSON.stringify(patch)}`, shown: patch })))
+      if (!(await signOff({ summary, key: `${summary}:${JSON.stringify(patch)}`, decision: { ...patch } })))
         return { ok: false, code: "approval_required", message: SIGN_OFF_PENDING };
       const webhook = await app.updateWebhook(id, patch);
       return webhook ? { ok: true, webhook } : { ok: false, code: "not_found", message: `no webhook ${id}` };
@@ -1133,6 +1138,12 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
       const noun = ARTIFACT_NOUN[req.type];
       if (!(await canShareArtifact(app, req.type, home, cron, capability)))
         return { ok: false, code: "forbidden", message: `only someone who manages this ${noun} can share it` };
+      if (cron && !remove && permission === "write" && !(await administersCronFires(app, cron, capability)))
+        return {
+          ok: false,
+          code: "forbidden",
+          message: "only the cron's owner can grant write on a cron that runs as them",
+        };
       if (req.move && !(await managesHome(app, req.type, home, capability)))
         return { ok: false, code: "forbidden", message: `only the ${noun}'s owner can move it; share it instead` };
       if (!req.move && !orgSkillCede && !(await app.managesGrants(tenant, home, capability.actorId)))
@@ -1169,14 +1180,10 @@ export function createControlService(app: App, scheduler?: Scheduler): ControlSe
         };
       }
       const needsCard = (req.type === "deploy" && !remove) || orgSkillCede;
-      if (
-        needsCard &&
-        !(await signOff({
-          summary: await shareSummary(app, req, home, toScope, target.label),
-          key: `share:${JSON.stringify(req)}`,
-        }))
-      )
-        return { ok: false, code: "approval_required", message: SIGN_OFF_PENDING };
+      if (needsCard) {
+        const step = await shareSignOff(app, req, home, toScope, target.label, permission, orgSkillCede);
+        if (!(await signOff(step))) return { ok: false, code: "approval_required", message: SIGN_OFF_PENDING };
+      }
 
       const shared = { type: req.type, id: home.id, target: { scope: toScope, label: target.label }, permission };
       try {
@@ -1268,22 +1275,6 @@ type ArtifactTarget =
   | { kind: "none" }
   | { kind: "ambiguous"; candidates: Array<{ id: string; label: string }> }
   | { kind: "invalid"; message: string };
-
-async function shareSummary(
-  app: App,
-  req: ShareArtifactRequest,
-  home: ArtifactHome,
-  toScope: ScopeId,
-  label: string,
-): Promise<string> {
-  const subject = `${ARTIFACT_NOUN[req.type]} ${home.name ? JSON.stringify(home.name) : home.id}`;
-  const { kind, ref } = parseScopeId(toScope);
-  const audience =
-    kind === "channel" || kind === "group"
-      ? ((await app.channelName(ref).catch(swallowAs(`share card channel name ${toScope}`, undefined))) ?? label)
-      : label;
-  return `${req.move ? "Move" : "Share"} ${subject} ${req.move ? "to" : "with"} ${audience}`;
-}
 
 async function resolveArtifactTarget(app: App, req: ShareArtifactRequest): Promise<ArtifactTarget> {
   const r = await resolveShareTarget(

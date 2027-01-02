@@ -17,6 +17,7 @@ import {
   tierPrompt,
   TIER_REVIEWER_PROMPT,
   type Checkout,
+  type CredentialHost,
   type ReviewRecord,
   type ReviewSource,
   type ReviewStore,
@@ -33,7 +34,10 @@ export type AskReviewer = (
 export interface AutoPilotTurn {
   store: ReviewStore;
   ask: AskReviewer;
+  credentialHost(handle: string, actorId: string): ReturnType<CredentialHost>;
+  gitProxy?: string;
   actorId: string;
+  fullAutonomy?: { on: boolean };
   run(sandboxId?: string): Promise<Run>;
   collect(dir: string, sandboxId?: string): Promise<DeployFile[]>;
   ownNotebook(): Promise<string>;
@@ -139,7 +143,7 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
     const asked = await ask(REVIEWER_PROMPT, reviewPrompt(source));
     const review = parseReview(asked.answer);
     const tier =
-      commit && review.verdict === "accept"
+      commit && review.verdict === "accept" && !turn.fullAutonomy?.on
         ? await decide(commit.checkout, commit.references, commit.approval)
         : undefined;
     const record: ReviewRecord = {
@@ -198,7 +202,13 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
         return { record: await reviewContent(files, request.publishDir) };
       }
       const run = await turn.run(request.sandboxId);
-      const checkout = await readCheckout(run, request.dir, request.base);
+      const checkout = await readCheckout(
+        run,
+        request.dir,
+        request.base,
+        (handle) => turn.credentialHost(handle, turn.actorId),
+        turn.gitProxy,
+      );
       const [memory, approval] = await Promise.all([
         guardrailFacts(checkout.repo).then(
           (facts) => ({ facts }),
@@ -227,7 +237,13 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
           ...record,
           waivers: [
             ...(record.waivers ?? []),
-            ...waivers.map((w) => ({ finding: w.finding, reason: w.reason.trim(), by: turn.actorId, at: now })),
+            ...waivers.map((w) => ({
+              finding: w.finding,
+              reason: w.reason.trim(),
+              by: turn.actorId,
+              at: now,
+              ...(turn.fullAutonomy?.on ? { fullAutonomy: true as const } : {}),
+            })),
           ],
         };
       });

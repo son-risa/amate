@@ -133,6 +133,7 @@ import { readSeedSkills } from "./skills/seed.ts";
 import { createPostgresMap, createPostgresMapFactory, type DurableMap } from "./persistence/durable-map.ts";
 import type { PersistedUiState, UiStateStore } from "./surfaces/ui-state.ts";
 import { slackUserClientFactory } from "./loops/sources/slack.ts";
+import { createPersonalTokenStore, type PersonalTokenStore } from "./auth/personal-token.ts";
 import { configurePgCaTrust, configurePgPooling } from "./persistence/pg-pool.ts";
 import { configurePublicFetch } from "./util/network.ts";
 import { createPostgresLeaderLease, type LeaderLease } from "./persistence/leader-lease.ts";
@@ -357,6 +358,9 @@ import { createPostgresToolOutputStore } from "./sessions/tool-output.ts";
 import { EPHEMERAL_SESSION_TTL_MS, LLM_CAPTURE_RETENTION_MS, type SessionStore } from "./sessions/session-store.ts";
 import { keychainCompanyChatGPTAuth, type CompanyChatGPTAuth } from "./model/company-chatgpt-auth.ts";
 import { keychainEnvCredential } from "./credentials/keychain-env-credential.ts";
+import { gitCredentialHost } from "./credentials/personal-git.ts";
+import { GIT_HTTP_BROKER_PREFIX } from "./api/git-http-broker.ts";
+import { trimTrailingSlashes } from "./util/text.ts";
 import { createAgent, agentConfigOptions, oneShot } from "./agent/agent-run.ts";
 import {
   effectiveChatSetting,
@@ -534,6 +538,7 @@ export function stopWithBackstop(
 }
 
 export interface Core extends ReturnType<typeof coreSettings>, AppDeps {
+  personalTokens: PersonalTokenStore;
   auditResourcePage: ReturnType<typeof createPostgresAuditLog>["resourcePage"];
   checkReadiness: (signal: AbortSignal) => Promise<void>;
   drain: DrainController;
@@ -1268,6 +1273,7 @@ export function buildApp(
   const sandboxResources = createSandboxResources({
     records: sandboxRecords,
     images: config.sandboxImages,
+    closedBackends: config.closedSandboxBackends,
     loads: artifactMap<LoadSample>("sandbox_loads"),
     defaults: sandboxDefaults,
     upgrade: async () => {
@@ -1587,6 +1593,9 @@ export function buildApp(
   });
   const autoPilot = {
     store: autoPilotReviews,
+    credentialHost: (handle: string, actorId: string) =>
+      gitCredentialHost(handle, actorId, { serviceCreds, keychain }, scopeId("org", config.orgId)),
+    ...(config.apiBaseUrl ? { gitProxy: `${trimTrailingSlashes(config.apiBaseUrl)}${GIT_HTTP_BROKER_PREFIX}` } : {}),
     ask: async (system: string, prompt: string, signal?: AbortSignal) => {
       const route = await modelRoutes.route(modelRoutes.baseModelId());
       assertReviewFits(system, prompt, route.model.contextWindow);
@@ -3494,6 +3503,7 @@ export function buildApp(
     auditResourcePage: auditLog.resourcePage,
     ...coreSettings(config, sandbox, drain),
     inProcessApi,
+    personalTokens: createPersonalTokenStore(pgArtifactMap.pool),
     baseModelDefault: configuredModel(config) ?? fallback.modelId,
     app,
     checkReadiness: async (signal) => {

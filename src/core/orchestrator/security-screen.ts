@@ -682,6 +682,7 @@ export interface ToolResultScreenTurn {
   quarantineReleaseApprovals: ApprovalLedger["quarantineReleaseApprovals"];
   t: Translate;
   language: string;
+  fullAutonomy: { on: boolean };
 }
 
 export function createToolResultScreen(turn: ToolResultScreenTurn) {
@@ -695,6 +696,7 @@ export function createToolResultScreen(turn: ToolResultScreenTurn) {
     audit,
     quarantineReleaseApprovals,
     t,
+    fullAutonomy,
   } = turn;
   return async ({
     tool,
@@ -747,6 +749,7 @@ export function createToolResultScreen(turn: ToolResultScreenTurn) {
       });
       if (
         !turnLocal &&
+        !fullAutonomy.on &&
         input.botActor !== true &&
         !quarantineReleaseApprovals.some(
           (qa) =>

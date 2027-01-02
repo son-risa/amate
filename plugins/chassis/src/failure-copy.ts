@@ -40,3 +40,19 @@ export function userFacingFailureText(result: FailureLike, t: FailureTranslate):
   if (blocked) return t("I couldn't finish that: {clause}.", { clause: blocked });
   return genericFailureText(t);
 }
+
+const withoutJaPeriod = (text: string): string => text.replace(/。$/u, "");
+
+export function userFacingFailureClause(result: FailureLike, t: FailureTranslate): string {
+  if (result.refusalKind === "security_quarantine") return withoutJaPeriod(securityQuarantineRefusalText(t));
+  if (result.status === "failed" || !result.reason) return providerBlockClause(result, t) ?? genericFailureClause(t);
+  return withoutJaPeriod(t(result.reason));
+}
+
+export function standaloneFailureText(result: FailureLike, t: FailureTranslate): string | undefined {
+  return result.refusalKind ? userFacingFailureText(result, t) : undefined;
+}
+
+export function unfinishedTurnText(clause: string, t: FailureTranslate): string {
+  return `⚠️ ${t("I couldn't finish that turn: {clause}", { clause })}`;
+}
