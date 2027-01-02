@@ -368,7 +368,7 @@ test("a repo with no guardrails of its own is still reviewed, and memory that ca
   });
 });
 
-test("full autonomy mode skips the risk tier its merges ignore, and still runs the code review", async () => {
+test("full autonomy mode still runs the code review, and holds a protected path without asking the tier model", async () => {
   const { dir, head } = checkout();
   const { turn, records, prompts } = pilot(dir, '{"verdict": "accept", "findings": []}');
   await createAutoPilot({ ...turn, fullAutonomy: { on: true } }).review({ dir, base: "main" });
