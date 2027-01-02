@@ -560,6 +560,12 @@ function unheldTestLines(text: string, held: ReadonlySet<string>, rewritten: Rea
 }
 
 const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> = {
+  "test/postgres-store.test.ts": {
+    "pg conversation pins: add, list, remove, and delete with the session":
+      "Two rows written within one millisecond tie, and the store then orders them by a random id, so the fork gives the store a clock that moves with every reading. No assertion changes",
+    "pg session pages sort by the person's last message, which appends keep":
+      "For the same reason the fork gives this store that clock too. No assertion changes",
+  },
   "test/control-service.test.ts": {
     "webhook create waits on a sign-off, then surfaces the inbound url + the secret verbatim; list elides; disable is owner-gated":
       "The fork reads the audit log at the end of this test, so its setup line also takes `built`. The fork's promise PRM-583 names it",
