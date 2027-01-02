@@ -32,6 +32,11 @@
     {
       "call": "\\bfetch\\(",
       "files": ["plugins/portal/test/broker-proxy.test.ts"]
+    },
+    {
+      "call": "\\bcreateSelfApiCall\\(",
+      "with": ["\\bsrv\\.cap\\("],
+      "files": ["test/skills-http.test.ts"]
     }
   ],
   "_note": "Upstream tests, by file: the requirements they bear on and their kind. A: the behaviour is reached through the entrance a person or caller uses. For HTTP, every request that reaches it is really authenticated, by a signature, a capability token or a sign-in cookie, unless the entrance asks for none; for the CLI, the real command runs; for a screen, the product draws it, and a test may open a page or conversation of the running app, set things up or read the result by a direct call. B: the server skips the source signature on a request that carries no capability token or sign-in cookie, or signs people in without a provider (the local bypass), the tested part or the whole app behind the server is replaced, or some tests call the part directly, also where a direct call stands in for what a person does on the screen; a file that mixes both is B, and a promise names its A tests one by one. Every upstream file is listed; one that fits no single requirement has a kind and no requirements. C and D are as req-tools' ledger.md defines them. A B, C or D row without requirements takes them from the promises tied to its file. The kinds come from a scan of every file and from reading part of them, so read a test before tying a promise to it. `own: true` beside a kind marks a test file written in this repository that may stand beside upstream's test on a promise from upstream.",
@@ -3900,9 +3905,6 @@
     "requirements": ["REQ-139"],
     "kind": "A"
   },
-  "test/recent-delivery-note.test.ts": {
-    "kind": "D"
-  },
   "test/record-in-binding.test.ts": {
     "kind": "D"
   },
@@ -5092,7 +5094,8 @@
       "/me describes the signed-in person, the company and the web app's settings, in the relay's shape",
       "an admin impersonating another admin gets no admin pages, since every admin route refuses impersonation",
       "an impersonating admin sees the target's /me, marked as impersonated and without analytics or error reporting",
-      "loops and inbox permissions follow the person's inbox_loops flag"
+      "loops and inbox permissions follow the person's inbox_loops flag",
+      "only a person with Auto-pilot can turn on full autonomy, and only for themselves"
     ]
   },
   "test/web-person-audit.test.ts": {
@@ -5459,5 +5462,12 @@
   },
   "plugins/web-ui/test/meeting-write-up-failure.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/personal-tokens.test.ts": {
+    "requirements": ["REQ-439"],
+    "kind": "A"
+  },
+  "test/auto-pilot-merge-questions.test.ts": {
+    "kind": "B"
   }
 }

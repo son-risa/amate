@@ -1,6 +1,6 @@
 import type { TurnResult } from "../types.ts";
 import { joinSentences, type Translate } from "../util/i18n.ts";
-import { standaloneFailureText, userFacingFailureClause } from "../core/failure-copy.ts";
+import { standaloneFailureText, userFacingFailureClause } from "../../plugins/chassis/src/failure-copy.ts";
 
 export function refusalDelivery(
   result: { refusalKind?: TurnResult["refusalKind"] },

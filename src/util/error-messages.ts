@@ -3,6 +3,8 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   agent_capability_required: "Only an agent can use this. It isn't available from your browser.",
   already_linked: "This Slack identity is connected to another QM account. Ask your administrator for help.",
   ando_unavailable: "Ando couldn't be read just now. It will be tried again.",
+  approval_incomplete:
+    "Part of what this step would do couldn't be shown for approval, so it did not run. Ask for it again.",
   archived: "This is archived. Restore it before changing it.",
   assertion_already_used: "This sign-in confirmation was already used. Start signing in again.",
   attachments_too_large: "The attachments are too large to share. Remove some and try again.",

@@ -203,7 +203,6 @@ env:AGENT37_TEMPLATE
 env:AGENT_API_URL
 env:ALLOW_UNAUTHENTICATED_CORE
 env:ANTHROPIC_API_KEY
-env:APPROVAL_SUMMARY_TIMEOUT_MS
 env:AUTHZ_PORT
 env:AUTH_ALLOWED_EMAILS
 env:AUTH_ALLOWED_EMAIL_DOMAIN
@@ -849,3 +848,7 @@ dependency:light-my-request
 sweeper:Slack runtime reconciliation
 dependency:eventsource-parser
 feature-flag:watch_without_approval
+env:QM_TOKEN
+env:QM_URL
+env:SANDBOX_CLOSED_BACKENDS
+outbound-host:gitlab.com

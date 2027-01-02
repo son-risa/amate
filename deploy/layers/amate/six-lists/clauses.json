@@ -1605,7 +1605,7 @@
       "en": "Without email settings it starts and creates no mailer.",
       "ja": "メールの設定が欠けていれば、起動はしてメールの送り手を作らない。",
       "held": [],
-      "unheld": "no target breaks it yet; TST-3771 and TST-3778 of plugins/auth/test check it"
+      "unheld": "no target breaks it yet; TST-3778 of plugins/auth/test checks it"
     },
     {
       "en": "The sign-in email carries the same link in its text and its HTML, escaped in the HTML,",
@@ -2850,6 +2850,152 @@
         "meeting-page-prints-the-budget-reason",
         "meeting-page-says-try-again"
       ]
+    }
+  ],
+  "PRM-2161": [
+    {
+      "en": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session,",
+      "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、",
+      "held": [
+        "personal-token-cannot-list-sessions",
+        "personal-token-cannot-read-a-session",
+        "personal-token-cannot-start-a-session"
+      ]
+    },
+    {
+      "en": "and send messages in web sessions and in subagent sessions, those begun from a chat elsewhere included,",
+      "ja": "Web のセッションと、サブエージェントのセッション（Web でない会話から始まった物も含む）へ発言を送れる。",
+      "held": ["personal-token-cannot-send-to-a-subagent"]
+    },
+    {
+      "en": "and every other request made with it is refused, sending to any other session included;",
+      "ja": "そのトークンでのほかの求めは、それ以外のセッションへの発言も含めて断る。",
+      "held": ["personal-token-opens-every-entrance", "personal-token-sends-to-a-session-elsewhere"],
+      "census": [
+        {
+          "find": "personalToken: true",
+          "files": [
+            "src/api/routes/run-events.ts",
+            "src/api/routes/surface.ts",
+            "src/api/routes/turns.ts",
+            "src/api/routes/web-turns.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "en": "an admin's token only reads.",
+      "ja": "管理者のトークンは読むだけ。",
+      "held": ["personal-token-of-an-admin-writes"],
+      "uncounted": "one line in browserIdentity refuses every method but GET, before the route runs"
+    },
+    {
+      "en": "A forged token, and a token its owner revoked, are refused with 401,",
+      "ja": "偽のトークンと、持ち主が取り消したトークンは 401 で断り、",
+      "held": ["personal-token-refused-without-401", "personal-token-works-after-revoke"]
+    },
+    {
+      "en": "and nobody else can revoke it",
+      "ja": "持ち主のほかは取り消せない",
+      "held": ["personal-token-revoked-by-anyone"],
+      "uncounted": "one statement deletes a token, and it names the owner"
+    }
+  ],
+  "PRM-2162": [
+    {
+      "en": "Full autonomy is off until a person whom an admin gave Auto-pilot turns it on,",
+      "ja": "「すべて任せる」は、管理者が Auto-pilot を使えるようにした人が自分で入れるまで切れていて、",
+      "held": ["full-autonomy-on-by-default"],
+      "uncounted": "autoPilotMode is the one reader of the switch, and both the turn and the capability call ask it"
+    },
+    {
+      "en": "and that person can turn it on for no one else;",
+      "ja": "その人はほかの人の分を入れられない。",
+      "held": ["full-autonomy-for-someone-else"]
+    },
+    {
+      "en": "someone without Auto-pilot is refused,",
+      "ja": "Auto-pilot を使えない人は断り、",
+      "held": ["full-autonomy-without-auto-pilot"]
+    },
+    {
+      "en": "and it stops counting when an admin takes Auto-pilot away",
+      "ja": "管理者が Auto-pilot を外すと効かなくなる",
+      "held": ["full-autonomy-outlives-auto-pilot"]
+    }
+  ],
+  "PRM-444": [
+    {
+      "en": "With each one of 30 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours;",
+      "ja": "30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。",
+      "held": [
+        "setting-effect-max-claims-ignored",
+        "setting-effect-exec-timeout-max-unconverted",
+        "setting-effect-agent37-disk-ignored",
+        "setting-effect-aws-deploy-token-ttl-ignored"
+      ],
+      "uncounted": "the test lists every setting the sentence counts and sets each one"
+    },
+    {
+      "en": "SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers;",
+      "ja": "SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、",
+      "held": ["setting-effect-sandbox-timeout-skips-modal"],
+      "uncounted": "the test lists the 11 providers and reads the number in each one"
+    },
+    {
+      "en": "PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy;",
+      "ja": "PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、",
+      "held": [],
+      "unheld": "the test compares both URLs, and no breaking of this part has been written"
+    },
+    {
+      "en": "and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
+      "ja": "AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる",
+      "held": ["setting-effect-aws-deploy-snapshot-floor-lowered"]
+    }
+  ],
+  "REQ-439": [
+    {
+      "ja": "個人用トークンを作った人は、スクリプトから、自分に見えるセッションを読み、Web のセッションを始め、Web のセッションとサブエージェントのセッションを続けることができ、ほかのことはできない。",
+      "held": ["PRM-2161"]
+    },
+    {
+      "ja": "取り消したトークンは通らない",
+      "held": ["PRM-2161"]
+    }
+  ],
+  "PRM-2163": [
+    {
+      "en": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused,",
+      "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、",
+      "held": ["closed-provider-takes-a-new-computer"]
+    },
+    {
+      "en": "and a person or company that had chosen it gets new ones from the deployment's default provider.",
+      "ja": "そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。",
+      "held": ["closed-provider-kept-by-a-person", "closed-provider-kept-by-a-company"]
+    },
+    {
+      "en": "Two things are left out: a temporary computer is still made there for a person whose own computer is there,",
+      "ja": "例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。",
+      "held": [],
+      "unheld": "read in src/sandbox/sandbox-routing.ts, where a temporary computer takes the backend of the person's own one; no test makes one on a closed provider"
+    },
+    {
+      "en": "and a swarm begun there gets no new workers instead of workers elsewhere.",
+      "ja": "そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。",
+      "held": [],
+      "unheld": "read in src/swarms/swarm-service.ts, where a worker takes the backend its swarm began with; no test closes the provider of a running swarm"
+    },
+    {
+      "en": "A computer already there keeps working.",
+      "ja": "すでにそこにあるコンピューターは動き続ける。",
+      "held": ["closed-provider-stops-its-old-computers"]
+    },
+    {
+      "en": "Core does not start when the list names that default",
+      "ja": "既定の提供元を挙げると core は起動しない",
+      "held": ["closed-default-provider-boots"]
     }
   ]
 }

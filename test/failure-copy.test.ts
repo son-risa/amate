@@ -2,10 +2,12 @@ import { screenReasonText } from "../src/core/orchestrator/security-screen.ts";
 import { translator } from "../src/util/i18n.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { standaloneFailureText, unfinishedTurnText, userFacingFailureClause } from "../src/core/failure-copy.ts";
 import {
   genericFailureText,
   securityQuarantineRefusalText,
+  standaloneFailureText,
+  unfinishedTurnText,
+  userFacingFailureClause,
   userFacingFailureText,
 } from "../plugins/chassis/src/failure-copy.ts";
 

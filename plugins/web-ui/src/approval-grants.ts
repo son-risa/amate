@@ -4,6 +4,7 @@ import { deepLinkPath, UI_BASE } from "./deep-link";
 import { formatMessageTime } from "./message-time";
 import { reportHandledError } from "./browser-errors";
 import { sessionTitle, type TitledSession } from "./sessions";
+import { can } from "./shell-state";
 import { errMessage } from "../../chassis/src/errors";
 import { t } from "./i18n.ts";
 
@@ -61,9 +62,10 @@ function lasts(grant: ApprovalGrant): TemplateResult {
 function summary(grants: ApprovalGrant[]): TemplateResult | string {
   if (state.error) return html`<span class="settings-row-error">${state.error}</span>`;
   if (!state.grants) return t("Loading…");
-  if (!grants.length)
-    return t("Nothing runs without asking. Choose “This session” or “Always” on an approval card to add one.");
-  return t("These run without asking. Revoke one and QM asks again.");
+  if (!grants.length) return t("None saved. Choose “This session” or “Always” on an approval card to add one.");
+  return can("auto-pilot")
+    ? t("These run without asking. Revoke one and QM asks again, unless Full autonomy is on.")
+    : t("These run without asking. Revoke one and QM asks again.");
 }
 
 export function approvalGrantRows(redraw: () => void): TemplateResult {

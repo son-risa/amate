@@ -6,6 +6,8 @@ Covers: `test/`
 
 ## Entry points
 
+- `test/support/signed-off-action.ts#runApproved` captures the issued action before replay so tests exercise the actual resolved decision.
+
 `test/advisory-lock.test.ts#DIFFERENT keys` holds one Postgres lock while a second pool tries the same key and acquires a different one.
 
 `test/suggested-activities.test.ts#a slow dismissal refresh` finishes a competing refresh between a history read and fire admission, using the Postgres fire store and scheduler.
@@ -101,6 +103,7 @@ Live runner:
 
 - Surrogate-safe cuts in test text: `plugins/chassis/src/text.ts#headSlice` for the head, `src/util/text.ts#tailSlice` for the tail.
 - Mock agent vocabulary: the `!command` branches in `test/support/mock-agent.ts#runTurn` (for example `!run`, `!boom`, `!hold <name>`, `!sysprompt`, `!post`). Anything else replies `You said: ` followed by the input and environment text.
+- The mock agent records one LLM request per model step, both built by `test/support/mock-agent.ts#recordRequest`; a turn that used a tool records step 0 and step 1.
 - Mock side models (`judge`, `screenSecurity`, `summarizeApproval`, `generateTitle`) in `test/support/mock-agent.ts` react to trigger text in their input, such as `!security-risk`.
 - Reading the assembled system prompt outside a whole app: `test/support/prompt-modes.ts#sysprompt`.
 - Keeping a thread busy: `test/support/live-run.ts#holdThread` enqueues and claims a run and returns the function that completes it.
@@ -109,6 +112,7 @@ Live runner:
 - Model wire fakes: `test/support/gateway-stream.ts#replyEvents` (a message of thinking, text and tool-use blocks; `textReplyEvents` and `toolUseEvents` wrap it), `test/support/gateway-stream.ts#gatedSse` (holds the last event until a promise resolves), `test/support/model-verification-upstream.ts#verificationUpstream`.
 - `test/mcp-connectors.test.ts#MCP rollback` uses `test/support/test-database.ts#mcpKey` to check both stored credential formats and protection against replacing sealed rows.
 - MCP server for tests: `test/support/mcp-test-server.ts#startMcpTestServer`.
+- Skill pack budgets: `test/mcp-pack-fetcher.test.ts#the MCP client lists skills` uses a local HTTP server; `test/skill-sync-engine.test.ts#one failing pack` checks which lookup errors change import records.
 - Deploy service without a whole app: `test/support/deploy-service.ts#testDeployService` (stub provider answering on `127.0.0.1`).
 - Failure injection: each fake under `test/support/fake-*.ts` exposes its own knobs (for example `failNext`); home snapshots: `test/support/snapshot-stores.ts#instrumentedSnapshotStore`.
 - Home snapshot store for a sandbox test: `test/support/snapshot-stores.ts#testSnapshotStore` (a fresh prefix per call). An interrupted job provision whose retry must not be a cold start: `test/support/snapshot-stores.ts#assertJobResume`.
@@ -212,8 +216,8 @@ Live runner:
 | `test/support/probed-command.ts`                   | Extracts the inner command from an `(eval '…')` wrapper. Exports `probedCommand`.                                                                                                                                                                                                             |
 | `test/support/prompt-modes.ts`                     | Orchestrator fixture for prompt tests. Exports `buildOrchestrator`, `sysprompt`, `slackDm`, `spineChannelTurn`, conversations, `actor`, `ORG`.                                                                                                                                                |
 | `test/support/recall-text.ts`                      | Joins row texts with newlines. Exports `recallText`.                                                                                                                                                                                                                                          |
-| `test/support/reviewed-pull.ts`                    | Auto-pilot review and GitHub pull-request fixtures. Exports `clearedReview` (a review store holding one accepted, `low-risk` commit review), `check`, `rollup`, `githubPull`.                                                                                                                 |
-| `test/support/route-response.ts`                   | A response object that captures status and JSON body. Exports `fakeRes`.                                                                                                                                                                                                                      |
+| `test/support/reviewed-pull.ts`                    | Auto-pilot review, GitHub pull-request and GitLab merge-request fixtures. Exports `clearedReview` (a review store holding one accepted, `low-risk` commit review), `check`, `rollup`, `githubPull`, `gitlabMergeRequest`.                                                                     |
+| `test/support/route-response.ts`                   | A response object that ignores headers and captures status and JSON body. Exports `fakeRes`.                                                                                                                                                                                                  |
 | `test/support/scored-memory-index.ts`              | A vector-store `search` that ranks facts with a caller's score function. Exports `scoredMemoryIndex`.                                                                                                                                                                                         |
 | `test/support/session-syscalls.ts`                 | Session-syscall fixtures on Postgres. Exports `rig`, `testSessionSyscalls`, `testCapability`, `parentRun`, `recordContext`, `freshSession`, `actor`, `scope`, `conversation`.                                                                                                                 |
 | `test/support/settle.ts`                           | Polling helpers: `settle` (wait for a condition), `runNowSettled` (fire a cron, await its run), `fireSettled` (start a fire through an entrance, await its run), `settlesTo` (wait for a value, then show the difference), `unrefused` (a refusal fails the assertion), `firstAttemptFailed`. |
@@ -249,7 +253,7 @@ Live runner:
 - `test/live-slack-request-bounds.test.ts`: the QA Slack client makes one request on 429 or 500; core requests honor an abort signal. `test/live-slack-judge-endpoint.test.ts`: judge routing through `ANTHROPIC_API_KEY` or the gateway. `test/arga-provisioning.test.ts`: a failed twin is torn down, then retried once, and not retried when cleanup is unconfirmed.
 - `test/turn-refusals.test.ts` and `test/memory.test.ts` are typical whole-app tests: `buildApp(testConfig())` on Postgres, mock agent, fake Sprites.
 - Many root tests assert on text rather than behavior, so a rewording or a config edit fails them: prompt and user-facing wording (often read back with `!sysprompt`), workflow YAML (`test/release-workflows.test.ts`), Dockerfile lines (`test/core-cli-import-closure.test.ts`, `test/sandbox-base-image.test.ts`), and SQL located by its text (`test/postgres-store.test.ts#WITH RECURSIVE ancestry`).
-- Hand-kept lists that a change elsewhere must update: `test/tenant-tables.test.ts#UNTENANTED` (tables allowed without `tenant_id`), `test/admin-browser.test.ts#ADMIN_PAGES` (every admin route), `test/pi-models.test.ts#the curated catalog contains only current model families` (model ids and prices), `test/pi-dependency-security.test.ts#piPackages` (the exact Pi version and the versions of security-pinned packages in `package-lock.json`).
+- Hand-kept lists that a change elsewhere must update: `test/tenant-tables.test.ts#UNTENANTED` (tables allowed without `tenant_id`), `test/admin-browser.test.ts#ADMIN_PAGES` (every admin route), `test/pi-dependency-security.test.ts#advisoryFixes` (the advisory floors of security-pinned packages in `package-lock.json`).
 - `test/qm-brand.test.ts` needs a git checkout with the repo root as working directory (what it rejects: root `INDEX.md` Traps).
 
 ## Traps
@@ -272,6 +276,7 @@ Live runner:
 - `test/support/agent-tools-fixtures.ts#fakeToolContext` answers only fixed inputs; read the fixture before relying on a tool's output.
 - `test/support/single-process.ts#singleProcessDeps` uses a no-op advisory lock and leader lease, while `test/support/orchestrator-deps.ts#testAdvisoryLock` gives session syscalls a real Postgres advisory lock.
 - `test/support/gbrain-contract.ts#qm-memory-provider/v5.json` reads a JSON file outside `test/` at import; every importer fails to load without it.
+- The delivery contract checks that `listByRecipientThread` with `since` leaves out posts delivered at or before it (`test/delivery-store-contract.ts#since: 111`).
 - The delivery contract uses real time: the two expiry functions build stores with `maxAgeMs: 300` and sleep 400 ms several times (`test/delivery-store-contract.ts#exerciseDeliveryExpiry`).
 - Several root test files share one app or server across cases and depend on file order, for example `test/capability-routes.test.ts`, `test/keychain-ask.test.ts`, `test/meeting-routes.test.ts`, `test/session-pins.test.ts`.
 - No workflow runs the live runner (`.github/INDEX.md`), so whoever invokes it sets the variables above.

@@ -104,7 +104,7 @@ export async function buildOrchestrator(
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
     ...(opts.sessionSyscalls ? { sessionSyscalls: opts.sessionSyscalls } : {}),
     featureFlags: opts.featureFlags,
-    autoPilot: { store: testMap(), ask: async () => undefined },
+    autoPilot: { store: testMap(), ask: async () => undefined, credentialHost: async () => undefined },
     resolution,
     sessions: opts.sessions ?? createPostgresSessionStore(database),
     files: createPostgresFileArtifactStore(database, createMemoryDurableByteStore()),

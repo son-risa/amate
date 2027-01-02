@@ -47,6 +47,29 @@ DATABASE_URL=<disposable Postgres> node scripts/run-pg-tests.mjs test/<name>.tes
 
 `npm test` runs the whole root suite the same way, with a throwaway database per test file. It takes long on one machine; CI splits it across runners.
 
+## Start AMATE from a script
+
+Create a personal token in Settings → General → Personal tokens. It works with your own sessions until it expires or you revoke it.
+
+```sh
+export QM_URL=https://qm.example.com QM_TOKEN=qm_pat_...
+qm chat "Summarize yesterday's support tickets"
+qm chat "Now draft a reply to the oldest one" --session <id>
+```
+
+Without the CLI:
+
+```sh
+auth="Authorization: Bearer $QM_TOKEN"
+curl "$QM_URL/api/sessions" -H "$auth"
+curl "$QM_URL/api/sessions/<id>?tailTurns=5" -H "$auth"
+curl "$QM_URL/api/sessions" -H "$auth" --json '{}'
+curl "$QM_URL/api/turn" -H "$auth" --json '{"text":"Hello","threadRef":"<threadRef>","scopeId":"<scopeId>"}'
+curl -N "$QM_URL/api/runs/<runId>/events" -H "$auth"
+```
+
+These list your sessions, read one, start one, send it a message and stream the reply. `threadRef` and `scopeId` come from the session. A token reads the sessions you can see, but only sends to ones on the web: a Slack conversation stays read-only. Nothing else in the API accepts a token, and an admin's token only reads. The agent still works as you in a session a token starts, so keep the token as safe as a password.
+
 ## License
 
 MIT ([`LICENSE`](LICENSE)). AMATE contains the source of QM, copyright QM contributors, with changes copyright RISA Inc.; the acknowledgement and the upstream copyright notice are in [`CREDITS.md`](CREDITS.md). AMATE is a registered trademark of RISA Inc. QM is the name of the upstream project and is used here only to say where the code comes from.

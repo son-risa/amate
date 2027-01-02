@@ -2431,6 +2431,41 @@
       "ops": ["A-646"],
       "promises": ["PRM-2155", "PRM-2156"]
     },
+    "GET /v1/personal-tokens": {
+      "ops": ["A-647"],
+      "promises": ["PRM-2161"]
+    },
+    "POST /v1/personal-tokens": {
+      "ops": ["A-648"],
+      "promises": ["PRM-2161"]
+    },
+    "DELETE /v1/personal-tokens/:id": {
+      "ops": ["A-649"],
+      "promises": ["PRM-2161"]
+    },
+    "GET /v1/web/full-autonomy": {
+      "ops": ["A-650"],
+      "promises": ["PRM-2162"]
+    },
+    "PUT /v1/web/full-autonomy": {
+      "ops": ["A-651"],
+      "promises": ["PRM-2162"]
+    },
+    "GET /api/personal-tokens": {
+      "alias": "GET /v1/personal-tokens",
+      "ops": ["A-647"],
+      "promises": ["PRM-2161"]
+    },
+    "POST /api/personal-tokens": {
+      "alias": "POST /v1/personal-tokens",
+      "ops": ["A-648"],
+      "promises": ["PRM-2161"]
+    },
+    "DELETE /api/personal-tokens/:id": {
+      "alias": "DELETE /v1/personal-tokens/:id",
+      "ops": ["A-649"],
+      "promises": ["PRM-2161"]
+    },
     "GET /api/sessions": {
       "alias": "GET /v1/sessions",
       "ops": ["A-263"],
@@ -3054,6 +3089,16 @@
       "alias": "POST /v1/web/dictation",
       "ops": ["A-458"],
       "promises": ["PRM-1209", "PRM-1212", "PRM-1213", "PRM-2040"]
+    },
+    "GET /api/full-autonomy": {
+      "alias": "GET /v1/web/full-autonomy",
+      "ops": ["A-650"],
+      "promises": ["PRM-2162"]
+    },
+    "PUT /api/full-autonomy": {
+      "alias": "PUT /v1/web/full-autonomy",
+      "ops": ["A-651"],
+      "promises": ["PRM-2162"]
     },
     "GET /api/voice": {
       "alias": "GET /v1/web/voice",

@@ -20,9 +20,8 @@ const SANDBOX_PROVIDERS = [
 const withEnv = (env: Record<string, string>) =>
   loadConfig(env) as unknown as Record<string, Record<string, unknown> | undefined>;
 
-test("with each numeric setting set in the env, the config uses that number: 31 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute", () => {
+test("with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute", () => {
   const coreRows = [
-    ["APPROVAL_SUMMARY_TIMEOUT_MS", "approvalSummaryTimeoutMs", 1],
     ["BACKGROUND_JOB_TTL_MAX_SEC", "backgroundJobTtlMaxMs", 1_000],
     ["BACKGROUND_JOB_TTL_SEC", "backgroundJobTtlMs", 1_000],
     ["BUDGET_USD_PER_WINDOW", "budgetUsdPerWindow", 1],

@@ -428,6 +428,8 @@ export const ja: Record<string, string> = {
     "この要求を送った人がわかりません。ログインし直してから、もう一度お試しください。",
   "Only an agent can use this. It isn't available from your browser.":
     "これはエージェントだけが使えます。ブラウザからは使えません。",
+  "Part of what this step would do couldn't be shown for approval, so it did not run. Ask for it again.":
+    "承認のために見せるべき中身の一部を表示できなかったので、この手順は実行しませんでした。もう一度頼んでください。",
   "This is archived. Restore it before changing it.": "これはアーカイブされています。変更する前に元に戻してください。",
   "This sign-in confirmation was already used. Start signing in again.":
     "このログインの確認はすでに使われています。最初からログインし直してください。",
@@ -665,4 +667,10 @@ export const ja: Record<string, string> = {
   "retired by QM": "QM が廃止",
   "coding session": "コーディングのセッション",
   "Claude Code: {purpose}": "Claude Code：{purpose}",
+  "invalid, expired or revoked personal token": "この個人用トークンは、正しくないか、期限切れか、取り消されています。",
+  "A personal token can't do this. Sign in to QM instead.": "個人用トークンではできません。QM にログインしてください。",
+  "An admin's personal token can only read sessions. Sign in to QM to send messages.":
+    "管理者の個人用トークンでは、セッションを読むことだけができます。発言を送るには、QM にログインしてください。",
+  "A personal token can only send to a session that lives on the web.":
+    "個人用トークンで送れるのは、Web にあるセッションだけです。",
 };

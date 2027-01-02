@@ -33,7 +33,7 @@ const REQUIREMENTS = join(REPO, ".vicara/ledger/requirements.json");
 const GRIDS = join(REPO, ".vicara/ledger/grids.json");
 
 const COUNTS: Record<string, number> = {
-  route: 483,
+  route: 488,
   "plugin-route": 69,
   tool: 26,
   "tool-action": 78,
@@ -41,7 +41,7 @@ const COUNTS: Record<string, number> = {
   "web-ui-view": 16,
   "web-ui-pane": 1,
   "admin-view": 26,
-  env: 443,
+  env: 445,
   oauth: 9,
   "model-provider": 3,
   "custom-protocol": 5,
@@ -51,7 +51,7 @@ const COUNTS: Record<string, number> = {
   "loop-source": 3,
   sweeper: 49,
   plugin: 5,
-  "outbound-host": 62,
+  "outbound-host": 63,
   dependency: 89,
   spawn: 7,
   "identity-header": 32,
@@ -60,7 +60,7 @@ const COUNTS: Record<string, number> = {
   "user-setting": 2,
 };
 
-const UNCOUNTED = { "outbound-host": 41, spawn: 43, "identity-header": 120 };
+const UNCOUNTED = { "outbound-host": 46, spawn: 43, "identity-header": 120 };
 
 type Requirements = Record<string, { state: string; home?: string; surfaces?: string[] }>;
 

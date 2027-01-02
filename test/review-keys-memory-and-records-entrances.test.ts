@@ -10,6 +10,7 @@ import pg from "pg";
 import type { AgentTurnInput } from "../src/agent/agent.ts";
 import { createAgentTools } from "../src/agent/agent-tools.ts";
 import { AUTO_PILOT_REVIEW_AUD, CAPABILITY_TTL_MS } from "../src/auth/capability-token.ts";
+import { fullAutonomyKey } from "../src/auto-pilot/full-autonomy.ts";
 import { findingText, TIER_REVIEWER_PROMPT } from "../src/auto-pilot/review.ts";
 import { parseMemoryProviderConfig } from "../src/memory/provider-config.ts";
 import { personalScope, scopeId } from "../src/types.ts";
@@ -290,7 +291,7 @@ test("PRM-1264: only a low-risk answer on a readable policy and an unprotected c
   });
 });
 
-test("PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person", async () => {
+test("PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person", async (t) => {
   await built.featureFlags.setEnabled("auto_pilot", personalScope("U1"), true, ADMIN);
   reviewer.answer = `{"verdict": "accept", "findings": []}`;
   await selectDefaultSandbox(built, "U1", personalScope("U1"));
@@ -305,6 +306,21 @@ test("PRM-1540: one protected path, a file moved out of one, or a link sends the
     assert.deepEqual(await judged(`${APP_CHANGE} && mkdir auth && echo x >auth/a.ts`), ["needs-human", false]);
     assert.deepEqual(await judged("git mv .auto-pilot/rules.md src/rules.md"), ["needs-human", false]);
     assert.deepEqual(await judged("ln -s a.ts src/link.ts"), ["needs-human", false]);
+  });
+  await built.uiState.put(fullAutonomyKey("U1"), { value: true, updatedAt: Date.now() });
+  t.after(() => built.uiState.delete(fullAutonomyKey("U1")));
+  await turn(main, "U1", async (input) => {
+    const held = async (change: string) => {
+      const { dir, head } = await checkout(input, change);
+      reviewer.asked.length = 0;
+      await review(input, dir);
+      assert.deepEqual(reviewer.asked, ["review"]);
+      return (await built.autoPilotReviews!.get(head))!.held!.length;
+    };
+    const touched = `${APP_CHANGE} && mkdir auth && echo x >auth/a.ts`;
+    assert.deepEqual([await held(APP_CHANGE), await held(touched)], [0, 1]);
+    reviewer.answer = `{"verdict": "request-changes", "findings": [{"file": "src/a.ts", "guardrail": "SC-1", "severity": "high", "why": "w", "fix": "f"}]}`;
+    assert.equal(await held(`${touched} && echo y >auth/b.ts`), 2);
   });
 });
 

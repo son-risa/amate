@@ -186,3 +186,8 @@ agent-api:POST /v1/session-archives
 sweeper:session archive retention
 trigger:HarnessSession
 sweeper:harness-wakes
+route:GET /v1/web/full-autonomy
+route:PUT /v1/web/full-autonomy
+route:GET /v1/personal-tokens
+route:POST /v1/personal-tokens
+route:DELETE /v1/personal-tokens/:id

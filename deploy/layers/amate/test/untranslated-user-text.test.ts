@@ -43,6 +43,12 @@ const FOR_THE_MODEL = new Map<string, string>([
   ],
   ["EMPTY_ENDING_NOTE", "instructions to the model"],
   [
+    "FULL_AUTONOMY_NOTE",
+    "what an AI tool answers when a Full autonomy turn cannot ask for an approval, read only by the model",
+  ],
+  ["PUSH_ONLY", "the refusal the credential broker gives the AI for a GitLab write, read only by the model"],
+  ["APPROVAL_REFUSED", "the refusal the credential broker gives the AI for a GitLab approval, read only by the model"],
+  [
     "ADMIN_PRIVATE_READ",
     "the refusal an agent's capability call reads when an org admin asks it for private content outside the admin's own DM, read only by the model",
   ],

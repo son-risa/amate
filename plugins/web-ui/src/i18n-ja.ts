@@ -3926,4 +3926,32 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "ほかの人の見張りは一時停止しかできません。一時停止できるのは組織の管理者だけです。",
   "destinationKey is not one of the destinations available for this conversation":
     "destinationKey が、この会話で使える送り先のどれでもありません",
+  "None saved. Choose “This session” or “Always” on an approval card to add one.":
+    "保存したものはありません。承認のカードで「この会話」か「いつも」を選ぶと加わります。",
+  "These run without asking. Revoke one and QM asks again, unless Full autonomy is on.":
+    "これらは確認なしで実行されます。取り消すと、「すべて任せる」がオンのときを除き、QM がまた確認します。",
+  "New session with {name}": "{name} との新しいセッション",
+  "Couldn't start a session with {name}.": "{name} とのセッションを始められませんでした。",
+  "Auto-pilot": "自動運転",
+  "Full autonomy": "すべて任せる",
+  "QM stops asking for your approval and works until the task is done. In your private chats it can send, buy, share, merge and run commands without checking, and something it reads could lead it to. Turn this off and it asks again from its next step.":
+    "QM は承認を求めずに、仕事が終わるまで進めます。自分だけのチャットでは、送信・購入・共有・マージ・コマンドの実行を確認なしで行えます。読んだ内容につられて行うこともあります。オフにすると、次の手順からまた確認します。",
+  "Could not load this setting: {reason}": "この設定を読み込めませんでした: {reason}",
+  "Could not change this setting: {reason}": "この設定を変えられませんでした: {reason}",
+  "Personal tokens": "個人用トークン",
+  "Start QM from a script": "スクリプトから QM を使う",
+  "Use it with qm chat or the QM API to start, read and continue your sessions. If you’re an admin, it can only read them.":
+    "qm chat か QM の API で使うと、自分のチャットを始める・読む・続けることができます。管理者のトークンは、読むことだけができます。",
+  "Laptop scripts": "ノートパソコンのスクリプト",
+  "Copy this token now. It won’t be shown again.":
+    "このトークンは今コピーしてください。もう一度表示することはできません。",
+  "Revoke {name}": "{name} を取り消す",
+  "I couldn't finish that turn: {clause}": "そのターンを終えられませんでした（{clause}）",
+  "Full autonomy needs access to Auto-pilot.": "「すべて任せる」を使うには、自動運転を使える必要があります。",
+  "on takes true or false": "on には true か false を入れてください",
+  "Use your GitHub or GitLab connection in your own conversation, or open sharing to this conversation.":
+    "GitHub や GitLab のつながりは自分の会話で使うか、この会話への共有を許してください。",
+  "a name and a future expiry are required": "名前と、これから先の有効期限が必要です",
+  "A personal token can only send to a session that lives on the web.":
+    "個人用トークンで送れるのは、Web にあるセッションだけです。",
 } satisfies Record<string, string>);

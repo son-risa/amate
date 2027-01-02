@@ -436,6 +436,7 @@ test("描画した画面に、訳し損ねた英語が残っていない", async
     "owner",
     "· acme",
     "owner · acme",
+    "qm chat",
   ]);
   const suspect = (text: string): boolean => {
     if (fixtureData.has(text)) return false;

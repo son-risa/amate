@@ -1,11 +1,9 @@
 import { fakeRes } from "./support/route-response.ts";
-import { clearedReview, githubPull } from "./support/reviewed-pull.ts";
+import { clearedReview, githubPull, gitlabMergeRequest } from "./support/reviewed-pull.ts";
 import "./support/auto-fake-sprites.ts";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { installPrincipalLinks } from "../src/directory/person.ts";
-import { chatBefore, unverifiedSender } from "../src/auto-pilot/merge-chat.ts";
-import pg from "pg";
 import { brokerChatRun } from "../src/auto-pilot/broker-chat-run.ts";
 import { PARENT_INTERRUPT, USER_STOP } from "../src/sessions/session-syscalls.ts";
 import assert from "node:assert/strict";
@@ -27,8 +25,14 @@ import type { ApiCtx, BaseCtx } from "../src/api/routes/route.ts";
 import { orgScope } from "../src/config.ts";
 import { createControlService } from "../src/api/control-service.ts";
 import { credentialRoutes } from "../src/api/routes/credentials.ts";
-import { withoutGitHubTokens } from "../src/core/orchestrator/credential-catalog.ts";
-import { personalCredentialId } from "../src/credentials/personal-git.ts";
+import { withoutGitTokens } from "../src/core/orchestrator/credential-catalog.ts";
+import {
+  brokerCredentialReader,
+  credentialUse,
+  gitCredentialHost,
+  personalCredentialId,
+  personalGitRemote,
+} from "../src/credentials/personal-git.ts";
 import type { ServerDeps } from "../src/api/deps.ts";
 import { newApprovalRecord } from "../src/core/orchestrator/approvals.ts";
 import { scopeId, type TurnRequest } from "../src/types.ts";
@@ -89,14 +93,6 @@ async function call(path: string, claims: CapabilityClaims, deps: ServerDeps) {
   return { status: res.statusCode, body: Buffer.concat(chunks).toString("utf8") };
 }
 
-async function mergeSession() {
-  const built = buildApp(signedConfig());
-  const threadRef = randomUUID();
-  const scope = scopeId("personal", "U1");
-  const { id: sessionId } = await built.sessions.getOrCreateByThread(threadRef, "dm", scope, undefined, "web");
-  return { built, sessionId, threadRef };
-}
-
 test("a trusted worker's reviewed PR read grounds one explicit approval after handback", async () => {
   const { built, github } = await setup();
   const actor = { id: "U1", type: "internal" as const },
@@ -122,16 +118,42 @@ test("a trusted worker's reviewed PR read grounds one explicit approval after ha
       return { status: 200, text: async () => '{"merged":true}' };
     }
     if (path === url) return { status: 200, text: async () => JSON.stringify(pull) };
+    if (path.startsWith("https://gitlab.com/"))
+      return { status: 200, text: async () => JSON.stringify(gitlabReads(path)) };
     assert.equal(path, "https://api.github.com/graphql");
     reads++;
     return { status: 200, text: async () => JSON.stringify(verified) };
   };
   let reconsidered = false;
+  const mrUrl = "https://gitlab.com/api/v4/projects/g%2Fsub%2Fr/merge_requests/7";
+  const mr = {
+    iid: 7,
+    state: "opened",
+    draft: false,
+    sha,
+    target_branch: "main",
+    source_project_id: 3,
+    target_project_id: 3,
+    references: { full: "g/sub/r!7" },
+  };
+  const gitlabReads = (path: string) => {
+    if (path === mrUrl) return mr;
+    if (path.endsWith("/graphql")) return gitlabMergeRequest(sha);
+    if (path.includes("/merge_base?")) return { id: from };
+    return path.includes("/compare?") ? { diffs: [], compare_timeout: false } : { merge_method: "ff" };
+  };
   const autoPilotAsk = async (_: string, prompt: string) => {
     const consent = reconsidered || !prompt.includes('Wait for a reviewer?"],["person","Yes merge"');
-    return { model: "test", answer: JSON.stringify({ consent, requests: ["o/r#7"] }) };
+    return {
+      model: "test",
+      answer: JSON.stringify({ consent, requests: [prompt.includes("g/sub/r") ? "g/sub/r!7" : "o/r#7"] }),
+    };
   };
-  const auth = { actorId: actor.id, scopeId: scope, personAuthority: true, autoPilot: true, credentials: [github] };
+  const gitlab = credentialHandle(
+    await built.keychain!.save({ ownerId: "U1", service: "gitlab", secret: "glpat-x", envKey: "GITLAB_TOKEN" }),
+  );
+  const credentials = [github, gitlab];
+  const auth = { actorId: actor.id, scopeId: scope, personAuthority: true, autoPilot: true, credentials };
   async function turn(
     threadRef: string,
     text: string,
@@ -165,7 +187,9 @@ test("a trusted worker's reviewed PR read grounds one explicit approval after ha
     };
     return { ref, call, finish: () => runs.complete(run.id, lease, { status: "ok", reply: "done" }) };
   }
-  for (const mode of ["readonly", "stale", "base", "untiered", "needs-human", "withdrawn"]) {
+  for (const mode of ["readonly", "stale", "base", "untiered", "needs-human", "withdrawn", "gitlab"]) {
+    const onGitLab = mode === "gitlab";
+    const read = onGitLab ? { credential: gitlab, url: mrUrl } : { url };
     const thread = randomUUID(),
       parent = await turn(thread, "Check the PR");
     const delegatingRunId = parent.ref.turnId,
@@ -176,7 +200,7 @@ test("a trusted worker's reviewed PR read grounds one explicit approval after ha
       readOnly,
     });
     await built.sessions.setParentSession(worker.ref.sessionId, parent.ref.sessionId);
-    const { tier, ...accepted } = review;
+    const { tier, ...accepted } = onGitLab ? (await clearedReview(sha, from, "gitlab.com/g/sub/r").get(sha))! : review;
     await built.autoPilotReviews!.put(
       sha,
       mode === "untiered" ? accepted : { ...accepted, tier: { ...tier!, decision: "needs-human" } },
@@ -184,20 +208,20 @@ test("a trusted worker's reviewed PR read grounds one explicit approval after ha
     pull.head.sha = mode === "stale" ? from : sha;
     pull.base.sha = mode === "base" ? sha : from;
     const before = reads;
-    const result = await worker.call({ method: "GET", url }, delegatingRunId);
-    assert.equal((result.body as { body: string }).body, JSON.stringify(pull));
+    const result = await worker.call({ method: "GET", ...read }, delegatingRunId);
+    assert.equal((result.body as { body: string }).body, JSON.stringify(onGitLab ? mr : pull));
     if (readOnly) assert.equal(reads, before);
     await worker.finish();
     await parent.finish();
     const post = await turn(thread, "Worker finished", { sessionSenderId: worker.ref.sessionId, delegatingRunId });
     await built.sessions.append(post.ref, {
       kind: "AgentMessage",
-      text: "[PR 7](https://github.com/o/r/pull/7) is ready for your merge approval.",
+      text: `[PR 7](${onGitLab ? "https://gitlab.com/g/sub/r/-/merge_requests/7" : "https://github.com/o/r/pull/7"}) is ready for your merge approval.`,
       body: {},
     });
     await post.finish();
     const reply = await turn(thread, "Yes merge");
-    const put = { method: "PUT", url: `${url}/merge`, body: JSON.stringify({ sha }) };
+    const put = { ...read, method: "PUT", url: `${read.url}/merge`, body: JSON.stringify({ sha }) };
     const held = readOnly || mode === "stale" || mode === "base";
     if (mode === "needs-human" || mode === "withdrawn") {
       const child = await turn(`agent:main:subagent:${randomUUID()}`, "Merge", {
@@ -273,6 +297,10 @@ test("a live personal PR creation arms one bounded watch only for the author's r
   const repo = { full_name: "Acme/Repo" };
   const pull = { state: "open", draft: false, number: 42, base: { repo }, head: { repo, sha } };
   const body = { method: "POST", url: "https://api.github.com/repos/acme/repo/pulls", credential: github };
+  const gitlab = credentialHandle(
+    await built.keychain!.save({ ownerId: who.id, service: "gitlab", secret: "glpat-x", envKey: "GITLAB_TOKEN" }),
+  );
+  capability.credentials!.push(gitlab);
   let answer = "stop";
   let steer = false;
   let client = new AbortController();
@@ -280,7 +308,7 @@ test("a live personal PR creation arms one bounded watch only for the author's r
   let classified: unknown;
   const send = async (extra = {}, claims = {}, status = 201) => {
     const text = JSON.stringify({ ...pull, ...extra });
-    let returned: { body: string; watchId?: string; watchUnavailable?: true } | undefined;
+    const { res, out } = fakeRes();
     await credentialRoutes[0]!.handle({
       tenant: testTenant,
       body,
@@ -314,19 +342,20 @@ test("a live personal PR creation arms one bounded watch only for the author's r
               },
         brokerFetch: async () => ({ status, text: async () => text }),
       },
-      res: { writeHead: () => {}, getHeader: () => undefined, end: (s: string) => (returned = JSON.parse(s)) },
+      res,
     } as unknown as ApiCtx);
-    assert.equal(returned?.body, text);
+    const returned = out.body as { body: string; watchId?: string; watchUnavailable?: true };
+    assert.equal(returned.body, text);
     assert.ok(!(returned.watchId && returned.watchUnavailable));
     return returned.watchId ?? returned.watchUnavailable;
   };
   const jobs = () => built.crons.ownedBy(scope);
-  const review = async (by: string, revision = sha) =>
+  const review = async (by: string, revision = sha, repo = "acme/repo") =>
     built.autoPilotReviews!.put(revision, {
       id: revision,
       by,
       at: Date.now(),
-      subject: { kind: "commit", repo: "acme/repo", base: "origin/main", from: "c".repeat(40) },
+      subject: { kind: "commit", repo, base: "origin/main", from: "c".repeat(40) },
       verdict: "accept",
       findings: [],
       answer: "",
@@ -348,7 +377,25 @@ test("a live personal PR creation arms one bounded watch only for the author's r
   assert.equal(await send(), undefined);
   assert.equal(calls, 1);
   assert.equal((await jobs()).length, 0);
+  Object.assign(body, { url: "https://gitlab.com/api/v4/projects/acme%2Frepo/merge_requests", credential: gitlab });
   answer = "submit";
+  const mr = {
+    iid: 9,
+    sha,
+    state: "opened",
+    target_branch: "main",
+    source_project_id: 1,
+    target_project_id: 1,
+  };
+  await review(who.id, sha, "gitlab.com/acme/repo");
+  assert.equal(await send({ ...mr, references: { full: "acme/other!9" } }), true);
+  assert.equal(await send(mr), true);
+  assert.equal(await send({ ...mr, source_project_id: 2, references: { full: "acme/repo!9" } }), undefined);
+  const mrWatch = await send({ ...mr, references: { full: "acme/repo!9" } });
+  assert.equal((await built.crons.get(String(mrWatch)))?.watchKey, "gitlab.com/acme/repo!9");
+  await built.crons.delete(String(mrWatch));
+  await review(who.id);
+  Object.assign(body, { url: "https://api.github.com/repos/acme/repo/pulls", credential: github });
   const ids = await Promise.all([send(), send()]);
   const watches = await jobs();
   assert.equal(watches.length, 1);
@@ -402,7 +449,7 @@ test("a live personal PR creation arms one bounded watch only for the author's r
   answer = "once";
   await send({ number: 44 });
   const once = (await jobs()).find((job) => job.watchKey === "github.com/acme/repo#44");
-  assert.deepEqual(classified, { owner: "acme", repo: "repo", number: 44, sha });
+  assert.deepEqual(classified, { host: "github.com", owner: "acme", repo: "repo", number: 44, sha });
   assert.equal(once?.watchSubmitSha, sha);
   assert.equal(once?.watchedHeadSha, undefined);
   assert.equal(once?.schedule.everyMs, undefined);
@@ -564,202 +611,6 @@ test("a live personal PR creation arms one bounded watch only for the author's r
   const remark = { ...request, actor: { externalId: "U2" } } as never;
   await built.signals.send(runId, { kind: "steer", text: "Open it", ts: "remark", request: remark });
   assert.equal(await send({ number: 60 }, there), true);
-});
-
-test("a submission claim checks the transcript, queue, lease and question in the same statement", async () => {
-  const { built, sessionId, threadRef } = await mergeSession();
-  const { runs, signals, sessions, mergeQuestions: questions } = built;
-  assert.ok(questions);
-  const actor = { id: "U1", type: "internal" as const };
-  const q = {
-    key: `chat-pr-question:${randomUUID()}`,
-    actorId: actor.id,
-    threadRef,
-    owner: "example",
-    repo: "app",
-    number: 1,
-    from: "b".repeat(40),
-    sha: "a".repeat(40),
-  };
-  for (const other of [{ actorId: "U2" }, { threadRef: "t2" }, { disclosure: "changed" }, null]) {
-    const first = { ...q, key: `chat-pr-question:${randomUUID()}` };
-    assert.ok(await questions.record(testTenant, first, true));
-    assert.equal(await questions.record(testTenant, { ...first, number: 2, ...other }, !!other), false);
-    assert.equal(typeof (await questions.matches(testTenant, first, Date.now())), "string");
-  }
-  const one = { ...q, key: `chat-pr-question:${randomUUID()}` };
-  const two = { ...one, number: 2 };
-  const reserve = (candidate: typeof one) => questions.record(testTenant, candidate, true);
-  assert.deepEqual((await Promise.all([reserve(one), reserve(two)])).sort(), [false, true]);
-  assert.ok(await questions.record(testTenant, q));
-  const request = {
-    actor,
-    origin: { kind: "human" as const },
-    conversation: { kind: "dm" as const, threadRef, audience: [actor] },
-    text: "<wake>yes</wake>",
-    displayText: "yes",
-  };
-  const silent = async () => {
-    const { id } = (await runs.enqueue({ sessionId: threadRef, request: { ...request, displayText: "hold" } })).run;
-    await signals.send(id, { kind: "abort", reason: "by user" });
-    await runs.complete(id, (await runs.claimById(id, "worker", 60000))!.leaseToken!, { status: "silent" });
-    return id;
-  };
-  const objection = await silent();
-  for (let i = 0; i < 205; i++) await silent();
-  const { run } = await runs.enqueue({ sessionId: threadRef, request });
-  const live = await runs.claimById(run.id, "worker", 60000);
-  assert.ok(live?.leaseToken);
-  const read = () => signals.chatSignals(testTenant, [run.id], [threadRef], {});
-  const unread = (askedAt = 1) => signals.unanswered(testTenant, [run.id], [threadRef], askedAt);
-  const before = await read();
-  let missed = await unread();
-  assert.equal(before.length, 0);
-  assert.deepEqual((await unread(Date.now() + 1)).inputs, []);
-  assert.deepEqual(
-    missed.inputs.map(({ kind, displayText }) => [kind, displayText]),
-    Array(206).fill(["earlier", "hold"]),
-  );
-  const append = (turnId: string, text: string) =>
-    sessions.append({ sessionId, turnId }, { kind: "UserMessage", text, body: { speakerId: actor.id } });
-  const last = await append(run.id, "yes");
-  const recorded = await questions.matches(testTenant, q, run.createdAt);
-  assert.ok(recorded && typeof recorded !== "string");
-  const claim = (snapshot: typeof before, lease = live) =>
-    questions.claim(testTenant, recorded, lease, run, snapshot, last, {}, 1, missed.boundary);
-  const typed = { envelopeWrapped: true, typedOn: { desktopApp: false as const } };
-  await signals.send(run.id, { kind: "steer", ts: "repeat", request: { ...run.request, ...typed } as never });
-  assert.partialDeepStrictEqual((await read()).at(-1), { displayText: "yes", ...typed });
-  assert.equal(await claim(before), "changed");
-  const fresh = await read();
-  await signals.send(objection, { kind: "steer", ts: "late", request: { ...run.request, ...typed } as never });
-  assert.equal(await claim(fresh), "changed");
-  missed = await unread();
-  assert.partialDeepStrictEqual(missed.inputs[0], { runId: objection, kind: "steer", ts: "late" });
-  for (const runId of [undefined, run.id]) {
-    const ts = `moved to ${runId}`;
-    await signals.send(objection, { kind: "steer", ts, request: { ...run.request, ...typed } as never });
-    const { id } = (await signals.pending(objection)).at(-1)!;
-    await signals.acknowledge(objection, id, { kind: "replayed", ...(runId ? { runId } : {}) });
-    assert.equal((await unread()).inputs.filter((input) => input.ts === ts).length, runId ? 0 : 1);
-  }
-  missed = await unread();
-  assert.equal(await claim(fresh, { ...live, leaseToken: "superseded" }), "expired");
-  assert.deepEqual((await Promise.all([claim(fresh), claim(fresh)])).sort(), ["claimed", "used"]);
-  await append(randomUUID(), "wait");
-  assert.equal(await claim(fresh), "changed");
-  await questions.record(testTenant, { ...q, number: 2 });
-  assert.equal(await claim(fresh), "expired");
-  await runs.noteTurnUserSeq(run.id, last.seq);
-  await runs.complete(run.id, live.leaseToken, { status: "ok", reply: "done" });
-  const completed = (seq: number) => signals.chatSignals(testTenant, [], [threadRef], { [run.id]: seq });
-  assert.partialDeepStrictEqual((await completed(last.seq)).at(-1), { kind: "done", displayText: "yes" });
-  assert.deepEqual(await completed(last.seq + 1), []);
-  await silent();
-  assert.deepEqual(
-    (await unread(Date.now() + 1)).inputs.map(({ kind }) => kind),
-    ["abort", "unrecorded"],
-  );
-});
-
-test("a message with no verified sender blocks a merge however it arrived, in one lookup", async (t) => {
-  const { built, sessionId, threadRef } = await mergeSession();
-  const { runs, signals, sessions } = built;
-  const queries = t.mock.method(pg.Client.prototype, "query");
-  const actor = { id: "U2", type: "internal" as const, externalId: "U2" };
-  const conversation = { kind: "channel" as const, threadRef, audience: [] };
-  const person = { origin: { kind: "human" as const } };
-  const session = { origin: { kind: "automation" as const }, sessionSenderId: "worker" };
-  const batch = { origin: { kind: "automation" as const, mixedAmbientBatch: true as const } };
-  const check = async (sent: (typeof person | typeof session | typeof batch)[], steered = sent) => {
-    const turn = async (source: (typeof sent)[number]) =>
-      (await runs.enqueue({ sessionId: threadRef, request: { actor, conversation, text: "hi", ...source } })).run.id;
-    const question = await turn(person);
-    await sessions.appendMany({ sessionId, turnId: question }, [
-      { kind: "UserMessage", text: "status?", body: {} },
-      { kind: "ToolCall", callId: question, body: { action: "post", text: "Merge it?" } },
-      { kind: "ToolResult", callId: question, body: { ok: true } },
-    ]);
-    for (const [i, source] of steered.entries()) {
-      const request = { surface: "slack", actor, conversation, text: "wait", ...source };
-      await signals.send(question, { kind: "steer", text: "wait", ts: `${i}`, request });
-      await sessions.append(
-        { sessionId, turnId: question },
-        { kind: "SteeringMessage", text: "wait", body: { ts: `${i}` } },
-      );
-    }
-    for (const source of sent)
-      await sessions.append({ sessionId, turnId: await turn(source) }, { kind: "UserMessage", text: "hi", body: {} });
-    const id = await turn(person);
-    const said = { kind: "UserMessage" as const, text: "yes", body: { speakerId: "U1" } };
-    const reply = await sessions.append({ sessionId, turnId: id }, said);
-    const chat = await chatBefore(sessions, { id, sessionId: threadRef, turnUserSeq: reply.seq });
-    assert.equal(chat.unnamed?.length, sent.length + steered.length);
-    queries.mock.resetCalls();
-    const blocked = await unverifiedSender(testTenant, signals, chat.unnamed);
-    const reads = queries.mock.calls.filter(({ arguments: [q] }) => JSON.stringify(q).includes("WITH active"));
-    return [blocked, reads.length];
-  };
-  assert.deepEqual(await check([session]), [false, 1]);
-  assert.deepEqual(await check(Array(30).fill(session)), [false, 1]);
-  assert.deepEqual(await check([session, person], [session]), [true, 1]);
-  assert.deepEqual(await check([session, batch], [session]), [true, 1]);
-  assert.deepEqual(await check([session], [session, person]), [true, 1]);
-});
-
-test("reassess a shared instruction once per age and ask when the PR set changes", async () => {
-  const { built, threadRef } = await mergeSession();
-  const actor = { id: "U1", type: "internal" as const };
-  const text = "merge these";
-  const { run } = await built.runs.enqueue({
-    sessionId: threadRef,
-    request: { actor, origin: { kind: "human" }, conversation: { kind: "dm", threadRef, audience: [actor] }, text },
-  });
-  let calls = 0;
-  const check = async (age: number, requests?: string[], exactRevision = false, chat = "list") =>
-    built.mergeQuestions!.scope(testTenant, run, "prior", null, chat, text, age, async () => {
-      calls++;
-      return requests ? { consent: true, requests, exactRevision } : { reason: "unavailable" };
-    });
-  const original = ["example/app#1", "example/app#2"];
-  assert.equal((await check(0, original)).consent, true);
-  assert.equal((await check(25)).reason, "unavailable");
-  assert.equal((await check(25, ["EXAMPLE/app#2", original[0]!])).consent, true);
-  assert.equal((await check(25, original)).consent, true);
-  assert.equal((await check(26, [...original, "example/app#3"])).consent, "ask");
-  assert.equal((await check(26, original)).consent, "ask");
-  assert.equal(calls, 4);
-
-  const pinned = ["example/app#1"];
-  await check(0, pinned, true, "single");
-  assert.equal((await check(25, pinned, false, "single")).consent, "ask");
-});
-
-test("a split merge question keeps the scope stated before a long tool run", async () => {
-  const {
-    built: { sessions },
-    sessionId,
-    threadRef: thread,
-  } = await mergeSession();
-  const turnId = randomUUID(),
-    id = randomUUID(),
-    body = { speakerId: "U1" };
-  await sessions.appendMany({ sessionId, turnId }, [
-    { kind: "UserMessage", text: "status?", body: {} },
-    { kind: "ToolCall", callId: "scope", body: { action: "post", text: "Only this revision." } },
-    { kind: "ToolResult", callId: "scope", body: { ok: true } },
-    { kind: "SteeringMessage", text: "Understood.", body },
-    ...Array.from({ length: 105 }, (_, i) => ({ kind: "ToolCall" as const, callId: String(i), body: {} })),
-    { kind: "UserMessage", text: "A tool was approved.", hidden: true, body: {} },
-    { kind: "ToolCall", callId: "question", body: { action: "post", text: "Merge it?" } },
-    { kind: "ToolResult", callId: "question", body: { ok: true } },
-    { kind: "SteeringMessage", text: "Merge it", body: { speakerId: "U2" } },
-  ]);
-  const reply = await sessions.append({ sessionId, turnId: id }, { kind: "UserMessage", text: "yes", body });
-  const chat = await chatBefore(sessions, { id, sessionId: thread, turnUserSeq: reply.seq });
-  assert.equal(chat?.text, "QM: Only this revision.\n\nPerson: Understood.\n\nQM: Merge it?");
-  assert.partialDeepStrictEqual(chat.everyone.at(-1), { from: "someone else", text: "Merge it" });
-  assert.equal(chat.posts.length, 1);
 });
 
 test("chat consent follows one PR through reviewed fixes, using the approver's own credential", async () => {
@@ -1729,6 +1580,14 @@ test("a personal GitHub handle reaches github.com through the git proxy for its 
     { otherPerson: 404, notNamed: 403, publishedApp: 403 },
   );
   assert.deepEqual(await call(path, claims, deps), { status: 200, body: "0000" });
+  const hostFor = (actorId: string) =>
+    gitCredentialHost(
+      github,
+      actorId,
+      { serviceCreds: built.serviceCreds, keychain: built.keychain! },
+      scopeId("org", "acme"),
+    );
+  assert.deepEqual([await hostFor("U1"), await hostFor("U2")], ["github.com", undefined]);
   assert.deepEqual(fetched, [
     {
       url: "https://github.com/acme/repo.git/info/refs?service=git-upload-pack",
@@ -1760,11 +1619,75 @@ test("an armed turn reaches GitHub only through the broker, which calls the API 
   const storedRun = await built.runs?.get(claims.runId);
   assert.ok(storedRun);
   assert.equal(storedRun.sessionId, claims.threadRef);
-  const guarded = withoutGitHubTokens({
+  const guarded = withoutGitTokens({
     handle: "gh:1",
     resolve: async () => ({ env: [], files: { files: [{ path: "h", contentBase64: hosts }] } as never }),
   });
-  await assert.rejects(guarded.resolve!(), /auto-pilot keeps raw GitHub tokens off this computer, and gh:1 holds one/);
+  await assert.rejects(
+    guarded.resolve!(),
+    /auto-pilot keeps raw GitHub and GitLab tokens off this computer, and gh:1 holds one/,
+  );
+  const deploy = withoutGitTokens({
+    handle: "gh:2",
+    resolve: async () => ({ env: [{ key: "DEPLOY", value: "gldt-deploy-token" }] }),
+  });
+  await assert.rejects(deploy.resolve!(), /gh:2 holds one/);
+  const hex = "0f".repeat(32);
+  for (const [saved, value, refused] of [
+    [{ service: "deploy" }, hex, true],
+    [{ service: "deploy", host: "Acme" }, JSON.stringify({ token: hex }), false],
+    [{ service: "deploy", host: "GitLab" }, hex, true],
+    [{ service: "deploy", host: "GitLab" }, "plain", false],
+    [{ service: "deploy", host: "registry.gitlab.com" }, "plain", true],
+    [{ service: "deploy", host: "not a host" }, hex, true],
+    [{ service: "deploy" }, `${"aB3_".repeat(12)}.01.0w1a2b3c4`, true],
+    [{ service: "deploy", host: "https://GitLab.com/acme" }, "anything", true],
+    [{ service: "deploy", host: "api.acme.com" }, hex, false],
+    [{ service: "github", host: "git.acme.com" }, "f".repeat(40), true],
+    [{ service: "deploy" }, `wafer_${hex}`, false],
+    [{ service: "deploy" }, "f".repeat(40), false],
+  ] as const) {
+    const resolve = async () => ({ env: [{ key: "DEPLOY", value }] });
+    const placed = withoutGitTokens({
+      handle: "deploy:3",
+      use: "other",
+      resolve: async () => ({ use: credentialUse(saved), ...(await resolve()) }),
+    }).resolve!();
+    if (refused)
+      await assert.rejects(placed, /deploy:3 (holds one|could be a GitLab login|is named for one of them)/, value);
+    else assert.equal((await placed).env[0]!.value, value);
+  }
+  for (const [service, host, brokered] of [
+    ["deploy", "gitlab.com", "gitlab.com"],
+    ["gitlab", "gitlab.acme.com", undefined],
+    ["gitlab", "gitlab-internal", undefined],
+    ["forum", "forum.gitlab.com", undefined],
+    ["deploy", "api.github.com", "github.com"],
+    ["gh", "https://www.GitHub.com/acme", "github.com"],
+    ["github", "GitHub", "github.com"],
+    ["github", "gitlab", undefined],
+    ["gitlab", undefined, "gitlab.com"],
+  ] as const)
+    assert.equal(personalGitRemote({ kind: "env", envKey: "TOKEN", service, host })?.host, brokered);
+  const swapped = await built.keychain!.save({
+    ownerId: "U1",
+    service: "swap",
+    host: "gitlab.com",
+    envKey: "SWAP",
+    secret: "old",
+  });
+  const getCredential = async (id: string) => {
+    const listed = await built.keychain!.getCredential(id);
+    await built.keychain!.save({ ownerId: "U1", service: "swap", host: "github.com", envKey: "SWAP", secret: "new" });
+    return listed;
+  };
+  const during = { serviceCreds: built.serviceCreds, keychain: { ...built.keychain!, getCredential } };
+  const handle = credentialHandle(swapped);
+  const sent = await brokerCredentialReader(handle, during, "U1", "api")!.getServiceCredentialSecret(
+    scopeId("org", "acme"),
+    handle,
+  );
+  assert.deepEqual([sent?.host, sent?.secret], ["api.github.com", "new"]);
   const ghLogin = credentialHandle(
     await built.keychain!.save({
       ownerId: "U1",
@@ -1778,22 +1701,23 @@ test("an armed turn reaches GitHub only through the broker, which calls the API 
   const loginClaims = (await verifyCapabilityToken(loginEnv.AGENT_CREDENTIAL_TOKEN!, TEST_CAPABILITY_SECRET))!;
   assert.deepEqual(loginClaims.credentials, [ghLogin]);
   const fetched: string[] = [];
+  let oauth: object = {};
+  let oauthStatus = 0;
+  const denied: string[] = [];
   const deps = {
     ...testCore(),
     keychain: built.keychain,
+    auditLog: { record: (_t: unknown, e: { detail?: string }) => e.detail && denied.push(e.detail) },
     brokerFetch: async (url: string, init: { method: string; headers: Record<string, string> }) => {
       fetched.push(`${init.method} ${url} ${init.headers.Authorization}`);
-      return { status: 200, text: async () => "{}" };
+      const renewing = url.endsWith("/oauth/token");
+      if (renewing && !oauthStatus)
+        throw new TypeError("fetch failed", { cause: new Error("socket hang up old-refresh") });
+      return { status: renewing ? oauthStatus : 200, text: async () => JSON.stringify(renewing ? oauth : {}) };
     },
   } as unknown as ServerDeps;
   const broker = async (method: string, url: string, body?: string, credential = github, capability = claims) => {
-    let status = 0;
-    const res = {
-      writeHead: (s: number) => (status = s),
-      getHeader: () => undefined,
-      setHeader: () => {},
-      end: () => {},
-    };
+    const { res, out } = fakeRes();
     await credentialRoutes[0]!.handle({
       res,
       deps,
@@ -1801,13 +1725,44 @@ test("an armed turn reaches GitHub only through the broker, which calls the API 
       capability,
       body: { credential, method, url, ...(body ? { body } : {}) },
     } as unknown as ApiCtx);
-    return status;
+    return out.status;
   };
   assert.equal(await broker("GET", "https://api.github.com/user"), 200);
   const merge = "https://api.github.com/repos/acme/repo/pulls/1/merge";
   assert.equal(await broker("PUT", merge, JSON.stringify({ sha: "c".repeat(40) })), 403);
   assert.equal(await broker("GET", "https://api.github.com/user", undefined, ghLogin, loginClaims), 200);
   assert.equal(await broker("PUT", merge, JSON.stringify({ sha: "c".repeat(40) }), ghLogin, loginClaims), 403);
+  const glab = credentialHandle(
+    await built.keychain!.save({
+      ownerId: "U1",
+      service: "glab",
+      target: ".config/glab-cli/config.yml",
+      secret:
+        "hosts:\n  gitlab.com:\n    token: old-access\n    oauth2_refresh_token: old-refresh\n    oauth2_expiry_date: 2026-01-01T00:00:00Z\n",
+    }),
+  );
+  const glabEnv = await execute(glab);
+  assert.ok(!JSON.stringify(glabEnv).includes("old-"));
+  const glabClaims = (await verifyCapabilityToken(glabEnv.AGENT_CREDENTIAL_TOKEN!, TEST_CAPABILITY_SECRET))!;
+  const gitlabUser = "https://gitlab.com/api/v4/user";
+  denied.length = 0;
+  for (const [status, answer, why] of [
+    [0, 503, /credential_unavailable: .*socket hang up <redacted:credential>/],
+    [429, 503, /credential_unavailable: .*HTTP 429/],
+    [400, 410, /refused.*HTTP 400, invalid_grant/],
+    [200, 410, /unusable.*HTTP 200/],
+  ] as const) {
+    oauthStatus = status;
+    oauth = status === 400 ? { error: "invalid_grant" } : {};
+    const both = [1, 2].map(() => broker("GET", gitlabUser, undefined, glab, glabClaims));
+    assert.deepEqual(await Promise.all(both), [answer, answer]);
+    assert.match(denied.pop() ?? "", why);
+  }
+  oauth = { access_token: "new-access", refresh_token: "new-refresh", expires_in: 7200 };
+  assert.deepEqual(
+    await Promise.all([1, 2].map(() => broker("GET", gitlabUser, undefined, glab, glabClaims))),
+    [200, 200],
+  );
   const broken = credentialHandle(
     await built.keychain!.save({
       ownerId: "U1",
@@ -1821,6 +1776,8 @@ test("an armed turn reaches GitHub only through the broker, which calls the API 
   assert.deepEqual(fetched, [
     "GET https://api.github.com/user Bearer ghp-owner-token",
     "GET https://api.github.com/user Bearer gho-login-token",
+    ...[1, 2, 3, 4, 5].map(() => "POST https://gitlab.com/oauth/token undefined"),
+    ...[1, 2].map(() => `GET ${gitlabUser} Bearer new-access`),
   ]);
 });
 

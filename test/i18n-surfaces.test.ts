@@ -162,6 +162,7 @@ test("every ja entry is reachable from some surface — a dead key is a translat
       !collapsed.includes(`t("${key}"`) &&
       !collapsed.includes(`t( '${key}'`) &&
       !collapsed.includes(`t('${key}'`) &&
+      !collapsed.includes(`message: ${JSON.stringify(key)}`) &&
       !shown.has(key),
   );
   assert.deepEqual(

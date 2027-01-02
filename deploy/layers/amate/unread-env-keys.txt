@@ -30,6 +30,7 @@ src/credentials/connector-token.ts secrets.get(envKey(host,principalId))
 src/credentials/connector-token.ts secrets.get(envKey(host))
 src/credentials/deployment-credentials.ts env[secretEnv]
 src/credentials/keychain.ts materialized.env[0]
+src/credentials/personal-git.ts materialized.env[0]
 src/deployment/secret-schema.ts env[spec.name]
 src/memory/memorable/config.ts env[name]
 src/memory/memorable/config.ts env[name]

@@ -3004,7 +3004,7 @@
   },
   "TST-682": {
     "file": "test/sandbox-resources.test.ts",
-    "name": "every handle operation rejects retirement before reaching a backend that could revive the machine",
+    "name": "every handle operation rejects a retired or moved computer before reaching a backend that could revive the machine",
     "promises": ["PRM-168"]
   },
   "TST-684": {
@@ -7223,7 +7223,7 @@
   },
   "TST-1708": {
     "file": "deploy/layers/amate/test/setting-effects.test.ts",
-    "name": "with each numeric setting set in the env, the config uses that number: 31 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute",
+    "name": "with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute",
     "runner": "layer:setting-effects",
     "promises": ["PRM-444"]
   },
@@ -12827,7 +12827,7 @@
     "file": "test/tenant-sandbox-backend.test.ts",
     "name": "new computers route to the tenant's backend and an unavailable one is refused",
     "runner": "core:tenant-sandbox-backend",
-    "promises": ["PRM-1461"]
+    "promises": ["PRM-1461", "PRM-2163"]
   },
   "TST-3579": {
     "file": "test/tenant-sandbox-shape.test.ts",
@@ -13835,12 +13835,6 @@
   "TST-3770": {
     "file": "plugins/auth/test/config.test.ts",
     "name": "a complete broker configuration boots",
-    "runner": "auth:config",
-    "promises": ["PRM-1532"]
-  },
-  "TST-3771": {
-    "file": "plugins/auth/test/config.test.ts",
-    "name": "the broker boots without email delivery while keeping its authentication requirements",
     "runner": "auth:config",
     "promises": ["PRM-1532"]
   },
@@ -15877,12 +15871,6 @@
     "runner": "core:publish-audience",
     "promises": ["PRM-1699"]
   },
-  "TST-4140": {
-    "file": "test/publish-audience.test.ts",
-    "name": "KNOWN-private without member enumeration is frozen — a missing roster can't revoke reach",
-    "runner": "core:publish-audience",
-    "promises": ["PRM-1699"]
-  },
   "TST-4141": {
     "file": "test/postgres-grant-store.test.ts",
     "name": "pg grant persistence: put is an idempotent upsert that replaces the grantee's permission",
@@ -16307,12 +16295,6 @@
     "runner": "core:reach-files",
     "promises": ["PRM-1769"]
   },
-  "TST-4227": {
-    "file": "test/reach-files.test.ts",
-    "name": "rolls back a staged stored file when a later workspace path in the batch is missing",
-    "runner": "core:reach-files",
-    "promises": ["PRM-1770"]
-  },
   "TST-4228": {
     "file": "test/reach-files.test.ts",
     "name": "is all-or-nothing: a missing path refuses the WHOLE call and enqueues nothing",
@@ -16352,12 +16334,6 @@
   "TST-4234": {
     "file": "test/reach-files.test.ts",
     "name": "a plain text-only reach still works unchanged",
-    "runner": "core:reach-files",
-    "promises": ["PRM-1774"]
-  },
-  "TST-4235": {
-    "file": "test/reach-files.test.ts",
-    "name": "a delivery composed in one scope carries text AND attachments into another (person-keyed parity, §10)",
     "runner": "core:reach-files",
     "promises": ["PRM-1774"]
   },
@@ -21724,5 +21700,39 @@
   "TST-5207": {
     "file": "test/meeting-entrances.test.ts",
     "promises": ["PRM-2160"]
+  },
+  "TST-5208": {
+    "file": "test/personal-tokens.test.ts",
+    "name": "a personal token starts, reads and continues its owner's web sessions, and nothing else",
+    "runner": "core:personal-tokens",
+    "promises": ["PRM-2161"]
+  },
+  "TST-5209": {
+    "file": "test/web-me.test.ts",
+    "name": "only a person with Auto-pilot can turn on full autonomy, and only for themselves",
+    "runner": "core:web-me",
+    "promises": ["PRM-2162"]
+  },
+  "TST-5210": {
+    "file": "test/personal-tokens.test.ts",
+    "promises": ["PRM-2161"]
+  },
+  "TST-5211": {
+    "file": "test/sandbox-resources.test.ts",
+    "name": "a closed backend takes no new computers, and its existing ones keep working",
+    "runner": "core:sandbox-resources",
+    "promises": ["PRM-2163"]
+  },
+  "TST-5212": {
+    "file": "test/config.test.ts",
+    "name": "closed sandbox backends are parsed, and the default backend cannot be closed",
+    "runner": "core:config",
+    "promises": ["PRM-2163"]
+  },
+  "TST-5213": {
+    "file": "test/credential-broker.test.ts",
+    "name": "full autonomy mode merges a needs-human or waived review, but not open findings, no review or failing checks",
+    "runner": "core:credential-broker",
+    "promises": ["PRM-1540"]
   }
 }

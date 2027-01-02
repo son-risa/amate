@@ -37,6 +37,27 @@ function redactStructuredDiagnostics(value: string): string {
 }
 
 export const GITHUB_TOKEN_PREFIXES = ["ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_"];
+export const GITLAB_TOKEN_PREFIXES = [
+  "glpat-",
+  "gloas-",
+  "gldt-",
+  "glrt-",
+  "glrtr-",
+  "glcbt-",
+  "gljsrt-",
+  "glptt-",
+  "glft-",
+  "glimt-",
+  "glagent-",
+  "glwt-",
+  "glsoat-",
+  "glffct-",
+  "glhcat-",
+];
+const TOKEN_LITERAL = new RegExp(
+  `\\b(?:${[...GITHUB_TOKEN_PREFIXES, ...GITLAB_TOKEN_PREFIXES, "xox[a-z]-", "sk-", "AKIA"].join("|")})[\\w.-]{8,}`,
+  "g",
+);
 
 const REFERENCE_END = String.raw`["'\x60)}\]\\]*(?:[,;&|]*(?:\s|$)|\\[nrt]|",["{\[])|&[\w.-]+=`;
 const SHELL_REFERENCE = String.raw`\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}|\([^)]*\))(?=${REFERENCE_END})`;
@@ -71,7 +92,7 @@ function maskCredentials(value: string, unquoted: [RegExp, string][]): string {
     );
   return unquoted
     .reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), masked)
-    .replace(/\b(?:ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|xox[a-z]-|sk-|AKIA)[\w.-]{8,}/g, "[redacted]")
+    .replace(TOKEN_LITERAL, "[redacted]")
     .replace(/\b[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[redacted]");
 }
 

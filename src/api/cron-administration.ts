@@ -30,9 +30,11 @@ async function managesPersonaCron(
   app: Pick<App, "managesScope" | "membershipControlsScope" | "samePerson">,
   cron: Pick<Cron, "owner" | "ownerScopeId" | "loopId" | "botActor">,
   actorId: string,
+  personaManagers: boolean,
 ): Promise<boolean> {
   if (parseScopeId(cron.ownerScopeId).kind !== "persona") return false;
-  return cron.loopId ? canAdministerLoop(app, cron, { actorId }) : app.managesScope(actorId, cron.ownerScopeId);
+  if (cron.loopId) return canAdministerLoop(app, cron, { actorId });
+  return personaManagers && app.managesScope(actorId, cron.ownerScopeId);
 }
 
 export function ownsGuestCron(cron: Cron, actor: ActingClaims) {
@@ -58,12 +60,16 @@ export async function ownsCron(
 export async function cronTaskRewrite(
   app: Parameters<typeof ownsCron>[0] & Pick<App, "isOrgAdmin">,
   cron: Cron,
-  editor: ActingClaims,
-): Promise<Pick<CronPatch, "owner" | "script" | "expectedAuthority">> {
+  editor: ActingClaims & Pick<CapabilityClaims, "fullAutonomy">,
+): Promise<Pick<CronPatch, "owner" | "script" | "expectedAuthority" | "fullAutonomy">> {
   const expectedAuthority = { owner: cron.owner, ownerScopeId: cron.ownerScopeId };
-  if (actsAsScope(cron.owner, cron.ownerScopeId) || (await ownsCron(app, cron, editor))) return { expectedAuthority };
-  if (editor.scopeId === undefined && (await asOrgAdmin(app, editor))) return { expectedAuthority };
-  return { expectedAuthority, owner: editor.actorId, script: null };
+  const written = {
+    expectedAuthority,
+    ...(cron.fullAutonomy === editor.fullAutonomy ? {} : { fullAutonomy: editor.fullAutonomy ?? null }),
+  };
+  if (actsAsScope(cron.owner, cron.ownerScopeId) || (await ownsCron(app, cron, editor))) return written;
+  if (editor.scopeId === undefined && (await asOrgAdmin(app, editor))) return written;
+  return { ...written, owner: editor.actorId, script: null };
 }
 
 export function cronTrialAudience(cron: ScriptTrialCron, capability: CapabilityClaims) {
@@ -78,13 +84,16 @@ export function cronTrialAudience(cron: ScriptTrialCron, capability: CapabilityC
   return sharedRoom && inHome ? "show" : "wrong_room";
 }
 
-export async function canAdministerCron(
-  app: Pick<
-    App,
-    "samePerson" | "isCurrentSharedScopeMember" | "artifactGrantPermission" | "membershipControlsScope" | "managesScope"
-  >,
+type CronAdministrationApp = Pick<
+  App,
+  "samePerson" | "isCurrentSharedScopeMember" | "artifactGrantPermission" | "membershipControlsScope" | "managesScope"
+>;
+
+async function cronAuthority(
+  app: CronAdministrationApp,
   cron: Cron,
   actor: ActingClaims & { allowGuestActions?: true },
+  personaManagers: boolean,
   isActor?: (id: string) => Promise<boolean>,
 ): Promise<boolean> {
   if (actor.allowGuestActions) return ownsGuestCron(cron, actor);
@@ -97,18 +106,44 @@ export async function canAdministerCron(
     return false;
   if (await ownsCron(app, cron, actor, isActor)) return true;
   if (actsAsScope(cron.owner, cron.ownerScopeId) || cron.ownerScopeId.startsWith("personal:")) return false;
-  if (await managesPersonaCron(app, cron, actor.actorId)) return true;
+  if (await managesPersonaCron(app, cron, actor.actorId, personaManagers)) return true;
   if (await ownsCron(app, { ...cron, owner: cron.createdBy }, actor, isActor)) return true;
   return (await app.artifactGrantPermission(cron.ownerScopeId, encodeRef(cronRef(cron.id)), actor.actorId)) === "write";
 }
 
+export function canAdministerCron(
+  app: CronAdministrationApp,
+  cron: Cron,
+  actor: ActingClaims & { allowGuestActions?: true },
+  isActor?: (id: string) => Promise<boolean>,
+): Promise<boolean> {
+  return cronAuthority(app, cron, actor, true, isActor);
+}
+
+async function orgAdminReachesCron(
+  app: Pick<App, "isOrgAdmin" | "opensPrivateThings">,
+  cron: Cron,
+  actor: ActingClaims,
+): Promise<boolean> {
+  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);
+}
+
 export async function administersCron(
-  app: Parameters<typeof canAdministerCron>[0] & Pick<App, "isOrgAdmin" | "opensPrivateThings">,
+  app: CronAdministrationApp & Pick<App, "isOrgAdmin" | "opensPrivateThings">,
   cron: Cron,
   actor: ActingClaims,
 ): Promise<boolean> {
   if (await canAdministerCron(app, cron, actor)) return true;
-  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);
+  return orgAdminReachesCron(app, cron, actor);
+}
+
+export async function administersCronFires(
+  app: CronAdministrationApp & Pick<App, "isOrgAdmin" | "opensPrivateThings">,
+  cron: Cron,
+  actor: ActingClaims,
+): Promise<boolean> {
+  if (await cronAuthority(app, cron, actor, false)) return true;
+  return orgAdminReachesCron(app, cron, actor);
 }
 
 export async function retiresCron(

@@ -50604,9 +50604,9 @@
                     "to": 5
                   },
                   {
-                    "file": "src/core/failure-copy.ts",
-                    "from": 15,
-                    "to": 17
+                    "file": "plugins/chassis/src/failure-copy.ts",
+                    "from": 52,
+                    "to": 54
                   },
                   {
                     "file": "src/core/turn-error.ts",
@@ -50630,7 +50630,7 @@
                   }
                 ],
                 "promises": ["PRM-74", "PRM-78"],
-                "text": "英語のまま。失敗・予算の文（`plugins/chassis/src/failure-copy.ts:3-5`、`src/core/failure-copy.ts:15-17`、`turn-error.ts:80`、`orchestrator.ts:762`）、会話に残す失敗の記録（`run-result-delivery.ts:144`）が core の目録に無い。PRM-74・76〜78・350・351 の断りの文は core の直書き（`orchestrator.ts:753`）で、Slack の道では英語（4 節の 3）【確（文）／推（Slack の道）】。門 untranslated-user-text（約束なし）。約束 PRM-74・350・76・77・351（食い違い）"
+                "text": "英語のまま。失敗・予算の文（`plugins/chassis/src/failure-copy.ts:3-5`、`plugins/chassis/src/failure-copy.ts:52-54`、`turn-error.ts:80`、`orchestrator.ts:762`）、会話に残す失敗の記録（`run-result-delivery.ts:144`）が core の目録に無い。PRM-74・76〜78・350・351 の断りの文は core の直書き（`orchestrator.ts:753`）で、Slack の道では英語（4 節の 3）【確（文）／推（Slack の道）】。門 untranslated-user-text（約束なし）。約束 PRM-74・350・76・77・351（食い違い）"
               },
               "en を求めた人": {
                 "verdict": "未確かめ",
@@ -61092,9 +61092,9 @@
                     "to": 101
                   },
                   {
-                    "file": "src/core/failure-copy.ts",
-                    "from": 21,
-                    "to": 21
+                    "file": "plugins/chassis/src/failure-copy.ts",
+                    "from": 56,
+                    "to": 58
                   },
                   {
                     "file": "plugins/chassis/src/failure-copy.ts",

@@ -44,6 +44,7 @@ gmail-push.ts POST /v1/composio/push receivePush
 gmail-push.ts POST /v1/gmail/push receivePush
 harness-sessions.ts POST HARNESS_SYNC_PATH sync
 harness-sessions.ts POST /v1/harness-sessions/:id/wait wait
+harness-sessions.ts POST SANDBOX_RELEASE_NOTICE_PATH releaseNotice
 inbox.ts POST /v1/inbox/selection inbox
 keychain.ts POST /v1/keychain/approvals/:id handleApproval
 loop-ingress.ts POST /v1/loop-ingress/:id receive

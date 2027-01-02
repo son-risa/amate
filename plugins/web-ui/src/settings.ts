@@ -2,6 +2,7 @@ import { settingsChoice, settingsSection as titledSection } from "./settings-lay
 import "./onboarding-welcome";
 import "./slack-account";
 import "./model-connect";
+import "./personal-tokens";
 import {
   alwaysSteer,
   fetchUiState,
@@ -18,6 +19,7 @@ import { ExternalLink, LogOut, Monitor, Moon, Sun, type IconNode } from "lucide"
 import { icon } from "./icons";
 import { t } from "./i18n.ts";
 import { accountLabel } from "./account-label.ts";
+import { switchTrack } from "./switch";
 import { appState, can, signOut } from "./shell";
 import { hashTarget, isPlainLeftClick, UI_BASE } from "./deep-link";
 import { brandName, fieldSelect } from "./ui";
@@ -421,6 +423,61 @@ function accountRow(): TemplateResult {
   `;
 }
 
+const fullAutonomy = { requested: false, busy: true, on: false, error: "" };
+
+async function syncFullAutonomy(on?: boolean): Promise<void> {
+  fullAutonomy.busy = true;
+  fullAutonomy.error = "";
+  drawSettings();
+  try {
+    const change = on === undefined ? {} : { method: "PUT", body: JSON.stringify({ on }) };
+    fullAutonomy.on = (await api<{ on: boolean }>("/api/full-autonomy", change)).on;
+  } catch (error) {
+    reportHandledError("web:full_autonomy", error);
+    const reason = errMessage(error);
+    fullAutonomy.error =
+      on === undefined
+        ? t("Could not load this setting: {reason}", { reason })
+        : t("Could not change this setting: {reason}", { reason });
+  }
+  fullAutonomy.busy = false;
+  drawSettings();
+}
+
+function fullAutonomyRow(): TemplateResult {
+  if (!fullAutonomy.requested) {
+    fullAutonomy.requested = true;
+    queueMicrotask(() => void syncFullAutonomy());
+  }
+  return html`
+    <div class="settings-row">
+      <div class="settings-row-copy">
+        <div class="settings-row-title">${t("Full autonomy")}</div>
+        <div class="settings-row-note">
+          ${
+            fullAutonomy.error
+              ? html`<span class="settings-row-error">${fullAutonomy.error}</span>`
+              : t(
+                  "QM stops asking for your approval and works until the task is done. In your private chats it can send, buy, share, merge and run commands without checking, and something it reads could lead it to. Turn this off and it asks again from its next step.",
+                )
+          }
+        </div>
+      </div>
+      <button
+        class="settings-switch"
+        type="button"
+        role="switch"
+        aria-label=${t("Full autonomy")}
+        aria-checked=${fullAutonomy.on ? "true" : "false"}
+        ?disabled=${fullAutonomy.busy}
+        @click=${() => void syncFullAutonomy(!fullAutonomy.on)}
+      >
+        ${switchTrack(fullAutonomy.on)}
+      </button>
+    </div>
+  `;
+}
+
 const SETTINGS_BASE = `${UI_BASE}/settings`;
 
 let adminHost: HTMLElement | null = null;
@@ -518,8 +575,10 @@ function generalPane(): TemplateResult {
       ${titledSection(t("Chat"), html`${openBehaviorRow()} ${pinPromptRow()} ${sendWhileWorkingRow()}`)}
       ${can("voice") ? titledSection(t("Voice"), voiceRow()) : nothing}
       ${titledSection(t("Sidebar"), html`${sidebarSurfaceRow()} ${sidebarGroupingRow()}`)}
+      ${can("auto-pilot") ? titledSection(t("Auto-pilot"), fullAutonomyRow()) : nothing}
       ${titledSection(t("Approvals"), approvalGrantRows(drawSettings), { id: "approvals" })}
       ${titledSection(t("Account"), accountRow())}
+      <qm-personal-tokens></qm-personal-tokens>
     </div>
   `;
 }

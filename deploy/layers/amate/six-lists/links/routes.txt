@@ -71,6 +71,9 @@ GET /v1/web/approval-grants
 DELETE /v1/web/approval-grants/:id
 GET /v1/web/events
 GET /v1/web/me
+GET /v1/personal-tokens
+POST /v1/personal-tokens
+DELETE /v1/personal-tokens/:id
 PUT /v1/web/push/device
 DELETE /v1/web/push/device
 POST /v1/web/push/active
@@ -428,6 +431,8 @@ POST /v1/environments/attach
 POST /v1/emoji
 PUT /v1/emoji/session
 GET /v1/auto-pilot/reviews/:id
+GET /v1/web/full-autonomy
+PUT /v1/web/full-autonomy
 GET /v1/inbox
 POST /v1/inbox/selection
 POST /v1/apps

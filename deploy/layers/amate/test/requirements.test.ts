@@ -395,8 +395,6 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork adds one test at the end of the file, on what the read command prints (PRM-2011). No upstream line changes",
   "test/session-pins.test.ts":
     "fork が、ピンを付けて外すとどちらも誰がしたかを名指す監査の行が残ることを確かめる試験を同じ file に足し、上流の setup の createServer に auditLog を渡す 1 行を足す。PRM-527 が名指す上流の試験は書き換えない",
-  "test/session-syscalls-delegation.test.ts":
-    "fork が、2 本の試験の組み立てでストアに試験の DB を 1 つ共有させるため、UPSTREAM_LINES_THE_FORK_REPLACES の行を置き換え、その DB を受ける 1 行をそれぞれに足す。上流が test/session-syscalls.test.ts からこの file を分けたときに一緒に移った。PRM-589 が名指す上流の試験はほかに書き換えない",
   "plugins/web-ui/test/admin/users-page.test.ts":
     "fork が、管理者にするときと管理者として招くときの両方で、画面が先に尋ね、良いと答えたときだけ求めを送ることを確かめる試験を同じ file に足す。上流の試験は書き換えない",
   "test/web-run-ownership.test.ts":
@@ -412,7 +410,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/files-http.test.ts":
     "fork が、使えない範囲へのファイルの持ち込みが null でファイルを残さないことを確かめる試験を同じ file の末尾に足す。PRM-163・PRM-400・PRM-401・PRM-402 が名指す上流の試験は書き換えない",
   "test/keychain.test.ts":
-    "fork が、署名のある印なしの求めとほかの人の印では鍵束の鍵を消せないことを確かめる試験を、server を持つ describe の末尾に足し、import に signRequest の 1 行を足す。fork が鍵束の組み立てに依存 ownerActive を足したので、各組み立てに `ownerActive: async () => true` の 1 行を足し、1 行に収まらなくなった 4 つの組み立てを UPSTREAM_LINES_THE_FORK_REPLACES の行で開きの行に置き換えて引数を 1 行ずつに開く。まだ共有していない鍵の一覧の試験は、求めを手伝いの関数でなく直の fetch で送る 1 行に置き換える（同じ名の手伝いが file に 3 つあり、入口の試験と確かめられないため）。PRM-547 が名指す上流の試験は書き換えない",
+    "fork が、署名のある印なしの求めとほかの人の印では鍵束の鍵を消せないことを確かめる試験を、server を持つ describe の末尾に足し、import に signRequest の 1 行を足す。fork が鍵束の組み立てに依存 ownerActive を足したので、組み立てに `ownerActive: async () => true` の 1 行を足す。まだ共有していない鍵の一覧の試験は、求めを手伝いの関数でなく直の fetch で送る 1 行に置き換える（同じ名の手伝いが file に 3 つあり、入口の試験と確かめられないため）。PRM-547 が名指す上流の試験は書き換えない",
   "test/personal-runtime-picker.test.ts":
     "fork が、見出しのピンの読み書きが本人の範囲と属する範囲の外で断られることを確かめる試験を同じ file の末尾に足す。PRM-216 が名指す上流の試験と setup は書き換えない",
   "test/agent-conversations-route.test.ts":
@@ -731,25 +729,8 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
       "    /\\|in My nightly report>/,",
   },
   "test/keychain.test.ts": {
-    "  const k = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });":
-      "  const k = createKeychain({",
-    "    createKeychain({ lock: testAdvisoryLock(), creds: map, grants: testMap(), asks: testMap(), key: KEY });":
-      "    createKeychain({",
-    "  const k = createKeychain({ lock: testAdvisoryLock(), creds: testMap(), grants, asks: testMap(), key: KEY });":
-      "  const k = createKeychain({",
-    "  const reader = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });":
-      "  const reader = createKeychain({",
     '      const res = await get("/v1/keychain/unshared", cap);':
       '      const res = await fetch(`${base}/v1/keychain/unshared`, { headers: { "x-agent-capability": cap } });',
-  },
-  "test/session-syscalls-delegation.test.ts": {
-    "  const sessions = createPostgresSessionStore(testDatabaseUrl());":
-      "  const sessions = createPostgresSessionStore(database);",
-    "  const { runs } = createPostgresRunStore(testDatabaseUrl());":
-      "  const { runs } = createPostgresRunStore(database);",
-    "    signals: createPostgresRunSignalStore(testDatabaseUrl()),":
-      "    signals: createPostgresRunSignalStore(database),",
-    "    advisoryLock: testAdvisoryLock(),": "    advisoryLock: testAdvisoryLock(database),",
   },
   "test/slack-managed-tenants.test.ts": {
     "    const deps = { managedSlack: slack, slackInstallation: store };":
