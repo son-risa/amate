@@ -106,7 +106,7 @@ export function createConnectorCallback(deps: ConnectorCallbackDeps) {
     signIn: () => void,
   ): Promise<boolean> {
     const params: Record<string, string> = {};
-    if (req.method !== "GET" || !CALLBACK.test("GET", url.pathname, params)) return false;
+    if (req.method !== "GET" || !CALLBACK.test(url.pathname, params)) return false;
     const lang = htmlLang(req.headers["accept-language"]);
     const t = translatorFor(req.headers["accept-language"]);
     if (!session) signIn();

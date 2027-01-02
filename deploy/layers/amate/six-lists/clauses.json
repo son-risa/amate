@@ -2926,8 +2926,8 @@
   ],
   "PRM-444": [
     {
-      "en": "With each one of 30 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours;",
-      "ja": "30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。",
+      "en": "With each one of 30 numeric core settings and 29 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours;",
+      "ja": "30 の数値の core 設定と、29 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。",
       "held": [
         "setting-effect-max-claims-ignored",
         "setting-effect-exec-timeout-max-unconverted",

@@ -675,7 +675,7 @@
     - 検査 TST-3798 `test/self-spend.test.ts` `self spend: capability token binds actor, defaults window, scopes shared rooms, blocks bots`
     - 検査 TST-3799 `test/spend-summary.test.ts` `summarizeSpend: people plus non-person scopes conserve the org totals`
     - 検査 TST-3800 `test/spend-summary.test.ts` `summarizeSpend: background holds every non-live source, split by where it came from`
-    - 検査 TST-3801 `test/spend-summary.test.ts` `summarizeSpend: cache hit ratio comes from the shared helper and is null without cache data`
+    - 検査 TST-3801 `test/spend-summary.test.ts` `summarizeSpend: cache hit ratio is a fraction, and null without cache data`
     - 検査 TST-3802 `test/spend-summary.test.ts` `summarizeSpend: zero-dollar calls keep their tokens instead of disappearing`
     - 検査 TST-3803 `test/spend-summary.test.ts` `summarizeSpend: the series is sparse, UTC-keyed, and restricted to [from, to)`
     - 検査 TST-3804 `test/spend-summary.test.ts` `summarizeSpend: week buckets collapse to the Monday that starts them`
@@ -683,14 +683,14 @@
     - 検査 TST-3806 `test/spend-summary.test.ts` `spendCsv: hostile display names are RFC 4180 quoted and de-fanged`
     - 検査 TST-3807 `test/spend-summary.test.ts` `summarizeSpend: models conserve org totals and category totals across scopes and days`
     - 検査 TST-3808 `test/spend-summary.test.ts` `summarizeSpend: model ties sort by identifier with unknown last, independent of input order`
-    - 検査 TST-3809 `test/spend-summary.test.ts` `spendCsv: model export retains totals, unknown models, and safe escaping`
+    - 検査 TST-3809 `test/spend-summary.test.ts` `spendCsv: model export retains totals and unknown models`
     - 検査 TST-3810 `test/spend-summary.test.ts` `summarizeSpend: day model series conserves each point and window model totals`
     - 検査 TST-3811 `test/spend-summary.test.ts` `summarizeSpend: week model series conserves each point and window model totals`
     - 検査 TST-3812 `test/spend-summary.test.ts` `summarizeSpend: day person series merges a user's sign-ins and conserves shared spend`
     - 検査 TST-3813 `test/spend-summary.test.ts` `summarizeSpend: week person series merges a user's sign-ins and conserves shared spend`
     - 検査 TST-3814 `test/spend-summary.test.ts` `spendExportRows keeps the ledger grain, merging a user's sign-ins into one person per day, source and model`
     - 検査 TST-3815 `test/spend-summary.test.ts` `summarizeSpend: crons group each cron's spend under the scope it ran in, and deleted crons keep theirs`
-    - 検査 TST-3816 `test/spend-summary.test.ts` `spendCsv: cron export names each cron by id, title, owner and spend scope, and de-fangs titles`
+    - 検査 TST-3816 `test/spend-summary.test.ts` `spendCsv: cron export names each cron by id, title, owner and spend scope`
     - 検査 TST-3817 `test/spend-summary.test.ts` `spendExportRows keeps two crons in the same scope, day and model apart`
   - PRM-1982 本体が定期実行を「たまに動く物」と数えるのは、1 度だけの物と、その回から始まる 7 日間に、決めた時刻が 7 回までしか来ない物。間隔でくり返す物は、たまに動く物に数えない（上流、retired）—— 変異 0 本
   - PRM-1983 組織の AI アカウントで動き、判定規則がモデルを選ばないとき、モデルを選んでいない、たまに動く定期実行は、組織が会話のために決めたモデルと考える深さを使い、高速モードは切る。定期実行のための設定と、持ち主が自分の会話のために選んだ物は使わない（上流、retired）—— 変異 0 本
@@ -2870,7 +2870,6 @@
     - PRM-1806 本人だけの会話では、AI に本人の常の指示が渡り、チャンネルではそのチャンネルの指示が渡る。本人の指示は、チャンネルでは AI に渡らない（上流）—— 変異 2 本
       - 検査 TST-4292 `test/resolution.test.ts` `DM writes to personal and reads org`
       - 検査 TST-4293 `test/resolution.test.ts` `channel sees ONLY org + that channel — never personal (spec §9)`
-      - 検査 TST-4294 `test/resolution.test.ts` `resolution.systemPrompt is the org/scope policy layer only — protocol guidance moved to the orchestrator`
     - PRM-1807 組織の指示は、会話の指示より前に置かれ、会話の指示には、組織の指示が優先すると書かれる。両方が同じ文なら AI には 1 度だけ渡り、空の指示は何も足さない（上流）—— 変異 4 本
       - 検査 TST-4295 `test/resolution.test.ts` `SOUL composition keeps organization precedence without duplicating identical policy`
     - PRM-1812 ほかの本体が書いた常の指示と、外の相手先の決まりは、起動し直さなくても、次に始まる回から効く（上流）—— 変異 2 本
@@ -3291,8 +3290,8 @@
       - 検査 TST-5123 `test/start-settings-entrances.test.ts`
       - 検査 TST-5129 `test/start-settings-entrances.test.ts` `PRM-1055: a blank DATA_DIR or SKILLS_SEED_DIR means the default, and PLUGIN_SKILLS_DIRS picks or disables plugin skills`
   - **REQ-209 AMATE の本体は、env で入れた設定の値を、その値のまま使う（数は数のまま）**（上流）
-    - PRM-444 30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる（AMATE）—— 変異 6 本
-      - 検査 TST-1708 `deploy/layers/amate/test/setting-effects.test.ts` `with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute`
+    - PRM-444 30 の数値の core 設定と、29 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる（AMATE）—— 変異 6 本
+      - 検査 TST-1708 `deploy/layers/amate/test/setting-effects.test.ts` `with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 29 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute`
       - 検査 TST-1711 `deploy/layers/amate/test/setting-effects.test.ts`
     - PRM-1050 loadConfig は、DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok"、PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_SANDBOX_IMAGE "localhost:5000/qm-sandbox:latest" を与えられ、PORTER_DEPLOY_RUNNER_IMAGE を与えられないとき、porterDeploy.runnerImage に "localhost:5000/qm-sandbox:latest" を返す。（上流）—— 変異 1 本
       - 検査 TST-2830 `test/config.test.ts` `the deploy runner image falls back to the sandbox image`
@@ -5707,7 +5706,7 @@
       - 検査 TST-453 `test/cron-scheduler.test.ts` `a one-shot cron is auto-disabled after it fires`
       - 検査 TST-4527 `test/cron-schedule-guardrails.test.ts` `allows a sub-day polling interval`
     - PRM-103 止めた・しまった定期実行は、時が来ても動かない。動いた記録の書き込みが、同時に止めた操作を消さない（上流）—— 変異 1 本、升 GRD-7
-      - 検査 TST-454 `test/cron-store.test.ts` `a disabled cron is never due`
+      - 検査 TST-454 `test/cron-store.test.ts` `a cron disabled through update is never due until re-enabled`
       - 検査 TST-455 `test/cron-store.test.ts` `an archived cron is disabled and never due until re-enabled`
       - 検査 TST-456 `test/cron-store.test.ts` `markFired does not clobber a concurrent setEnabled(false) (field-level update)`
       - 検査 TST-459 `test/cron-store.test.ts` `claimSlot: refuses a stale slot, a disabled cron, and an archived cron`
@@ -6266,7 +6265,7 @@
       - 検査 TST-3656 `test/command-policy-ratchet.test.ts` `the gate never loosens without the ratchet being re-recorded`
     - PRM-1529 既定の方針では、3 つの試験に並べた命令は承認が要る。シェルやほかの実行役に読ませるためにパイプへ直に書いた危ない命令、シェルに読ませるために here-string へ直に書いた危ない命令、取ってきた物を実行役へ流すパイプ、同じ命令の中で決めた変数にシェル・命令の名・文を入れて使う形である。並べたパイプには、段が否定つきの物、まとまり・繰り返し・条件の中にある物、間に別の段を挟んだ物を含む。数える・並べる・表示するだけなど、試験に並べた害の無いパイプは通す（AMATE）—— 変異 9 本、升 GRD-10
       - 検査 TST-3764 `test/command-policy.test.ts` `a pipeline stage wrapped in !, a subshell, braces, a loop, or a conditional is read the same as the bare stage`
-      - 検査 TST-3765 `test/command-policy.test.ts` `literal stdin executed by a shell and simple command variables stay inside the gate`
+      - 検査 TST-3765 `test/command-policy.test.ts` `evaluated payloads, literal stdin executed by a shell and simple command variables stay inside the gate`
       - 検査 TST-3766 `test/command-policy.test.ts` `text and command names held in variables are read as the values they were given`
       - 検査 TST-5076 `test/outside-source-and-secret-entrances.test.ts`
       - 検査 TST-5082 `test/outside-source-and-secret-entrances.test.ts` `PRM-1529: under the default policy the listed pipelines, stdin scripts and variable-held commands need approval and the harmless ones are allowed`

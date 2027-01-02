@@ -20,7 +20,7 @@ const SANDBOX_PROVIDERS = [
 const withEnv = (env: Record<string, string>) =>
   loadConfig(env) as unknown as Record<string, Record<string, unknown> | undefined>;
 
-test("with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute", () => {
+test("with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 29 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute", () => {
   const coreRows = [
     ["BACKGROUND_JOB_TTL_MAX_SEC", "backgroundJobTtlMaxMs", 1_000],
     ["BACKGROUND_JOB_TTL_SEC", "backgroundJobTtlMs", 1_000],
@@ -57,8 +57,6 @@ test("with each numeric setting set in the env, the config uses that number: 30 
     ["AGENT37_CPUS", "agent37Sandbox", "cpus"],
     ["AGENT37_DISK_GB", "agent37Sandbox", "diskGb"],
     ["AWS_SANDBOX_AGENT_PORT", "awsSandbox", "agentPort"],
-    ["AWS_SANDBOX_CPUS", "awsSandbox", "cpus"],
-    ["AWS_SANDBOX_DISK_GB", "awsSandbox", "diskGb"],
     ["AWS_SANDBOX_MAX_DURATION_SEC", "awsSandbox", "maximumDurationInSeconds"],
     ["AWS_SANDBOX_MAX_IDLE_SEC", "awsSandbox", "maxIdleDurationSeconds"],
     ["AWS_SANDBOX_ROTATE_AFTER_SEC", "awsSandbox", "rotateAfterSeconds"],

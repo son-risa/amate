@@ -105,6 +105,7 @@ test("durable $HOME: state survives the body dying via the S3 snapshot", async (
   const fake = installFakeMicrovm();
   const sb = makeSandbox(fake, { snapshotIntervalMs: 0 });
   const scope = scopeId("personal", "U3");
+  await sb.provision(scope);
   const h1 = await sb.provision(scope);
   await sb.writeFile(h1, "notes/todo.txt", "buy milk");
   await sb.teardown(h1);
@@ -117,6 +118,24 @@ test("durable $HOME: state survives the body dying via the S3 snapshot", async (
   assert.equal(fake.runCount, 2);
   assert.equal(h2.coldStart, false, "rehydrated from S3, so not cold");
   assert.equal(await sb.readFile(h2, "notes/todo.txt"), "buy milk");
+});
+
+test("a run's keep-warm teardown saves the home, leaves the body running and still owes the last teardown a save", async () => {
+  const fake = installFakeMicrovm();
+  const store = testMap<StoredMicrovm>();
+  const sb = makeSandbox(fake, { store });
+  const scope = scopeId("personal", "keep-warm");
+  const handle = { ...(await sb.provision(scope)), runId: "run" };
+  await sb.teardown(handle, { keepWarm: true, homeUnchanged: true });
+  assert.equal(fake.s3store.size, 0);
+  await sb.teardown(handle, { keepWarm: true });
+  assert.equal(fake.s3store.size, 1);
+  assert.equal(fake.bodies.get(handle.id)!.state, "RUNNING");
+  await sb.writeFile(handle, "job.txt", "finished later");
+  await sb.teardown(handle, { homeUnchanged: true });
+  assert.equal(fake.bodies.get(handle.id)!.state, "SUSPENDED");
+  fake.killBody(handle.id);
+  assert.equal(await sb.readFile(await sb.provision(scope), "job.txt"), "finished later");
 });
 
 test("a body nearing the 8h cap is rotated: snapshot, terminate, relaunch, rehydrate", async () => {
@@ -161,11 +180,15 @@ test("a body nearing the 8h cap is rotated: snapshot, terminate, relaunch, rehyd
 
 test("reapDeepIdle terminates a parked body but keeps its durable S3 state", async () => {
   const fake = installFakeMicrovm();
-  const sb = makeSandbox(fake, { snapshotIntervalMs: 0 });
+  const store = testMap<StoredMicrovm>();
+  const sb = makeSandbox(fake, { store, snapshotIntervalMs: 0 });
   const scope = scopeId("personal", "U5");
   const h1 = await sb.provision(scope);
   await sb.writeFile(h1, "state.txt", "x");
   await sb.teardown(h1);
+  await store.merge(scope, { lastActivityMs: 1 });
+  await sb.provision(scope);
+  assert.equal((await sb.reapDeepIdle!(60_000)).reaped, 0, "a reopened body is not idle");
   await sleep(5);
 
   const { reaped } = await sb.reapDeepIdle!(1);
@@ -378,6 +401,14 @@ test("failed overlapping preparation releases only its own sandbox lease", async
   assert.equal(fake.s3store.size, 0);
   await sb.teardown(first);
   assert.equal(fake.bodies.get(first.id)?.state, "SUSPENDED");
+});
+
+test("the deployment's tools are installed on every new microVM", async () => {
+  const sb = makeSandbox(installFakeMicrovm(), {
+    layerToolFiles: () => [{ to: "/root/bin/acme", mode: "0755", content: "#!/bin/sh\necho acme works\n" }],
+  });
+  const h = await sb.provision(scopeId("personal", "tools"));
+  assert.equal((await sb.run(h, "/root/bin/acme")).stdout.trim(), "acme works");
 });
 
 test("a computer's chosen image is the microVM image, without the default image's version", async () => {

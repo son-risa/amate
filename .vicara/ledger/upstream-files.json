@@ -1,5 +1,5 @@
 {
-  "commit": "a24407f838ab058b520f90c7fd37f132e0fb7159",
+  "commit": "56229909936f45ada78393f2f4b81d89f0e5ba06",
   "files": {
     "cli/src/aws-lease.ts": "a9594b422f12319f04b0f1db000e9c0c8a01826a1a814b75782b8118e019e107",
     "cli/src/backends/aws-routing-checks.ts": "41a83971c78128a3472b0929e927a3d63f953f87cc901e8cbbed39dfc329ea28",
@@ -21,7 +21,7 @@
     "cli/src/secrets.ts": "ae7d25a6656d0d00c004904ccfcbe822604d61869fa87585c448018cffc5041d",
     "cli/src/services.ts": "b28139b1741346b63717d9ad99ebe7aeb9764ba8b70265df017e8521274e9f38",
     "cli/src/state.ts": "ae312d6eb637e468943ff04a2a39bdf026eeaace15c282978868a94b63eedff3",
-    "db/schema.sql": "e2470e28feda7dccc81cb82d18bfb9bb605714649ab9a7119419156d393f15c9",
+    "db/schema.sql": "911a50bd2abec53ab8e55a791fb7b3628f0d1ed8c9dbc75f3a9ae62db8550f7c",
     "deploy/core/Dockerfile": "7166861f31f387714911a3e36dd1652c1e27fe093beff3f7d87e8423bb327292",
     "deploy/egress-proxy/envoy.yaml": "b84f32ef477ed4dc7bb9ce58f7ba4f40c389b5144c6ed62cfa570c5f5f08f2d3",
     "plugins/auth/src/config.ts": "a2f2f27fc2b88792bc144c2e6b2abcba4e4c9805c6fc79a57c6cb7988519a53c",
@@ -31,11 +31,11 @@
     "plugins/chassis/src/browser-error-config.ts": "6df2634a472ba0a44fcfb61d453ee16fd60b9f11ed35e9bc115dd7420db325fc",
     "plugins/chassis/src/portal-identity.ts": "8b37078e7ce1b27e2cb61deaac7db8990bfb8f53adc5f940be412e9e764d80af",
     "plugins/chassis/src/principal-id.ts": "4221a8ee99d888eb59d70d832fa084ec9a3e984e6b3170a84df1c22bf05c802d",
-    "plugins/chassis/src/router.ts": "43bef5d0e1d1d0f59b865ae479059f27cf36e6a87868594f55da4ded8bbc819c",
+    "plugins/chassis/src/router.ts": "fea155081001cfac347ea785f25b16577a43d3b499ec8492fdc1b076312b0208",
     "plugins/chassis/src/sealed.ts": "72c228ed6035d34301d0904597c4ef8788f79f3ae3991035e72b9f3b344a3bb1",
     "plugins/chassis/src/source-auth-sign.ts": "e8eb256115acccc18497e9ddb5dc67ccd0d7ff2b10e91805270ad5c28fbe8949",
     "plugins/chassis/src/suggested-activities.ts": "5c5819ced2b1a8f6072704d2b2754becc1e67da7b3d95579a8db30c487cfb2d8",
-    "plugins/chassis/src/tenant.ts": "f0829b07f41e19b69e3cd44cc9c168f1495899d1fbe1c6b54980db725773495d",
+    "plugins/chassis/src/tenant.ts": "317aae3ad7a78ea6c4a0f4dd8c9f7786a3a6d057a6df0992e87d26a3fecc9694",
     "plugins/chassis/src/timing.ts": {
       "parseSampleRate": "69e938e609972354fb26ef05d914f6193b0209f950bf8dec05ed66872cd66799"
     },
@@ -66,12 +66,12 @@
     "plugins/web-ui/src/product-analytics.ts": "372390d0aa5780b697ef606372c96b06a213301254a73139d963c31383f5165d",
     "plugins/web-ui/src/setup-cards.ts": "23b5e04305030b2c62ca497dde4dc3f077677f2d3370792cc5efbc6e9aacdae7",
     "plugins/web-ui/src/shared-image-policy.ts": "c6dbf7c06ece7df65921688839eb0983cf8c070186747ab9e429c75143cb94aa",
-    "plugins/web-ui/src/ui-canvas.ts": "5a2efa2692f4f8a8b0c89af5eb8515d58e90aa7072fcd3485b60e7f8db8734c2",
+    "plugins/web-ui/src/ui-canvas.ts": "fca565f6032b80a71de3569bfa826a10269d7077b490776b0f9d89b7f1f16923",
     "scripts/backfill-memory-sensitivity.ts": "23641c7a24049c1d17492d4fee698499ca93ac0f4c38fa38665329147d52bf81",
     "scripts/migrate-principals-to-email.mjs": "fe0b054d13ab542ec90347bb415bf2f51d5d616d297a2b457a377ad0883f125c",
-    "skills-seed/auto-pilot/scripts/validate-guardrails.mjs": "944f67ae718ebee90c1026effdb17ca7878bc44d1511cafca5cf5de54836e635",
+    "skills-seed/auto-pilot/scripts/validate-guardrails.mjs": "40294dac1e4e38c94fec61dea1acd3aeb4deef11e8bf3d8331ab8aa2d01e77c6",
     "skills-seed/github-gitlab/scripts/watch-ci.mjs": "58779ecb3f8f8b6566c8a9be09035a678463370bce522c1c6149d58244a109e2",
-    "skills-seed/google-workspace/scripts/gmail.py": "de6e859a2460bccfa1ef9cc6673849b23e65d957159abe04b599f3b5858de1dc",
+    "skills-seed/google-workspace/scripts/gmail.py": "7278325603adafdeb2556794e8872b22ff1057c13c1127ad19505b9c53fc5a1d",
     "src/acl/acl-store.ts": {
       "createAclStore": "b1c68a868b7a99f125712c8f2ce3f987c6617e691dbcc2ad0969ca763f97b062"
     },
@@ -114,7 +114,7 @@
       "archiveRemoved": "90d19f90e3523bfb9e03d6433bd197e0487f218e3bbd4016f7789eb6d7666266"
     },
     "src/api/app-turn.ts": "b5d8e85841ab16f0b97969f8b5047fe76d2c95ec6306045b768871fa2e885d16",
-    "src/api/browser-session.ts": "3edd8a0a05410d6d54357d02a9f9b3b369f989eadc64469a66429a866b732caa",
+    "src/api/browser-session.ts": "f3054680837a5aafd90b3b4eb092c6eb11f035d76b20134fd3ae0575963dc132",
     "src/api/control-service.ts": "4555cd6a2cdef6a12e03ca3553c83d9c878b202a04ec2dc6a56741c6e1ec170d",
     "src/api/cron-administration.ts": {
       "ownsCron": "01b9f7720e466b5d88e3bb0dfe96a4a6a13ea3897bd3a39b5ca5fb428416926f"
@@ -199,7 +199,7 @@
     "src/config.ts": {
       "loadConfig": "d57e1000b5ca987195870049cb9648782c3d096f7c0521adf64daca4fdee56f2"
     },
-    "src/connectors/background-exec-broker.ts": "333f8a9da65d781849b0171f02f2efb951a6f23dcafe4623679c6f2f19593b4b",
+    "src/connectors/background-exec-broker.ts": "156399fa86cab5b3b74eb91dea01b8f5c35a2243478b73261297f5f8a09ad421",
     "src/connectors/browser-session-store.ts": "c3a263044f10a4cfd47dd2ae112b584fd8f7a747cf7f9cff2df75c72e1bc1952",
     "src/connectors/connector-client-store.ts": {
       "createConnectorClientResolver": "086901b9a5870b74b3991429ddf73f6036cec131aa64fde01299067856b46649",
@@ -321,9 +321,9 @@
       "resolvePgCaTrust": "d3e1e3e51ebcb4eb1d5f0fa0086c27695f5c251aff75df69e57321137a398bd0",
       "runPgTransaction": "913fca6159c4f45c0232011acd63695e689dd4d6d7d80336370647a191b572b5"
     },
-    "src/personas/persona-handover.ts": "5681833d040e830cf34b1f66b51a1a41835f34819f4da4171f43c0809eabe34c",
+    "src/personas/persona-handover.ts": "c480d3b68389ac0d15f81148fc4e505159bc4df5240732e4a6a72053ff1f85fc",
     "src/personas/persona-service.ts": "688e875b0323acbf94e68759f02aeb749b3a2ad5d01c7226b79b312446e71d3a",
-    "src/personas/persona-store.ts": "606fbd2f1f0dd2f1f3090b1adcbc9e4963ae57a3b3d46d79d539474ce658c42e",
+    "src/personas/persona-store.ts": "480d2284936318844304a246f0f0aa535b6e4cd7311555904b07bdb7fdd247ea",
     "src/playgrounds/playground.ts": "643299a7f43f0d4245649ff41a2f91bf92eb12c3ef6a70efa9b5b4c3774327c4",
     "src/processes/process-reaper.ts": "3ff1c292d20cd1968688ca6904b77a061075658b2db956c736fc8a391e9e67cc",
     "src/ratelimit/postgres-budget.ts": "1a094c8dfb4ecac28fcfb0eeb28425c00d760af9f603ca17103945900ec31e51",
@@ -363,7 +363,7 @@
     "src/runs/run-signal-store.ts": "b80ab80c7bdf44ddd3521f8cfb3cdd3c332533ea2224cac822b4bd4454f02bbf",
     "src/runs/worker.ts": "311d5b82e35f37a377f5a4e105aa5426746bae4137f6bee9f71521fcd4be8dcc",
     "src/sandbox/aws-sandbox.ts": {
-      "createAwsSandbox": "5ff91509e2903368e8c6aa408b03f459a870296ac11de1ca78598bf4b6cd5f35"
+      "createAwsSandbox": "59aad3019326fc746f0c976afb6443a7a1ce3425ac85b684bbab5c2310f6cc4f"
     },
     "src/sandbox/exec-file-ops.ts": "74993ae39ddedf0ab37eb51a7faee13db41019e0bc6fa9d96e27dd8db26967ac",
     "src/sandbox/exec-process-session.ts": "5a68eaa8156804b1a60b66498e3cf9063de6522fe856bf0fc8f04310c6d87d2a",
@@ -375,13 +375,13 @@
     "src/sandbox/review-gate.ts": "7c4dd63514327a5336454d28ea875204490dad81c0ac4e734f543038ff56861b",
     "src/sandbox/sandbox-resource-upgrade.ts": "e4aa1ae3bf8b73bb4cc2f8b3b9fc741d3b0a939b7637dbda03944466b8183f65",
     "src/sandbox/sandbox-resources.ts": "c5f271c1ca9f35d3d1b93187b7e4c5a1b645824fd279c280acbe78d489f80132",
-    "src/sandbox/sandbox-routing.ts": "70978c31ad40f03ed0d4be2dc2a9c335595911bd9b940f0b411ba053676bcfbe",
-    "src/sandbox/sandbox-settings.ts": "4734b639cf031bbe7e44f08565cd9953f76dabeb89589445693bc9206f334c10",
+    "src/sandbox/sandbox-routing.ts": "52f77f9a45d24633e9c13759e083e19c750d1fb1b36cf87b7cd9df8be9592fe6",
+    "src/sandbox/sandbox-settings.ts": "9740404c22fbb0dafbcee19faeef284ed4a6c3d5e901859c07e2e3f4b47043fc",
     "src/sandbox/smolmachines-sandbox.ts": "ae80955901f5e1a87ef9d8a5da336a493313b3504567dd3f202049639dd74c57",
     "src/sandbox/superserve-sandbox.ts": "ae28c4d7f6f622e65476d3ed46cfb0a9b867aa085637a5915ac1b5f8ff77f766",
     "src/sandbox/tenant-sandbox-shape.ts": "03d8a4a52573356392b20a2e1e2c94ad8c9c3d02918c9dacc8fe9d15f58c44fb",
     "src/search/backends.ts": "044cd3ac06e8e9213277e335b5b641531685fbcc5c08bf25b79be4019c89f618",
-    "src/security/secret-masking.ts": "c17081c865cda68ed8cc5ac9440eb30a92aa0e21e5ac51ecb464b36ef6002fe5",
+    "src/security/secret-masking.ts": "cad021b60035ea83b6079555445b337a6c86dc1592eb39f8ff75a4544dbda3e0",
     "src/security/security-posture.ts": "41d59ff019ee8f1486cc23c545d960a978e8159fb736d2bff1b2d142fa442eb9",
     "src/security/security-screener.ts": "df9738f226e78be91754968729aa806201766b2d1c40a3db5be398a72a19d91f",
     "src/sessions/postgres-session-store.ts": "c3c186f1948c7ed0986f6ab4673a2d42984f364301da6d2f1622b8f36000c6c5",
@@ -442,7 +442,7 @@
     "src/tenants/self-serve.ts": "2d8a90cdfd375b94804f18d1cf03407ee40c934553bc086f556314e8ef4c9bd3",
     "src/tenants/settings.ts": "ca75ce367150690e30faae44c370934cdd59d3fbe0a916214688b2958be47dfb",
     "src/tools/primitives.ts": {
-      "createToolContext": "100d1dcdb80fb8a08f2b057c22f5b176b07635389e1e89c5056bbe9e0a886d82"
+      "createToolContext": "70cdfa7ce9eb822c10e588f571149640a96355b5e0b89ae201e7969942b6ae70"
     },
     "src/triggers/keychain-ask.ts": "9313965641c9b7f1160c2f8b872f4e00ebc259f7310c89e15d6aecba83e862bd",
     "src/triggers/run-trigger.ts": "231d42a4bf3015a49ffbb36b00763077fb1ebea773dba10d1910c878edc4dd54",
@@ -468,7 +468,7 @@
     "src/webhooks/webhook-receiver.ts": {
       "createWebhookReceiver": "75ff48ed4dec240f18827078e18b68e492c89b0f0acf1ba2ae46d3d7f723e919"
     },
-    "src/wiring.ts": "dde6168bd4630ae9ebebde3198e5d34e098d7f72c60f3aecb78efb705881a9b9"
+    "src/wiring.ts": "19bf42ae01b3b5d815af3818eb80e0b2439b26a69eec4601ac2ded9d095c10dd"
   },
   "upstream": [
     "cli/src/aws-lease.ts",

@@ -6154,7 +6154,7 @@
     "runner": "layer:new-surface",
     "promise": "PRM-31",
     "aim": "a function declared or bound to a constant that reads the environment by the name it is given is a helper",
-    "why": "the nine names the old walk missed that the tree still reads (six MODAL_ settings, AWS_SANDBOX_CPUS, E2B_SANDBOX_TTL_SEC, MEMORABLE_HOME) would again pass a sync unlisted",
+    "why": "the eight names the old walk missed that the tree still reads (six MODAL_ settings, E2B_SANDBOX_TTL_SEC, MEMORABLE_HOME) would again pass a sync unlisted",
     "by": "hand, 2026-10-31"
   },
   {
@@ -12520,8 +12520,8 @@
   {
     "id": "slack-rate-limit-http-setup-url",
     "file": "src/slack/history-rate-limit.ts",
-    "find": "if (url.protocol === \"https:\" && !url.username && !url.password) setupUrl = url.href;",
-    "replace": "if (!url.username && !url.password) setupUrl = url.href;",
+    "find": "return url?.protocol === \"https:\" && !url.username",
+    "replace": "return url && !url.username",
     "expect_red": ["TST-4953"],
     "runner": "core:operations-entrances",
     "promise": "PRM-469",
@@ -43055,7 +43055,7 @@
     "file": "src/api/routes/admin/spend.ts",
     "find": "CSV_FORMULA_LEAD.test(value) ? `'${value}` : value",
     "replace": "value",
-    "expect_red": ["TST-3806", "TST-3809", "TST-3816"],
+    "expect_red": ["TST-3806"],
     "runner": "core:spend-summary",
     "promise": "PRM-1534",
     "aim": "a leading formula character is left as it is",
@@ -45321,8 +45321,8 @@
   {
     "id": "tenant-id-any-case",
     "file": "plugins/chassis/src/tenant.ts",
-    "find": "[0-9a-f]{12}$/;",
-    "replace": "[0-9a-f]{12}$/i;",
+    "find": "value === value.toLowerCase() && isUuid(value)",
+    "replace": "isUuid(value)",
     "expect_red": ["TST-4019"],
     "runner": "core:tenant-context",
     "promise": "PRM-1625",
@@ -49425,8 +49425,8 @@
   {
     "id": "persona-of-a-deleted-persona-missed",
     "file": "src/personas/persona-handover.ts",
-    "find": "      ids.add(personaId);\n",
-    "replace": "      if (owner) ids.add(personaId);\n",
+    "find": "      names.set(personaId, name);\n",
+    "replace": "      if (owner) names.set(personaId, name);\n",
     "expect_red": ["TST-4203"],
     "runner": "core:persona-handover",
     "promise": "PRM-1745",

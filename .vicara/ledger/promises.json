@@ -3934,8 +3934,8 @@
     "settings": ["S-194", "S-212", "S-474"]
   },
   "PRM-444": {
-    "name": "With each one of 30 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours; SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers; PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy; and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
-    "ja": "30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる",
+    "name": "With each one of 30 numeric core settings and 29 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours; SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers; PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy; and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
+    "ja": "30 の数値の core 設定と、29 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる",
     "requirement": "REQ-209",
     "origin": "amate",
     "state": "current",
@@ -3952,8 +3952,6 @@
       "S-070",
       "S-071",
       "S-074",
-      "S-075",
-      "S-076",
       "S-082",
       "S-083",
       "S-087",

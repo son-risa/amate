@@ -657,16 +657,7 @@ export const ja: Record<string, string> = {
   "Invitation email accepted but link activation failed":
     "招待メールは受け付けられましたが、リンクを有効にできませんでした",
   " in {scope}, owned by {owner}": "（場所：{scope}、持ち主：{owner}）",
-  "Session logs saved for *{label}*:": "*{label}* のセッションログを保存しました：",
-  "{label} (file {id})": "{label}（ファイル {id}）",
-  "report of problems hit": "起きた問題の報告",
-  "logs, secrets scrubbed": "ログ（秘密の値は除去済み）",
-  "no logs uploaded (none found, or too large); the report says which":
-    "ログはアップロードしていません（見つからないか、大きすぎます）。どちらかは報告に書いてあります",
-  "{name} before release ({reason})": "解放前の {name}（{reason}）",
   "retired by QM": "QM が廃止",
-  "coding session": "コーディングのセッション",
-  "Claude Code: {purpose}": "Claude Code：{purpose}",
   "invalid, expired or revoked personal token": "この個人用トークンは、正しくないか、期限切れか、取り消されています。",
   "A personal token can't do this. Sign in to QM instead.": "個人用トークンではできません。QM にログインしてください。",
   "An admin's personal token can only read sessions. Sign in to QM to send messages.":

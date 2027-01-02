@@ -11,6 +11,7 @@ const skip = existsSync(join(REPO, "node_modules", "typescript", "package.json")
   : "run `npm ci` first: this gate reads declarations with the TypeScript parser rather than a regex, because a hand-written scan of quotes cannot tell a string from a line comment or a regular expression literal";
 
 const NOT_PROSE = new Map<string, string>([
+  ["RUN_SCRIPT", "the shell line that runs a command on an e2b computer; a shell reads it, no person does"],
   ["UNTRUSTED_CONTENT_SANDBOX_CSP", "an iframe sandbox attribute"],
   ["NOW_MS_SQL", "a SQL expression"],
   ["CHATGPT_SCOPE", "an OAuth scope list"],

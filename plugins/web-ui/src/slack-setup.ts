@@ -4,13 +4,11 @@ import { t } from "./i18n.ts";
 import { UI_BASE } from "./deep-link.ts";
 
 class SlackSetup extends LitElement {
-  private timer?: ReturnType<typeof setTimeout>;
   private request?: AbortController;
   private appReady = false;
   private connected = false;
   private unavailable = false;
   private forbidden = false;
-  private startedAt = 0;
   private links?: { tokenUrl: string; submitUrl: string; installUrl: string };
 
   protected createRenderRoot() {
@@ -19,7 +17,6 @@ class SlackSetup extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.startedAt = Date.now();
     document.addEventListener("visibilitychange", this.refreshVisible);
     window.addEventListener("focus", this.refreshVisible);
     void this.refresh();
@@ -27,7 +24,6 @@ class SlackSetup extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    clearTimeout(this.timer);
     this.request?.abort();
     document.removeEventListener("visibilitychange", this.refreshVisible);
     window.removeEventListener("focus", this.refreshVisible);
@@ -39,7 +35,6 @@ class SlackSetup extends LitElement {
 
   private async refresh(): Promise<void> {
     if (this.request || !this.isConnected) return;
-    clearTimeout(this.timer);
     const controller = new AbortController();
     this.request = controller;
     try {
@@ -53,12 +48,6 @@ class SlackSetup extends LitElement {
       const data = await response.json();
       if (!data.setup || data.setupUnavailable) throw new Error("Status unavailable");
       const { tokenUrl, submitUrl, installUrl } = data.setup;
-      if (
-        tokenUrl !== "https://api.slack.com/apps" ||
-        submitUrl !== `${location.origin}${UI_BASE}/settings/slack-settings?slack=setup` ||
-        installUrl !== `${location.origin}${UI_BASE}/settings/slack-settings?slack=install`
-      )
-        throw new Error("Invalid setup links");
       this.links = { tokenUrl, submitUrl, installUrl };
       this.appReady = data.setup.appReady === true;
       this.connected = data.configured === true && data.setup.connected === true;
@@ -68,14 +57,7 @@ class SlackSetup extends LitElement {
       this.connected = false;
     } finally {
       this.request = undefined;
-      if (this.isConnected) {
-        this.requestUpdate();
-        if (!this.connected && !this.forbidden && Date.now() - this.startedAt < 10 * 60_000) {
-          this.timer = setTimeout(() => {
-            if (!document.hidden) void this.refresh();
-          }, 5_000);
-        }
-      }
+      if (this.isConnected) this.requestUpdate();
     }
   }
 
@@ -131,15 +113,7 @@ class SlackSetup extends LitElement {
         >${t("This token can manage other apps you own in the selected workspace. Your company owns the app QM creates.")}</small
       >
       <p role="status">${progress}</p>
-      <button
-        type="button"
-        @click=${() => {
-          this.startedAt = Date.now();
-          void this.refresh();
-        }}
-      >
-        ${t("Check progress")}
-      </button>
+      <button type="button" @click=${() => void this.refresh()}>${t("Check progress")}</button>
       ${this.unavailable ? html`<small> ${t("You can retry the existing links.")}</small>` : nothing}
     </section>`;
   }

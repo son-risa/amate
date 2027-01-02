@@ -92,7 +92,7 @@ Example of a fast-forward push: every required check already passed on the pushe
 - Three root test files read these workflows as text. CI runs them in the `core-tests` shards (root runner: see `INDEX.md` Tests).
 - `test/release-workflows.test.ts` and `test/deploy-core-image.test.ts` use no database; `node --test <file>` from the repository root runs them.
 - `test/ci-pr-verified.test.ts` runs `scripts/ci-pr-verified.sh` on lists of check runs. `test/ci-changes-core.test.ts` runs `scripts/ci-changes-core.sh` and reads the `layer-gates` job: a root test that lists the whole tree must run there. `test/audit-lockfiles.test.ts` and `deploy/layers/amate/test/ci-runs-layer-checks.test.ts` read `cicd.yml` too.
-- `test/release-workflows.test.ts`: source-text assertions on `release.yml`, `release-package.yml` and `publish-cli.yml`; rewording the guarded steps fails it.
+- `test/release-workflows.test.ts`: parses `release.yml` and `release-package.yml` with the `yaml` package for job order, permissions and the image matrix, and asserts on source text of their steps and of `publish-cli.yml`; rewording the guarded steps fails it.
 - `test/deploy-core-image.test.ts` requires `run: npm run audit:prod` in `cicd.yml`.
 - One ordering assertion in `test/release-workflows.test.ts#already released` searches `release.yml` for text it does not contain, so it passes whatever the order of the tag check and `gh release create`.
 - No test reads `full-suite.yml`, `pgbouncer.yml`, `release-age.yml`, `wall-of-shame.yml`, `desk-native.yml`, `ios-native.yml` or `ios-testflight.yml`.

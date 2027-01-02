@@ -3477,9 +3477,6 @@
   "test/off-chat-delivery.test.ts": {
     "kind": "D"
   },
-  "test/onboarding-slack-contract.test.ts": {
-    "kind": "D"
-  },
   "test/onboarding.test.ts": {
     "kind": "B"
   },
