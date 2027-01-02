@@ -1,5 +1,5 @@
 {
-  "commit": "73810843848d5a1804bf5f5f99ce78bd03e3a8e9",
+  "commit": "a24407f838ab058b520f90c7fd37f132e0fb7159",
   "files": {
     "cli/src/aws-lease.ts": "a9594b422f12319f04b0f1db000e9c0c8a01826a1a814b75782b8118e019e107",
     "cli/src/backends/aws-routing-checks.ts": "41a83971c78128a3472b0929e927a3d63f953f87cc901e8cbbed39dfc329ea28",
@@ -7,7 +7,7 @@
     "cli/src/backends/docker.ts": "efb5659633093a58c20c1bf78efc41073c328057dbb6d296a99f1f1d19e42fa9",
     "cli/src/backends/fly.ts": "d0248c0a9c16a829049baf63df45c963fe3045b79921a37ef64ad235cedcdb65",
     "cli/src/backends/render.ts": "0554112843f988411cecdcb45c0257cb4eafb227c884441a187898790af19087",
-    "cli/src/cli.ts": "3c488f02be9903bb4404fbb7602245d1f68616f20addc7211cb5366205802820",
+    "cli/src/cli.ts": "5d593be1602ad69ff911da1af80572b3074044a2939b991907a7f8c15977f099",
     "cli/src/commands/admin-login.ts": "0580ad74af9ebe5df78b67a0a5f091be065d1a1f69c0f26664c291714046bd33",
     "cli/src/commands/infra.ts": "f253901d8a250fb977edef8a86271c8cdd8eb2183f572dfc2df5e2f1fc558653",
     "cli/src/config.ts": "5faaab4d1c1920a3c61b6dcb47f59d63ec4842391e40dfc25b435d57c3d08318",
@@ -21,7 +21,7 @@
     "cli/src/secrets.ts": "ae7d25a6656d0d00c004904ccfcbe822604d61869fa87585c448018cffc5041d",
     "cli/src/services.ts": "b28139b1741346b63717d9ad99ebe7aeb9764ba8b70265df017e8521274e9f38",
     "cli/src/state.ts": "ae312d6eb637e468943ff04a2a39bdf026eeaace15c282978868a94b63eedff3",
-    "db/schema.sql": "d8838097e2b947ff22f8efd3dd81bd561c5f70364d67b7047a4876673977de5b",
+    "db/schema.sql": "e2470e28feda7dccc81cb82d18bfb9bb605714649ab9a7119419156d393f15c9",
     "deploy/core/Dockerfile": "7166861f31f387714911a3e36dd1652c1e27fe093beff3f7d87e8423bb327292",
     "deploy/egress-proxy/envoy.yaml": "b84f32ef477ed4dc7bb9ce58f7ba4f40c389b5144c6ed62cfa570c5f5f08f2d3",
     "plugins/auth/src/config.ts": "a2f2f27fc2b88792bc144c2e6b2abcba4e4c9805c6fc79a57c6cb7988519a53c",
@@ -43,7 +43,7 @@
       "openAdminLogin": "e547be73cee49050a8329ddf9e86a5759d8366e0aeb2b4e104b8d3885f74d8a6"
     },
     "plugins/portal/src/canonical.ts": "c3fb91804367c135b520afe2cb17e8417d2597075555ca4e46f509c0115d33b6",
-    "plugins/portal/src/index.ts": "9fa14efb945cdde821ac6e9c3784506f7f7f2c79bfaacfb81bf9337103fb8de3",
+    "plugins/portal/src/index.ts": "159f1ecc50f7e2858029cfd2fef795e6be64856c7727e8f211f0c564d57c3e1e",
     "plugins/portal/src/oidc.ts": {
       "verifyIdToken": "3ca76719da89fb95fd7c58197d978d70c927da1ff73c1d0d83d94b22c49dcf5a"
     },
@@ -58,7 +58,7 @@
       "approveFromPage": "5503ecbf86eb8aea74103fd1d295827aa12a0497952e33d8abcd2654e37dfd8b"
     },
     "plugins/web-ui/src/core-bridge.ts": "9a44e28b9a685a34df149632f2fb7f1f9ba0eb9feac28fdc60f486032f25fe39",
-    "plugins/web-ui/src/deep-link.ts": "75e5463569a0392761e48ffe7718a108312d68fb49f0c18a56ff4160d9856e1b",
+    "plugins/web-ui/src/deep-link.ts": "0f5fbf1b426816f28b26df117e8bbfa25206327a2644bc39479fc0c4e758c456",
     "plugins/web-ui/src/lazy-hljs.ts": "f26cd3e440c125cf267283bd1ebb0af9519a77ee69d1821840022a7b40222522",
     "plugins/web-ui/src/lazy-katex.ts": "c10af378a3c56c790a67f61c3d0d357d4ebee8f9fdfdde321d0d9031fb501769",
     "plugins/web-ui/src/markdown-sanitize.ts": "63408bc9237679523190b84b71865293952ba34feffe7aa690933f7e880a4a33",
@@ -82,12 +82,12 @@
     "src/admin/error-log.ts": "185f7470268c8e855d7d0ab8d65ec51e73b23aab99ca1bf5a5ec3d1ce568b82d",
     "src/admin/postgres-admin-grant-store.ts": "d46d73e7313c8cbf42880243e63c64428de09997e4c156a1c8b7ce5faafe10c1",
     "src/admin/postgres-audit-log.ts": {
-      "createPostgresAuditLog": "1fb86a62c669b34bb02713f9aaa72b5de618652e10a5e5fabd39d0e781628fc0"
+      "createPostgresAuditLog": "a01a95e02159c340f91ce9dfc509642e095631752099dffce8787a7b16606ca0"
     },
     "src/admin/postgres-egress-audit-sink.ts": "29c12506f15db6d5ce20f321e07530eab1bffe3b41d1601450f8af6c6ea8a665",
     "src/admin/scoped-event-sink.ts": "f9c59176bbf56849d20ddbf1819457999f6a4fdc95ad02fc12d02b501900d82d",
     "src/agent/agent-run.ts": "0c86ec04b2d13a1e10ef7b77bd286e5b48b39ce84d2c43407539fad3144df4cb",
-    "src/agent/agent-tools.ts": "51bf989fe7b6a952c96328a33242084a77dbc61af1ecf3ad2be03755f4bc8636",
+    "src/agent/agent-tools.ts": "de691f9ccaa18594c44b682254cc3e79cb0dc1db0dd7e6ca2bc602b3d7ead75b",
     "src/agent/agent-tools/control.ts": "ae93b5c12c0cf512d874f98e377ae6a469306de473f4443f2a9090fb29a08d7a",
     "src/agent/agent-tools/goal.ts": "03092a388a3079517b3a4a9c7b8c13cc0e8046bf9c73fda7d3dda4252b868032",
     "src/agent/agent-tools/recall.ts": "5fc4aeadfba177c2bf68a739d576c4a6b36ec1727c92b48294e79a04be9f6579",
@@ -102,20 +102,20 @@
       "seedRawMessagesIntoSession": "7579bc0f0d42abd039d3406d492276f0a88d84cac20f2762fedc7620a07e15eb"
     },
     "src/agent/runtime-choice.ts": "766364b69a856729e1de452779d3a78c53ee2fe991a8f5f161a01ccc7f0e557a",
-    "src/agent/turn-open.ts": "b96fc1cef0563fa7606217e469d8dd4767eb4fe571fbbc5bc74c5ccd18a8bc0c",
+    "src/agent/turn-open.ts": "0cf41924811d6384b5e0383a23aee45aedd1af1fd9840b0668651e0f4d3adf0a",
     "src/agent/turn-support.ts": "be8e9be7d9ba5c50847f07ac4d315e679824d8cec0ff5f33a3ff6b485a7574c1",
     "src/api/app-helpers.ts": {
       "createAppHelpers": "8b06c446764c0d4431e8075db3f55d360fb296f43b7267fb2b6176cc5a3c8174"
     },
-    "src/api/app-messaging.ts": "95a55c289e16bf212eff52ce9b8ca413b749a9243915d807169fe0c9d4412790",
+    "src/api/app-messaging.ts": "7bb76f8ac81e85cdfaf9338f63160d4d46c234fab4f6868ecab7d7dfc45cda5e",
     "src/api/app-resource-search.ts": "1364c27ca14e78939b9eb4a6bd487dc8da80880ca4291e8fead1494d94367c39",
     "src/api/app-sessions.ts": "f58c2cde36ab3e67465d0ea823610bd372a16b6a53e778195480eccd695ae2dc",
     "src/api/app-skills.ts": {
       "archiveRemoved": "90d19f90e3523bfb9e03d6433bd197e0487f218e3bbd4016f7789eb6d7666266"
     },
     "src/api/app-turn.ts": "b5d8e85841ab16f0b97969f8b5047fe76d2c95ec6306045b768871fa2e885d16",
-    "src/api/browser-session.ts": "ccb0a46fb5fadf07c817ca1d2c43b43a87675c65feb86f2a90288814ab6b5207",
-    "src/api/control-service.ts": "01eae0306a2fd8877ac59a9b99e2ac29c422a0f679da0ccbf77d3c8ee62a2b90",
+    "src/api/browser-session.ts": "3edd8a0a05410d6d54357d02a9f9b3b369f989eadc64469a66429a866b732caa",
+    "src/api/control-service.ts": "4555cd6a2cdef6a12e03ca3553c83d9c878b202a04ec2dc6a56741c6e1ec170d",
     "src/api/cron-administration.ts": {
       "ownsCron": "01b9f7720e466b5d88e3bb0dfe96a4a6a13ea3897bd3a39b5ca5fb428416926f"
     },
@@ -159,23 +159,23 @@
     "src/api/routes/auth-broker.ts": "5538fbe439b189490ab9b18e7e5c16b5f31c42bfc133566c754c40d3b3d8c055",
     "src/api/routes/composio-callback.ts": "50bb13c22f7d596e84672d4e8c91718a15fdbd1629aa04af13d82cea18c645cb",
     "src/api/routes/context-policy.ts": "b17ea0864a727d6063fadcf1ab9b5d63aa6c95f90a4ca815f56c61f0a8101e7c",
-    "src/api/routes/crons.ts": "fdc76f2b031f3347fc9802394344f1ca2db3d5ac5f2bd360c648ad25cef0dca8",
+    "src/api/routes/crons.ts": "6c9401ad40147e1c884ac4bc42ee9eabcef27f14ae4a18b7518eda009afa9dd5",
     "src/api/routes/directory.ts": "cbe596765869d6c49ca3a031c74fbe3f0da874fccd40256c2972dd155a9e2fac",
     "src/api/routes/egress-audit.ts": "a5b40d0b96d7e32c5f6fee4c361a402c4423628c5b9f127e62da60fcca001d25",
     "src/api/routes/inbox.ts": "6c58cb4fdb5b58e3f1c167ca9aeca994d28d1980624d06734fb42c33d3115eb0",
-    "src/api/routes/index.ts": "4c05f2682eee4db6d46bcafab3d1ffebede02b51eca0b81aebd0073377212c90",
+    "src/api/routes/index.ts": "c35dbf4b26463816b63141aeaf3a1113ffa090a65d799819cec8f3cd82c39f5d",
     "src/api/routes/loops.ts": {
       "inboxPreviewEnabled": "1c1e46d4a37e2dcb8a6b42a4ba766d17d10b0970a8f9ed454b008f4c37611a62"
     },
     "src/api/routes/meetings.ts": "19ad7f50d5276f253e03b52505b1d9fb5012d32919e4b8daa71dceab0d65eef9",
     "src/api/routes/reach.ts": "f2f0c3bfd6d356f9fdd9c1d693831f1fffd735f65bc9c4079f14fea2d2054d32",
-    "src/api/routes/run-events.ts": "734fbd421ca17c3fa4d6f233f9ffe227ccdebcc5d4038c378b46191cea9a4189",
+    "src/api/routes/run-events.ts": "bc6db330c4632bb297cca59b62ef2635e0a042719ce4991da7b5a473d7c64063",
     "src/api/routes/secret-drop.ts": "68527167a7ad9c7460350ea48fd8b6314afecca7d8a91585944cbc238a9b779b",
     "src/api/routes/session-sharing.ts": "f27ca99ea72fda1fa369a8a74e8a9cd65830c2ea96a5893517fd56aa63fb6481",
     "src/api/routes/shared.ts": "bdb6e4a93366dc1f298c1fe4b818446370d2be352db5ee55e4fe47cc69a5c9ff",
     "src/api/routes/skill-packs.ts": "c13be66cc427d71167cf4ab2f01c21a9761986a4b93baf55517b0359f7ecfdfe",
     "src/api/routes/suggested-activities.ts": "b7402d316bf38a09aee4aa48acca0c2c3774c3078d136f76b252133bad9e6cdb",
-    "src/api/routes/surface.ts": "11f52e8502c1a9a1552e18a9574a723ff2cb7a0969bee3b29b35bd4ed7c45927",
+    "src/api/routes/surface.ts": "64b61598f29acbd9cf0223f5fd74b1f63eb674a445c6f5deb935c560a9fb554d",
     "src/api/routes/swarms.ts": {
       "swarmRequest": "fbb2930102d9658d20b7c97d28f96c42b8215b73e89013d86fa5d25a8b42e4c5"
     },
@@ -192,12 +192,12 @@
       "recordAuditManyInBinding": "0e42b6cf472400bbc39ef86925bfc3648dcc03f6f433c0c885106086d6d3548c"
     },
     "src/auth/aws-role-broker.ts": "83189967c446ed0ed2b2260fd97f12e280a52b588ab009244fb6df31771894ec",
-    "src/auth/capability-token.ts": "95b37036ddc4921c2c25eed9329eed7612eb030f7f30c1b35154e9f5ee963492",
+    "src/auth/capability-token.ts": "0684d81d5c3c3ffe5b5eee50926271f0d9acbbeb9a8d37064fc24fea69253c58",
     "src/auth/replay-dedupe.ts": "c92b3c6308c525b222cb4474d1e8885eebaa603c2c03980bd97bef6b3610f132",
     "src/auth/signed-token.ts": "f0ff6e5c0477234b1dcafe972cb3ec828696cd5c911002c486e2cedc52154abe",
     "src/auth/source-auth.ts": "d3505a900f32adfcacd862e13e89af8a47002d0414c2b363e96d182a2fff69dd",
     "src/config.ts": {
-      "loadConfig": "a41247efaa76646a10cb6ee5aba86aca106367a54eb50aae9b8899c70d583a90"
+      "loadConfig": "d57e1000b5ca987195870049cb9648782c3d096f7c0521adf64daca4fdee56f2"
     },
     "src/connectors/background-exec-broker.ts": "333f8a9da65d781849b0171f02f2efb951a6f23dcafe4623679c6f2f19593b4b",
     "src/connectors/browser-session-store.ts": "c3a263044f10a4cfd47dd2ae112b584fd8f7a747cf7f9cff2df75c72e1bc1952",
@@ -210,31 +210,31 @@
     "src/connectors/oauth.ts": "b5c9c4ce904b2fe0eac510eba44dea8cdef0bb1bc9d99b1c82d8f74051444c7c",
     "src/core/approval-requester.ts": "42a6b2458bf039e5c3fc722773db6633a0776ee1946884666051b27a321db96b",
     "src/core/attachments.ts": "c11164e11e0b416fb20711d86015c146fce5e313ae60795785e51eecf0a6314c",
-    "src/core/orchestrator.ts": "94fe0dadf677a491132f2d71a7bf97748886ff4d8f8f7bd2f4b669cdaa9a4075",
-    "src/core/orchestrator/approvals.ts": "f674c371d4f6adfab099852d6601e5d20966ded1ea9f56693d58e89f57440650",
+    "src/core/orchestrator.ts": "480f3c8177409b04be16d60c0808f858e8603d0f819590fafd8bc64729887fae",
+    "src/core/orchestrator/approvals.ts": "332b89da67cf2984e96c768878be02b476a993e78a4450cc0e809693e9a3fcf8",
     "src/core/orchestrator/earlier-approvals.ts": "bbc56fc9e263f9eb83d94a5c2a11aa9d7371e72a6ba1dc935d147931def097a5",
-    "src/core/orchestrator/security-screen.ts": "54bb65cc1627a82ab69abebc3c7235f0975e49a7c8b47ed0970cd26dd9fc8a65",
+    "src/core/orchestrator/security-screen.ts": "1a5548defea0baead84c0adad9c5797d814140c3ef8156ede697738f63a47b59",
     "src/core/orchestrator/settle.ts": "a07855c2adfc5fdf77de3255b930e898d18a65acfe8969e94861c78eecd305f4",
-    "src/core/orchestrator/turn-helpers.ts": "4075251622da10a02a09e030191fd4d0e7ae1682ca49bcf8b98f7a66632de364",
+    "src/core/orchestrator/turn-helpers.ts": "68f68b61fc890ddf3bdbd319cbd50737973c740f3290e7bf6ee831f20dc1795a",
     "src/core/orchestrator/turn-prompt.ts": "b8547f17cbfe994eb281efc736939c5a58b68746a7f611a6c36d4456596a26f2",
     "src/core/side-chat-context.ts": "7d585bd1077f5b71aa9607b0e424e27d5753dcffb7747ca95fb605a5bf2875c3",
     "src/core/turn-options.ts": "147efc61988481df2cfc59f9f43bf4b205f6a908d03fac9575aef8379f94535f",
     "src/core/turn-outcome.ts": "37224068f392eb12752776d2783ed501a94ef5b0236b9751e260626114faefb1",
     "src/credentials/credential-injection.ts": "6bb230078f287770ae314fcd0e816c70f61ef917dde00c2bd127611dab6dcf21",
     "src/credentials/resident-paths.ts": "6904a08b046bb596fa8e3cb6d4ffe5e1df70189b8d5bd5ad4ee6975c134d5a64",
-    "src/cron/cron-store.ts": "cebf549d220ab9b7aac00d9702dafbf37a9e9cb2a02fea7d9fd91330f8df31c6",
+    "src/cron/cron-store.ts": "66d324979018d4237aaa98494848e745b2fe21014d74a2108b30f6449724e340",
     "src/cron/managed.ts": "184040d77fdbbd072c2cfa15bfb716e4b8ea34fea1acdbf1d5ba671da39c3891",
     "src/cron/schedule.ts": "382e63dca93447a571d75ccf935c3a993ab2d02deb165b970dbcf2af44e8b7db",
-    "src/cron/scheduler.ts": "402afbba5f4f66105dcb1fe76729a31e3cd2a81389a37ca2d77d282752b0b9a5",
+    "src/cron/scheduler.ts": "788aa1e460f1965b3cca1ba88127213c6cf0cd5068510e83e4cfe2043374fff3",
     "src/decisions/providers.ts": "a71ebeff52abdf567e2d2cb03e193cc03c5cbcad158f116550a642df40a47995",
     "src/delivery/off-chat-delivery.ts": "8e41e029095d4813653ac6d8d665693827092ae4dedff2f3b787f2553882345e",
-    "src/delivery/postgres-delivery-store.ts": "8ae9cf874d1d63649c007dcb5948df8cd0980cde96bccc85d810fddb9906afaa",
+    "src/delivery/postgres-delivery-store.ts": "94ff117ba84a88b24b81e5d310032d06dca2674628864ba51ef01cabcc947e6a",
     "src/delivery/relay.ts": "8b0ac73859e84470563ff5e9a90fb03a381cbf42adb3eeb1173818003677b0de",
-    "src/delivery/run-result-delivery.ts": "6a9a14dc5a72cf4b057ae27be1b278f80f1739270e2ebf62953e2b1301c55d16",
+    "src/delivery/run-result-delivery.ts": "d13509695906b7e989d95c6304b93b9a794b6868e96052c034316734eca1add3",
     "src/delivery/web-transcript-delivery.ts": "c7f259b9e58affe0569db244dc522718cac8d9ddb85f7e896cc8a19ca9f6ee16",
     "src/deploy/aws-deploy-provider.ts": "5ec53261ef737a4bd79b1923e2bf157ef29bc0321c5fb8fe75f6b67bcc20b1ea",
     "src/deploy/deploy-service.ts": {
-      "createDeployService": "41a967e30d7540ebf21ff525ff8e726a0a8b3480dfa152353beb6773b59cdd54"
+      "createDeployService": "baad4929f316cdd2c8daba6345a32d4569f2286178f394e582fb6e2b47d7c3fd"
     },
     "src/deploy/deploy-settings.ts": {
       "deployAppsEnv": "2067a1dc7581c3d6f6fe37a4c6c44384119d1f664d04ac4692920ac09435c425",
@@ -252,7 +252,7 @@
     "src/directory/postgres-directory-store.ts": "91ed4f8eca0d3d7657357199494fd990f8ce244740305134390169301b77ea9d",
     "src/directory/visibility.ts": "52d74a8a2ce30556cf9f4f6b6c2539cd9ba121aa7fd1cccd15fd58e48942abda",
     "src/egress-authz-main.ts": "46b73aef69d7e3cc56a238155665effbe131ffbcb28e21cb7afe8a1f7187e3fe",
-    "src/feature-flags.ts": "45d2d9cfebec8ed8741b6adf4150c45002bfef20d3db1652f05d438c75421ca1",
+    "src/feature-flags.ts": "dafd0c419494c633f4409940632294ad6d349c5cec961b533a15873a8ed69172",
     "src/files/direct-file-upload.ts": "b79ae2a0354a9a3d168f93fcb206c557af270a2f703f7a853468b929bd500f4d",
     "src/files/durable-byte-store.ts": "a0da2e62f7f7495fb2c6e221869bbcad0e502c270a1783a0f6987fa6ccc54453",
     "src/files/postgres-file-artifact-store.ts": "4e621dde4265ebd5544b152a62f513feb4a4a38318a74389dfa0e08b88b5d872",
@@ -266,13 +266,13 @@
     "src/loops/item-ledger.ts": {
       "createLoopItemLedger": "5279bc40921160ef1740cae85ec445dbaf30b7e593758fbe3df94740b1a1cd70"
     },
-    "src/loops/loop-fire.ts": "a2dd391fabf76c57725f31c2192a6562c3d2134378b2fa87b1a33e4ebe34ef6b",
+    "src/loops/loop-fire.ts": "71c36b2732987c511829dacb23853a3d72d5dc1f61ee567c3b84017d9e1a9a2a",
     "src/loops/output-store.ts": "385758e13d2c362125f13c1d6d41d374dff6c7944eb004418a63997c11e75508",
     "src/loops/runner.ts": "5d6c0913c94ebb7079d1252d83c7de5acadd4e5694d0915b58c5686be9edb95c",
     "src/loops/ship-gate.ts": "e9188c4edf2ac1b1971f8973a5c1c463ed0c41cb427b082dcd53088f196f63e5",
     "src/loops/sources/gmail.ts": "bcfd6acdec4a017065cd1593f81b5bfa9d2119c1e39e33adacf7ef2becdbd94f",
     "src/loops/sources/slack.ts": "a8dfecb8827a10015318559ddd961dc0e8bc0290a7010cf1d32af7db389cc7c1",
-    "src/mcp/mcp-client.ts": "ce9993af6531a3d058ac068f304e4f5cb02e99af320399feac077e55015b4c65",
+    "src/mcp/mcp-client.ts": "0da82b76fea59cc042a2a23dfb346215f10d9ed8bbeb14dabaa780596773adf8",
     "src/mcp/mcp-tool-service.ts": {
       "createMcpToolService": "f655c71b4c1aa0b897464441e76e04f16a216ed286c83128f976423c16fa1995"
     },
@@ -374,9 +374,9 @@
     "src/sandbox/review-gate.sh": "d6fe915d7481418205eedcbfe061e4f515b754e14cb3805ad673abf0e135d7be",
     "src/sandbox/review-gate.ts": "7c4dd63514327a5336454d28ea875204490dad81c0ac4e734f543038ff56861b",
     "src/sandbox/sandbox-resource-upgrade.ts": "e4aa1ae3bf8b73bb4cc2f8b3b9fc741d3b0a939b7637dbda03944466b8183f65",
-    "src/sandbox/sandbox-resources.ts": "7c9c17628ca6b3cda62ca40dadff96cf2d7b321646aa17e631b025975396d8d8",
-    "src/sandbox/sandbox-routing.ts": "9fd05d8101f4bb9294b3d2821c028585db6c42a335fa76c0aec4b7a792adb2ad",
-    "src/sandbox/sandbox-settings.ts": "44bad0bbce0553da8fb361bf5701b27bb41ff4a7b33603cc717c3d25e58a84f2",
+    "src/sandbox/sandbox-resources.ts": "c5f271c1ca9f35d3d1b93187b7e4c5a1b645824fd279c280acbe78d489f80132",
+    "src/sandbox/sandbox-routing.ts": "70978c31ad40f03ed0d4be2dc2a9c335595911bd9b940f0b411ba053676bcfbe",
+    "src/sandbox/sandbox-settings.ts": "4734b639cf031bbe7e44f08565cd9953f76dabeb89589445693bc9206f334c10",
     "src/sandbox/smolmachines-sandbox.ts": "ae80955901f5e1a87ef9d8a5da336a493313b3504567dd3f202049639dd74c57",
     "src/sandbox/superserve-sandbox.ts": "ae28c4d7f6f622e65476d3ed46cfb0a9b867aa085637a5915ac1b5f8ff77f766",
     "src/sandbox/tenant-sandbox-shape.ts": "03d8a4a52573356392b20a2e1e2c94ad8c9c3d02918c9dacc8fe9d15f58c44fb",
@@ -389,13 +389,13 @@
     "src/sessions/session-meetings.ts": "93bd2bff7b0c5f2e96d181e09ab7b5ada6d4f4699d6bfdf482780b3f05602f85",
     "src/sessions/session-search.ts": "ab611c8ad6b016641185edd1623ec42675299f695d4b3f535e57ffa9c3304684",
     "src/sessions/session-share.ts": "f4dd46a1a67bd35eb0b96d49767f89a755a687bf0744c4dc196113c763437b0e",
-    "src/sessions/session-syscalls.ts": "50895cecf5b650964340432e6d047b50693c33eb1835f4ba6f7a323a511049e2",
+    "src/sessions/session-syscalls.ts": "548a204309322160a0ed59d3df6201d066428dec4211dd756ab28c2a24c99fe5",
     "src/sessions/subagent-mail.ts": "35e4415747462b4763a66600be31a5d9c5047dac055e8e408f2bc31ea16e8e9e",
     "src/skills/ingest.ts": "70adc5ed7210007fafbcc7acd0c1ff45b95e81f2915eca03fa22148a6715d833",
     "src/skills/materialize.ts": "3891f728d0a2e8e1a8f0069e11eb4b8e3feadb2b501723cd4f08b9c20a9c1998",
     "src/skills/skill-bundle-store.ts": "e93c3a016fd4d91265a83088cb5c67e51c63ea600223ae9d74a7ff915f666750",
     "src/skills/skill-store.ts": "9ee59308a7aef4fcba40e425cac5beacfe35f8eee5760ec7cc7b4562e62c3dc8",
-    "src/skills/skill-sync-engine.ts": "07d01dd2fc13187cb44bd3d955fd03bdaffc6a6ec2b2ba75e79364fef66ac135",
+    "src/skills/skill-sync-engine.ts": "41ea4ecae7d88236b68941bb5a56e6e82c722a2da6c65486e48cd290487971e1",
     "src/skills/turn-skills.ts": {
       "createTurnSkills": "56b77cdd7155678d82928145910057a51dd299f86f108bcfc78bae99414f78e7"
     },
@@ -442,10 +442,10 @@
     "src/tenants/self-serve.ts": "2d8a90cdfd375b94804f18d1cf03407ee40c934553bc086f556314e8ef4c9bd3",
     "src/tenants/settings.ts": "ca75ce367150690e30faae44c370934cdd59d3fbe0a916214688b2958be47dfb",
     "src/tools/primitives.ts": {
-      "createToolContext": "0e7273ae608bd4e004a4d12b49490811f2d01ad050768d66c536643c11a64d47"
+      "createToolContext": "100d1dcdb80fb8a08f2b057c22f5b176b07635389e1e89c5056bbe9e0a886d82"
     },
     "src/triggers/keychain-ask.ts": "9313965641c9b7f1160c2f8b872f4e00ebc259f7310c89e15d6aecba83e862bd",
-    "src/triggers/run-trigger.ts": "864609f8d0f0e9f43c21e6a5a0902688446b5047ac15dc084203218377c43b0a",
+    "src/triggers/run-trigger.ts": "231d42a4bf3015a49ffbb36b00763077fb1ebea773dba10d1910c878edc4dd54",
     "src/util/admitted-work.ts": "3292fe7fc1e0a8a57fc43064f4b6bbb50d3de0d1650784add4516f3f27cb48f1",
     "src/util/bytes.ts": "a7ed4ac38068c8cef9ceec812048f6639482f26768ebfc63cba3b080dbc15889",
     "src/util/crypto.ts": "2ee41f902406b2753c6820923c63aa6b08856d2307d940dc3f3106761fc30856",
@@ -468,7 +468,7 @@
     "src/webhooks/webhook-receiver.ts": {
       "createWebhookReceiver": "75ff48ed4dec240f18827078e18b68e492c89b0f0acf1ba2ae46d3d7f723e919"
     },
-    "src/wiring.ts": "7ef4dcb812f6714dce53f539623625c364f1b7f838b61e88a4065d7e7b8e0089"
+    "src/wiring.ts": "dde6168bd4630ae9ebebde3198e5d34e098d7f72c60f3aecb78efb705881a9b9"
   },
   "upstream": [
     "cli/src/aws-lease.ts",

@@ -2850,7 +2850,15 @@
       "ja": "そのトークンでのほかの求めは断る。",
       "held": ["personal-token-opens-every-entrance"],
       "census": [
-        "the test walks every browser address of API_ALIASES and expects 401 or 403 from each one outside the seven it names"
+        {
+          "find": "personalToken: true",
+          "files": [
+            "src/api/routes/run-events.ts",
+            "src/api/routes/surface.ts",
+            "src/api/routes/turns.ts",
+            "src/api/routes/web-turns.ts"
+          ]
+        }
       ]
     },
     {
@@ -2875,7 +2883,8 @@
     {
       "en": "Full autonomy is off until a person whom an admin gave Auto-pilot turns it on,",
       "ja": "「すべて任せる」は、管理者が Auto-pilot を使えるようにした人が自分で入れるまで切れていて、",
-      "held": ["full-autonomy-on-by-default"]
+      "held": ["full-autonomy-on-by-default"],
+      "uncounted": "autoPilotMode is the one reader of the switch, and both the turn and the capability call ask it"
     },
     {
       "en": "and that person can turn it on for no one else;",
@@ -2891,6 +2900,46 @@
       "en": "and it stops counting when an admin takes Auto-pilot away",
       "ja": "管理者が Auto-pilot を外すと効かなくなる",
       "held": ["full-autonomy-outlives-auto-pilot"]
+    }
+  ],
+  "PRM-444": [
+    {
+      "en": "With each one of 30 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours;",
+      "ja": "30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。",
+      "held": [
+        "setting-effect-max-claims-ignored",
+        "setting-effect-exec-timeout-max-unconverted",
+        "setting-effect-agent37-disk-ignored",
+        "setting-effect-aws-deploy-token-ttl-ignored"
+      ],
+      "uncounted": "the test lists every setting the sentence counts and sets each one"
+    },
+    {
+      "en": "SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers;",
+      "ja": "SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、",
+      "held": ["setting-effect-sandbox-timeout-skips-modal"],
+      "uncounted": "the test lists the 11 providers and reads the number in each one"
+    },
+    {
+      "en": "PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy;",
+      "ja": "PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、",
+      "held": [],
+      "unheld": "the test compares both URLs, and no breaking of this part has been written"
+    },
+    {
+      "en": "and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
+      "ja": "AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる",
+      "held": ["setting-effect-aws-deploy-snapshot-floor-lowered"]
+    }
+  ],
+  "REQ-439": [
+    {
+      "ja": "個人用トークンを作った人は、スクリプトから、自分の Web のセッションを始め、読み、続けることができ、ほかのことはできない。",
+      "held": ["PRM-2161"]
+    },
+    {
+      "ja": "取り消したトークンは通らない",
+      "held": ["PRM-2161"]
     }
   ]
 }
