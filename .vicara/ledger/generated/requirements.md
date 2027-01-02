@@ -1587,9 +1587,10 @@
       - 検査 TST-3835 `test/auto-pilot-scripts.test.ts` `validate-guardrails accepts a grounded rule and prints its memory fact`
       - 検査 TST-3836 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects rules that are malformed, repeated or not grounded in files that were read`
       - 検査 TST-3837 `test/auto-pilot-scripts.test.ts` `validate-guardrails rejects text that carries a URL, a command, markup or instructions to the reader`
-    - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（AMATE）—— 変異 3 本
+    - PRM-1540 自動操縦の変更は、守る道に 1 つでも触れれば、ほかの file がふつうの物でも、全体を人の見直しに回す。守る道から外へ移した file も、シンボリックリンクも、人に回す（AMATE）—— 変異 6 本
       - 検査 TST-5102 `test/review-keys-memory-and-records-entrances.test.ts`
       - 検査 TST-5175 `test/review-keys-memory-and-records-entrances.test.ts` `PRM-1540: one protected path, a file moved out of one, or a link sends the whole change to a person`
+      - 検査 TST-5213 `test/credential-broker.test.ts` `full autonomy mode merges a needs-human or waived review, but not open findings, no review or failing checks`
     - PRM-1719 査読の門のある計算機では、git push は、相手先にまだ無い commit を、本体にその査読の記録が無いとき、査読に直していない指摘が残るとき、査読の始まりの commit が相手先にまだ無いとき、本体に聞けないときに止め、理由を言う。査読が済んだ commit は通る。相手先にもうある commit と、枝の削除は聞かない。新しい clone のときは、読むべき auto-pilot の skill の名を出す（上流）—— 変異 7 本
       - 検査 TST-4173 `test/review-gate.test.ts` `an armed computer names the skill on clone and holds a push until its commit is reviewed`
     - PRM-1720 査読の門のある計算機でも、リポジトリが自分で決めた hook は動く。push の前に動く自分の確かめは、査読の門が push を通した後にだけ動き、何を push するかを git が伝える中身も受け取る（上流）—— 変異 3 本
