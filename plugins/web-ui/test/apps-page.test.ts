@@ -222,6 +222,108 @@ test("the detail page shows the URL core gives the app, not one built from its s
   assert.equal(urlSetting?.querySelector("code")?.textContent, "https://acme-sales.apps.example.com/");
 });
 
+test("sharing an app puts its new link on the open page and leaves an edit in progress alone", async () => {
+  document.defaultView!.HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  const app = {
+    id: "shared",
+    status: "running",
+    ownerScopeId: "personal:tester",
+    canShare: true,
+    permission: "write" as const,
+  };
+  const [before, after] = ["https://app.example.com/d/shared/", "https://acme-shared.apps.example.com/"];
+  const { pinsState, refreshPins } = await vite.ssrLoadModule("/src/app-pins.ts");
+  const pins = (webUrl: string) => ({ limit: 4, pins: [{ id: "pin", appId: "shared", app: { ...app, webUrl } }] });
+  const pinning = refreshPins();
+  request("/api/app-pins").resolve(pins(before));
+  await pinning;
+  const pane = await openDetail({ ...app, webUrl: before });
+  const link = () => pane.querySelector(".app-detail-heading a")?.getAttribute("href");
+  assert.equal(link(), before);
+  const press = async (root: ParentNode, label: string) => {
+    const button = [...root.querySelectorAll<HTMLElement>("button, summary")].find((b) =>
+      b.textContent?.includes(label),
+    );
+    assert.ok(button, label);
+    requests = [];
+    button.click();
+    await settle();
+  };
+  const answer = async (path: string, body: unknown) => {
+    request(path).resolve(body);
+    await settle();
+  };
+  const offers = { org: true, manage: true, email: true, public: true };
+  const sharing = (open: boolean) => ({ public: open, externalSharing: true, offers, grantees: [], contexts: [] });
+  await press(pane, "Edit");
+  pane.querySelector("input")!.value = "Half a name";
+  pane.querySelector("input")!.dispatchEvent(new Event("input", { bubbles: true }));
+  await press(pane, "Share");
+  await answer("/api/shares/deploy/shared", sharing(false));
+  const choose = async (label: string, webUrl: string, meanwhile = async () => {}) => {
+    await press(document.querySelector(".general-access-control")!, "");
+    await press(document.querySelector(".share-dialog")!, label);
+    await answer("/api/shares/deploy/shared", sharing(webUrl === after));
+    const reload = requests;
+    await meanwhile();
+    requests = reload;
+    await answer("/api/apps", { apps: [{ ...app, webUrl }] });
+    return async () => {
+      await answer("/api/apps/shared", { app: { ...app, webUrl } });
+      await answer("/api/app-pins", pins(webUrl));
+    };
+  };
+  await (
+    await choose("Anyone with the link", after, async () => {
+      pane.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await settle();
+      request("/api/apps/shared/display-name").resolve({ message: "That name is taken." }, 409);
+      await settle();
+    })
+  )();
+  assert.equal(pane.querySelector(".status")?.textContent, "That name is taken.");
+  assert.deepEqual([link(), pinsState.pins[0].app.webUrl], [after, after]);
+  await choose("Restricted", before);
+  const late = requests;
+  await (
+    await choose("Anyone with the link", after)
+  )();
+  requests = late;
+  await answer("/api/apps/shared", { app: { ...app, webUrl: before } });
+  assert.equal(link(), after);
+  await choose("Restricted", before);
+  const failing = requests;
+  await (
+    await choose("Anyone with the link", after, async () => {
+      requests = failing;
+      request("/api/apps/shared").resolve({ message: "Try again." }, 503);
+      await settle();
+    })
+  )();
+  assert.deepEqual([link(), pane.querySelector(".status")], [after, null]);
+  assert.equal(pane.querySelector("input")?.value, "Half a name");
+  await choose("Restricted", before);
+  request("/api/apps/shared").resolve({ error: "not_found", message: "Not found." }, 404);
+  await settle();
+  assert.equal(link(), undefined);
+  assert.ok(pane.querySelector(".status"));
+  await (
+    await choose("Anyone with the link", after)
+  )();
+  assert.equal(link(), after);
+  await press(document.querySelector(".general-access-control")!, "");
+  await press(document.querySelector(".share-dialog")!, "Restricted");
+  openAppById("other");
+  void renderApps();
+  await settle();
+  await answer("/api/apps", { apps: [] });
+  await answer("/api/shares/deploy/shared", sharing(false));
+  await answer("/api/apps/other", { app: { ...app, id: "other", webUrl: "https://other.example.com/" } });
+  assert.equal(detail()?.querySelector(".app-detail-heading a")?.getAttribute("href"), "https://other.example.com/");
+});
+
 for (const count of [0, 23]) {
   test(`version history reveals ${count} versions in newest-first batches of ten`, async () => {
     const publishedApp = {

@@ -1665,7 +1665,7 @@
     },
     "GET /auth/callback": {
       "ops": ["A-448"],
-      "promises": ["PRM-10", "PRM-488", "PRM-1496"]
+      "promises": ["PRM-10", "PRM-488", "PRM-1496", "PRM-2159"]
     },
     "GET /auth/login": {
       "ops": ["A-449"],

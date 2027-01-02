@@ -18004,6 +18004,15 @@
     "operations": ["A-449"],
     "settings": []
   },
+  "PRM-2159": {
+    "name": "When the issuer's discovery document offers DPoP with ES256, the portal makes a new key pair for each sign-in and sends a proof of that key with the code exchange, once more with the provider's nonce when the provider asks for one; an access token the provider tied to the key goes to the userinfo endpoint with a proof of the same key, and a token it did not tie is sent as a bearer token",
+    "ja": "サインインの相手の案内に、ES256 の DPoP（鍵を持っていることの証明）を受け取ると書いてあれば、ポータルはサインインのたびに新しい鍵の組を作り、コードの引き換えにその鍵の証明を付ける。相手が使い捨ての番号（nonce）を求めたら、それを入れて 1 回だけ送り直す。相手が鍵に結びつけたトークンは、同じ鍵の証明を付けて userinfo へ送り、結びつけなかったトークンは Bearer として送る",
+    "requirement": "REQ-180",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-448"],
+    "settings": []
+  },
   "PRM-2160": {
     "name": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with, and gives the reason to the recorder only; the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
     "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
