@@ -76,6 +76,7 @@ const config = testConfig({
   workers: 8,
 });
 config.awsDeploy = { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: SECRET };
+config.deployAppsSessionSecret = SECRET;
 const built = stopAtEnd(buildApp(config));
 const server = createServer(built.app, {
   ...testCore(built),

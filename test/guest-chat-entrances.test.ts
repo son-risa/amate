@@ -107,6 +107,7 @@ async function server(t: TestContext, { on = true } = {}) {
     workers: 8,
   });
   config.awsDeploy = { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: SECRET };
+  config.deployAppsSessionSecret = SECRET;
   const sql = async (text: string, values: unknown[]) => {
     const owner = createPgPool(ownerUrl(config.databaseUrl!).toString());
     await owner.q(text, values);

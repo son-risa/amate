@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { createServer } from "../src/api/server.ts";
+import { NonRetryableTurnError, ProviderTurnError, RefusedTurnError } from "../src/core/turn-error.ts";
 import { isOverheard } from "../src/sessions/items.ts";
 import { personalScope } from "../src/types.ts";
 import { portalSigner, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
@@ -27,7 +28,7 @@ const BRIEF = "Weekly sync with Dana";
 const FOLLOW_UP = { id: "send-deck", title: "Send Dana the deck", prompt: "Let's send the deck.", icon: "📊" };
 const READABLE = `Summary\n\n\`\`\`followups\n${JSON.stringify([FOLLOW_UP])}\n\`\`\``;
 const UNREADABLE = "Summary\n```followups\nnot json\n```";
-let writeUp = READABLE;
+let writeUp: string | Error = READABLE;
 let spoken = "";
 
 const mock = createMockAgent();
@@ -37,8 +38,9 @@ const built = buildApp(config, {
     ...mock,
     runTurn: async (input) => {
       const result = await mock.runTurn(input);
+      if (input.input.includes("The recording stopped") && writeUp instanceof Error) throw writeUp;
       if (input.input.includes("The recording started")) return { ...result, reply: BRIEF };
-      if (input.input.includes("The recording stopped")) return { ...result, reply: writeUp };
+      if (input.input.includes("The recording stopped")) return { ...result, reply: String(writeUp) };
       return result;
     },
   },
@@ -320,4 +322,34 @@ test("PRM-1131: PUT /v1/web/meetings/:id/notes answers 400 when notes is not tex
   assert.deepEqual((await stored(id)).notes, { alice: "Ask about churn" });
   assert.equal((await save("dana", id, "Dana's own")).status, 200);
   assert.deepEqual((await stored(id)).notes, { alice: "Ask about churn", dana: "Dana's own" });
+});
+
+test("PRM-2160: When the turn that writes the meeting up is refused or fails, GET /v1/web/meetings/:id says so to everyone who can read the meeting and gives the reason only to the person who recorded it", async () => {
+  const spent = "This workspace has used up its included model budget. Connect your own Claude or ChatGPT account";
+  for (const [thrown, status, reason, more] of [
+    [new RefusedTurnError("made-up refusal"), "refused", "made-up refusal", {}],
+    [new NonRetryableTurnError("made-up failure"), "failed", "made-up failure", {}],
+    [
+      new ProviderTurnError("made-up words", { code: "model_budget", retryable: false, raw: "made-up words" }),
+      "refused",
+      spent,
+      { refusalKind: "model_budget", setupCard: "model_connect" },
+    ],
+  ] as const) {
+    writeUp = thrown;
+    const id = await newMeeting();
+    await shareWith("dana", id);
+    assert.equal((await note("alice", id)).json.writeUpFailure, null);
+    assert.equal((await stop("alice", id)).status, 202);
+    await built.runs.waitFor((await stored(id)).stopRunId!, 20_000);
+    const told = (await note("alice", id)).json;
+    assert.deepEqual([told.writing, told.writeup], [false, null]);
+    const { reason: said, ...rest } = told.writeUpFailure;
+    assert.ok(said.startsWith(reason), said);
+    assert.deepEqual(rest, { status, ...more });
+    assert.deepEqual((await note("dana", id)).json.writeUpFailure, { status });
+  }
+  const written = await newMeeting();
+  await writtenUp(written, READABLE);
+  assert.equal((await note("alice", written)).json.writeUpFailure, null);
 });

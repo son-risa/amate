@@ -60,7 +60,7 @@ import type {
 } from "../connectors/background-exec-broker.ts";
 import type { MonitorBroker, BackgroundWatchResult, BackgroundUnwatchResult } from "../monitors/monitor-broker.ts";
 import { appEntrypoint, type DeployService, type DeployFile, type ExpectedApp } from "../deploy/deploy-service.ts";
-import { appSummary, appUrlOf, isPublicApp, ownsAppInScope } from "../deploy/deploy-store.ts";
+import { appSummary, isPublicApp, ownsAppInScope } from "../deploy/deploy-store.ts";
 import { carriesGitMetadata } from "../deploy/deploy-fs.ts";
 import { approvalMemory, readApprovalPolicy } from "../auto-pilot/approval-policy.ts";
 import { createAutoPilot, type AutoPilot, type AutoPilotTurn } from "../auto-pilot/service.ts";
@@ -572,7 +572,6 @@ export interface ToolContextDeps {
   auditLog?: AuditLog;
   createdBy: string;
   botActor?: boolean;
-  publicWebUrl?: string;
   publishContext?: {
     conversationKind: ConversationKind;
     channelRef?: string;
@@ -1269,10 +1268,7 @@ export function createToolContext(deps: ToolContextDeps): ToolContext {
         grantees.map((g) => g.scope),
         d.createdInScope,
       );
-      const url =
-        deps.deploy.appUrl?.(d) ??
-        appUrlOf(d, { sharedWebUrl: deps.publicWebUrl, appsDomain: undefined }) ??
-        `/d/${ref}/`;
+      const url = deps.deploy.appUrl?.(d) ?? `/d/${ref}/`;
       const dataDir = effectiveEntrypoint ? deps.deploy.providerProfile?.dataDir : undefined;
       return {
         id: d.id,

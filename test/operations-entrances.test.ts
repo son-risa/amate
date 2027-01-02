@@ -99,6 +99,7 @@ const config = testConfig({
   workers: 8,
 });
 config.awsDeploy = { ...config.awsDeploy, appsDomain: "apps.example.com", gateSecret: SECRET };
+config.deployAppsSessionSecret = SECRET;
 
 const model = createMockAgent();
 const turns: AgentTurnInput[] = [];

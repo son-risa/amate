@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 153（上流 66、AMATE 87）
+- L1 REQ-42 AI と会話する: 区分 15、約束 154（上流 66、AMATE 88）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 18（上流 13、AMATE 5）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 24（上流 5、AMATE 19）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
@@ -567,7 +567,7 @@
       - 検査 TST-4922 `test/outside-people-entrances.test.ts`
       - 検査 TST-4923 `test/outside-people-entrances.test.ts` `PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves`
   - **REQ-24 アプリをそれ自身のアドレスで出す**（上流）
-    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 3 本、升 GRD-9
+    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 7 本、升 GRD-9
       - 検査 TST-69 `test/share-app.test.ts` `with an apps domain, the app detail carries the app's own address, the same one a browser is redirected to`
       - 検査 TST-4956 `test/named-person-entrances.test.ts`
       - 検査 TST-4957 `test/named-person-entrances.test.ts` `PRM-14: an app's own address, as appUrl and as the browser redirect, is offered only when the gate that serves it is configured`
@@ -1042,6 +1042,10 @@
   - PRM-2119 alice は画面から、自分が録音した会議にメモを書け、会議をそのメモとともに開ける。会議を共有されていない bob は、開こうとしても、メモを書こうとしても 404 not_found になり、何も書かれない。alice として見ている管理者が開こうとすると 404 meetings_disabled になる（AMATE）—— 変異 5 本
     - 検査 TST-4611 `test/outside-entrances.test.ts`
     - 検査 TST-4719 `test/outside-entrances.test.ts` `a person opens their own recorded meeting and keeps notes on it, and nobody else does`
+  - PRM-2160 録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す（AMATE）—— 変異 8 本
+    - 検査 TST-5205 `test/meeting-entrances.test.ts` `PRM-2160: When the turn that writes the meeting up is refused or fails, GET /v1/web/meetings/:id says so to everyone who can read the meeting and gives the reason only to the person who recorded it`
+    - 検査 TST-5206 `plugins/web-ui/test/meeting-write-up-failure.test.ts` `PRM-2160: a meeting whose write-up was refused or failed says so, with the reason for the person who recorded it, in both languages`
+    - 検査 TST-5207 `test/meeting-entrances.test.ts`
   - **REQ-58 複数人の共有の会話で、AI は人どうしの議論を奪わない**（AMATE）
     - PRM-68 複数の人がいる Web の共有の会話では、AI の枠は集団向けになる（先に答える、短い、議論を導かず助ける）。1 人だけなら私的な枠のまま（AMATE）—— 変異 1 本、升 GRD-2
       - 検査 TST-372 `test/prompt-modes.test.ts` `a web conversation with several participants frames the reply for a group and keeps it short; one person alone, even in a channel scope, keeps the private frame`
