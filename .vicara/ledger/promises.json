@@ -1564,8 +1564,8 @@
     "settings": []
   },
   "PRM-159": {
-    "name": "A throwaway workspace is made separately from the owner's workspace, and when there is no default workspace, when the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, it does not run in another workspace instead",
-    "ja": "使い捨ての作業場は持ち主の作業場とは別に作られ、既定の作業場が無いとき・決めた作業場の種類が使えないとき・作業場の一覧を読めないときは、別の作業場で代わりに動かない",
+    "name": "A throwaway workspace is made separately from the owner's workspace, and when there is no default workspace, when the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, it does not run in another workspace instead. One exception: when SANDBOX_CLOSED_BACKENDS lists the provider the company chose and the owner has no default workspace, the throwaway workspace is made at the deployment's provider",
+    "ja": "使い捨ての作業場は持ち主の作業場とは別に作られ、既定の作業場が無いとき・決めた作業場の種類が使えないとき・作業場の一覧を読めないときは、別の作業場で代わりに動かない。例外が 1 つある。会社の選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっていて、持ち主に既定の作業場が無いときは、使い捨ての作業場を配備の提供元に作る",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -3299,8 +3299,8 @@
     "settings": []
   },
   "PRM-342": {
-    "name": "A pack that follows its source version is re-imported only when the source version advances; a pack with its version pinned is not re-imported even if the source version advances but is marked as having a newer version, and the mark is removed when the source's head is the same as the pinned version",
-    "ja": "元の版を追いかけるパックは、元の版が進んだときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す",
+    "name": "A pack that follows its source version is re-imported only when the source version advances or its last import failed; a pack with its version pinned is not re-imported even if the source version advances but is marked as having a newer version, and the mark is removed when the source's head is the same as the pinned version",
+    "ja": "元の版を追いかけるパックは、元の版が進んだときか、前の取り込みが失敗していたときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す",
     "requirement": "REQ-47",
     "origin": "upstream",
     "state": "current",
@@ -10945,8 +10945,8 @@
     "settings": ["S-662"]
   },
   "PRM-1461": {
-    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices, and its new computers are made there; a company without it keeps the deployment's, and one that names a provider this deployment does not run is refused",
-    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る",
+    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices, and its new computers are made there; a company without it keeps the deployment's, and one that names a provider this deployment does not run is refused. When SANDBOX_CLOSED_BACKENDS lists the provider a company named, its new computers are made at the deployment's provider instead",
+    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、新しいコンピュータを配備の提供元に作る",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -11857,8 +11857,8 @@
         "files": ["src/core/orchestrator/approvals.ts", "src/agent/agent-tools/record.ts"]
       }
     },
-    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output, and the conversation asks a person to release it. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
-    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
+    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output, and the conversation asks a person to release it; in a turn with Full autonomy on it asks nobody and the output stays withheld. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
+    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
@@ -13592,8 +13592,8 @@
       "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
-    "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that",
-    "ja": "1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める",
+    "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that, unless Full autonomy is on in that turn",
+    "ja": "1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次は、「すべて任せる」がオンの回を除いて、また承認を求める",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",

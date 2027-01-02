@@ -285,6 +285,10 @@ test("a key written twice in one object is found however it is spelled or laid o
 });
 
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
+  "test/orchestrator-screening.test.ts":
+    "The fork adds two tests, that a Japanese reader sees in Japanese why input was held. No upstream line changes",
+  "test/skill-sync-engine.test.ts":
+    "The fork adds one test, that a pack whose last import failed is imported again at the same version. No upstream line changes",
   "test/harness-sessions.test.ts":
     "The fork asks a trigger whether the person still manages the scope it writes to, so the stand-in for the trigger answers that. A wait names its conversation here, so the three calls that wait pass it; the three lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES",
   "test/execute-scratch.test.ts":

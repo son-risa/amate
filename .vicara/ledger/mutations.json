@@ -65069,5 +65069,29 @@
     "runner": "core:personal-tokens",
     "promise": "PRM-2161",
     "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "full-autonomy-asks-for-release",
+    "file": "src/core/orchestrator/security-screen.ts",
+    "find": "        !turnLocal &&\n        !fullAutonomy.on &&\n",
+    "replace": "        !turnLocal &&\n",
+    "aim": "a stopped output asks for a release in a turn with Full autonomy on",
+    "why": "the person who turned the questions off is asked, and can let the stopped output in",
+    "expect_red": ["TST-5215"],
+    "runner": "core:orchestrator-screening",
+    "promise": "PRM-1556",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "skill-sync-failed-import-not-retried",
+    "file": "src/skills/skill-sync-engine.ts",
+    "find": "if (pack.lastImport?.status === \"ok\" && head === pack.lastImport.commit) return;",
+    "replace": "if (pack.lastImport && head === pack.lastImport.commit) return;",
+    "aim": "a pack whose last import failed waits for the next source version",
+    "why": "one failed import leaves the old skills in place until the source changes",
+    "expect_red": ["TST-5216"],
+    "runner": "core:skill-sync-engine",
+    "promise": "PRM-342",
+    "by": "hand, 2027-01-02"
   }
 ]

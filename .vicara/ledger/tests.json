@@ -12827,7 +12827,7 @@
     "file": "test/tenant-sandbox-backend.test.ts",
     "name": "new computers route to the tenant's backend and an unavailable one is refused",
     "runner": "core:tenant-sandbox-backend",
-    "promises": ["PRM-1461", "PRM-2163"]
+    "promises": ["PRM-1461", "PRM-2163", "PRM-159"]
   },
   "TST-3579": {
     "file": "test/tenant-sandbox-shape.test.ts",
@@ -21734,5 +21734,17 @@
     "name": "full autonomy mode merges a needs-human or waived review, but not open findings, no review or failing checks",
     "runner": "core:credential-broker",
     "promises": ["PRM-1540"]
+  },
+  "TST-5215": {
+    "file": "test/orchestrator-screening.test.ts",
+    "name": "full autonomy mode never releases content the screen blocked, and asks nobody to",
+    "runner": "core:orchestrator-screening",
+    "promises": ["PRM-1556"]
+  },
+  "TST-5216": {
+    "file": "test/skill-sync-engine.test.ts",
+    "name": "tracked pack: imports an unchanged head again while its last import failed",
+    "runner": "core:skill-sync-engine",
+    "promises": ["PRM-342"]
   }
 }
