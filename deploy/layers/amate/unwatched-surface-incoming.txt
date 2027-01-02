@@ -1,25 +1,5 @@
 # base 56229909936f45ada78393f2f4b81d89f0e5ba06
-env	SANDBOX_CLOSED_BACKENDS	no kind of computer is closed unless an operator sets it, and AMATE does not; held by PRM-2163
-env	cli/src: QM_TOKEN	the personal token `qm chat` sends; the command runs in test/personal-tokens.test.ts, held by PRM-2161
-env	cli/src: QM_URL	the address `qm chat` talks to; the command runs in test/personal-tokens.test.ts, held by PRM-2161
-env-gone	APPROVAL_SUMMARY_TIMEOUT_MS	upstream removed the setting with the model-written summary of an approval; AMATE never set it
 env-gone	AWS_SANDBOX_CPUS	upstream stopped naming a size for the AWS computer and reads none; AMATE does not run on AWS
 env-gone	AWS_SANDBOX_DISK_GB	upstream stopped naming a size for the AWS computer and reads none; AMATE does not run on AWS
-source	cli/src/commands/chat.ts	the `qm chat` command; test/personal-tokens.test.ts runs it, held by PRM-2161
-source	src/api/routes/personal-tokens.ts	the three entrances of personal tokens; who may call them is held by test/route-auth.test.ts and PRM-2161
-source	src/auto-pilot/broker-request.ts	readers of a request's path and body, moved out of the merge gate; they run only for a person with Auto-pilot
-source	src/auto-pilot/gitlab-hold.ts	the GitLab writes Auto-pilot does not let the AI make by itself; test/auto-pilot-review.test.ts and test/credential-broker.test.ts hold the upstream behavior
-source	src/auto-pilot/gitlab-merge.ts	reads a GitLab merge request before Auto-pilot merges it; test/auto-pilot-review.test.ts holds the upstream behavior
-source	src/credentials/git-login.ts	reads and renews a saved git login, moved out of src/credentials/personal-git.ts; test/personal-git-proxy.test.ts and test/keychain.test.ts hold the upstream behavior
-source	src/credentials/git-remotes.ts	the addresses of GitHub and GitLab; test/git-http-broker.test.ts and test/credential-broker.test.ts hold the upstream behavior
-source	src/resolution/protocols/full-autonomy.md	words the AI reads in a Full autonomy turn; what it may do without asking is decided in the code held by PRM-2162
-source	src/webhooks/sign-off.ts	the facts an approval card shows about a webhook; no permission is decided here
-screen	plugins/chassis/src/personal-token.ts	the prefix that marks a personal token and the reader of the header; held by PRM-2161 through both servers that read it
-export-gone	MAX_NAME_LOOKUPS	upstream removed the cap on names looked up in one Slack message
 export-gone	appArchiveUndoAvailable	upstream wrote the one-line check in plugins/web-ui/src/apps-page.ts, its only caller
 export-gone	appListRefreshCanRedraw	upstream wrote the one-line check in plugins/web-ui/src/apps-page.ts, its only caller
-export-gone	carriesGitHubToken	replaced by the check over GitHub and GitLab logins in src/credentials/git-remotes.ts
-export-gone	isGitHubCredential	replaced by the check over GitHub and GitLab logins in src/credentials/git-remotes.ts
-export-gone	providerBlockClause	upstream stopped exporting it; this repository still exports it, because plugins/web-ui/src/meeting-note.ts names the reason a summary is missing with it
-export-gone	recentPrincipalDeliveryNote	upstream replaced it with a look at the deliveries of the thread
-export-gone	withoutGitHubTokens	replaced by the same step for GitHub and GitLab in src/core/orchestrator/credential-catalog.ts
