@@ -5265,7 +5265,7 @@
     "requirement": "REQ-265",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-023", "A-024"],
     "settings": []
   },
   "PRM-555": {
@@ -11815,7 +11815,7 @@
     "requirement": "REQ-32",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-156", "A-177"],
     "settings": [],
     "no_target": "移行 0001 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、自動の出荷を止める所を外した壊し方と、取り消した名を外した壊し方のどちらでも、TST-3874 の表明が赤になる"
   },
@@ -12136,7 +12136,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-003", "S-301", "S-561"]
   },
   "PRM-1580": {
     "no_entry": {
@@ -12372,7 +12372,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-512"]
   },
   "PRM-1603": {
     "name": "On a load balancer that is not shared with other deployments, the AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for an extra rule without that tag, and for an extra target group that no tagged rule sends to",
@@ -12699,7 +12699,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-293"]
   },
   "PRM-1636": {
     "name": "A signed request between AMATE's services carries a signature made from the time, the method, the path with its query, and the text it is given to sign, which is usually the body, and core computes the same one. Without a signing secret, the request carries no signature",
@@ -12723,7 +12723,7 @@
     "requirement": "REQ-156",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-008", "A-111"],
     "settings": []
   },
   "PRM-1638": {
@@ -13018,7 +13018,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-270", "A-323"],
     "settings": []
   },
   "PRM-1664": {
@@ -14949,7 +14949,7 @@
     "requirement": "REQ-73",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-140", "A-141"],
     "settings": []
   },
   "PRM-1843": {
@@ -15028,7 +15028,7 @@
     "requirement": "REQ-142",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-336"],
     "settings": []
   },
   "PRM-1850": {
@@ -18002,6 +18002,15 @@
     "operations": ["A-449"],
     "settings": []
   },
+  "PRM-2159": {
+    "name": "When the issuer's discovery document offers DPoP with ES256, the portal makes a new key pair for each sign-in and sends a proof of that key with the code exchange, once more with the provider's nonce when the provider asks for one; an access token the provider tied to the key goes to the userinfo endpoint with a proof of the same key, and a token it did not tie is sent as a bearer token",
+    "ja": "サインインの相手の案内に、ES256 の DPoP（鍵を持っていることの証明）を受け取ると書いてあれば、ポータルはサインインのたびに新しい鍵の組を作り、コードの引き換えにその鍵の証明を付ける。相手が使い捨ての番号（nonce）を求めたら、それを入れて 1 回だけ送り直す。相手が鍵に結びつけたトークンは、同じ鍵の証明を付けて userinfo へ送り、結びつけなかったトークンは Bearer として送る",
+    "requirement": "REQ-180",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-448"],
+    "settings": []
+  },
   "PRM-2160": {
     "name": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with, and gives the reason to the recorder only; the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
     "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
@@ -18012,8 +18021,8 @@
     "settings": []
   },
   "PRM-2161": {
-    "name": "A personal token lets its owner's script list and read the owner's web sessions, start one, and send messages in it, and every other request made with it is refused; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
-    "ja": "個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
+    "name": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session, and send messages in web sessions and in subagent sessions, those begun from a chat elsewhere included, and every other request made with it is refused, sending to any other session included; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
+    "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションと、サブエージェントのセッション（Web でない会話から始まった物も含む）へ発言を送れる。そのトークンでのほかの求めは、それ以外のセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
     "requirement": "REQ-439",
     "origin": "amate",
     "state": "current",
@@ -18037,8 +18046,8 @@
         "files": ["src/sandbox/sandbox-resources.ts", "src/sandbox/sandbox-settings.ts"]
       }
     },
-    "name": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused, and a person or company that had chosen it gets new ones from the deployment's default provider. A computer already there keeps working. Core does not start when the list names that default",
-    "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない",
+    "name": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused, and a person or company that had chosen it gets new ones from the deployment's default provider. Two things are left out: a temporary computer is still made there for a person whose own computer is there, and a swarm begun there gets no new workers instead of workers elsewhere. A computer already there keeps working. Core does not start when the list names that default",
+    "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",

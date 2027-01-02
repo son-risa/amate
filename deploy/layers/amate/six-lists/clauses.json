@@ -1605,7 +1605,7 @@
       "en": "Without email settings it starts and creates no mailer.",
       "ja": "メールの設定が欠けていれば、起動はしてメールの送り手を作らない。",
       "held": [],
-      "unheld": "no target breaks it yet; TST-3771 and TST-3778 of plugins/auth/test check it"
+      "unheld": "no target breaks it yet; TST-3778 of plugins/auth/test checks it"
     },
     {
       "en": "The sign-in email carries the same link in its text and its HTML, escaped in the HTML,",
@@ -2315,6 +2315,19 @@
       "held": ["par-refusal-falls-back-to-the-browser", "par-missing-reference-falls-back"]
     }
   ],
+  "PRM-2159": [
+    {
+      "en": "When the issuer's discovery document offers DPoP with ES256, the portal makes a new key pair for each sign-in and sends a proof of that key with the code exchange, once more with the provider's nonce when the provider asks for one;",
+      "ja": "サインインの相手の案内に、ES256 の DPoP（鍵を持っていることの証明）を受け取ると書いてあれば、ポータルはサインインのたびに新しい鍵の組を作り、コードの引き換えにその鍵の証明を付ける。相手が使い捨ての番号（nonce）を求めたら、それを入れて 1 回だけ送り直す。",
+      "held": ["dpop-offer-ignored", "dpop-sent-without-es256", "dpop-one-key-for-all", "dpop-nonce-ignored"],
+      "uncounted": "one function, exchangeCode, makes the key, and the test reads the key of the proofs of two sign-ins one after the other"
+    },
+    {
+      "en": "an access token the provider tied to the key goes to the userinfo endpoint with a proof of the same key, and a token it did not tie is sent as a bearer token",
+      "ja": "相手が鍵に結びつけたトークンは、同じ鍵の証明を付けて userinfo へ送り、結びつけなかったトークンは Bearer として送る",
+      "held": ["dpop-one-proof-for-both", "dpop-bound-token-sent-as-bearer", "dpop-bearer-token-sent-as-bound"]
+    }
+  ],
   "PRM-63": [
     {
       "en": "A person's Outlook mail token never reaches the computer",
@@ -2841,14 +2854,23 @@
   ],
   "PRM-2161": [
     {
-      "en": "A personal token lets its owner's script list and read the owner's web sessions, start one, and send messages in it,",
-      "ja": "個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。",
-      "held": ["personal-token-cannot-start-a-session"]
+      "en": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session,",
+      "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、",
+      "held": [
+        "personal-token-cannot-list-sessions",
+        "personal-token-cannot-read-a-session",
+        "personal-token-cannot-start-a-session"
+      ]
     },
     {
-      "en": "and every other request made with it is refused;",
-      "ja": "そのトークンでのほかの求めは断る。",
-      "held": ["personal-token-opens-every-entrance"],
+      "en": "and send messages in web sessions and in subagent sessions, those begun from a chat elsewhere included,",
+      "ja": "Web のセッションと、サブエージェントのセッション（Web でない会話から始まった物も含む）へ発言を送れる。",
+      "held": ["personal-token-cannot-send-to-a-subagent"]
+    },
+    {
+      "en": "and every other request made with it is refused, sending to any other session included;",
+      "ja": "そのトークンでのほかの求めは、それ以外のセッションへの発言も含めて断る。",
+      "held": ["personal-token-opens-every-entrance", "personal-token-sends-to-a-session-elsewhere"],
       "census": [
         {
           "find": "personalToken: true",
@@ -2934,7 +2956,7 @@
   ],
   "REQ-439": [
     {
-      "ja": "個人用トークンを作った人は、スクリプトから、自分の Web のセッションを始め、読み、続けることができ、ほかのことはできない。",
+      "ja": "個人用トークンを作った人は、スクリプトから、自分に見えるセッションを読み、Web のセッションを始め、Web のセッションとサブエージェントのセッションを続けることができ、ほかのことはできない。",
       "held": ["PRM-2161"]
     },
     {
@@ -2952,6 +2974,18 @@
       "en": "and a person or company that had chosen it gets new ones from the deployment's default provider.",
       "ja": "そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。",
       "held": ["closed-provider-kept-by-a-person", "closed-provider-kept-by-a-company"]
+    },
+    {
+      "en": "Two things are left out: a temporary computer is still made there for a person whose own computer is there,",
+      "ja": "例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。",
+      "held": [],
+      "unheld": "read in src/sandbox/sandbox-routing.ts, where a temporary computer takes the backend of the person's own one; no test makes one on a closed provider"
+    },
+    {
+      "en": "and a swarm begun there gets no new workers instead of workers elsewhere.",
+      "ja": "そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。",
+      "held": [],
+      "unheld": "read in src/swarms/swarm-service.ts, where a worker takes the backend its swarm began with; no test closes the provider of a running swarm"
     },
     {
       "en": "A computer already there keeps working.",
