@@ -64565,5 +64565,17 @@
     "runner": "portal:discovery-return-entrances",
     "promise": "PRM-2158",
     "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "clear-asks-busy-before-reading",
+    "file": "src/sessions/session-items.ts",
+    "find": "const seqs = await db.forTenant(tenant).q(SEQS, [writer.sessionId]);\n        const [busy, carry] = await Promise.all([clear.busy(), clear.carry()]);",
+    "replace": "const [busy, seqs, carry] = await Promise.all([\n          clear.busy(),\n          db.forTenant(tenant).q(SEQS, [writer.sessionId]),\n          clear.carry(),\n        ]);",
+    "expect_red": ["TST-5214"],
+    "runner": "core:signed-in-actions",
+    "promise": "PRM-2164",
+    "aim": "a clear hides the message of a turn that just started",
+    "why": "a person's words leave the screen while AMATE still works on them",
+    "by": "hand, 2027-01-02"
   }
 ]

@@ -18013,5 +18013,14 @@
     "state": "current",
     "operations": ["A-591"],
     "settings": []
+  },
+  "PRM-2164": {
+    "name": "A clear of a person's main chat does not hide the message of a turn that is still running: when the message is there before the clear is written, the clear gets 409 busy and the message stays on the web screen",
+    "ja": "AMATE との主な会話を片付けても、まだ動いている回の発言は隠れない。片付けの印を書く前にその発言が届いていれば、片付けは 409 busy になり、発言は画面に残る",
+    "requirement": "REQ-429",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-632"],
+    "settings": []
   }
 }

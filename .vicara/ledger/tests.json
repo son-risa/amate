@@ -18063,7 +18063,8 @@
       "PRM-2113",
       "PRM-2114",
       "PRM-2115",
-      "PRM-2137"
+      "PRM-2137",
+      "PRM-2164"
     ]
   },
   "TST-4597": {
@@ -21706,5 +21707,11 @@
   "TST-5207": {
     "file": "test/meeting-entrances.test.ts",
     "promises": ["PRM-2160"]
+  },
+  "TST-5214": {
+    "file": "test/signed-in-actions.test.ts",
+    "name": "a clear that meets a turn just starting is refused, and the turn's message stays on the web screen",
+    "runner": "core:signed-in-actions",
+    "promises": ["PRM-2164"]
   }
 }

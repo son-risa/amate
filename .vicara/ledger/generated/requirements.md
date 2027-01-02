@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 154（上流 66、AMATE 88）
+- L1 REQ-42 AI と会話する: 区分 15、約束 155（上流 66、AMATE 89）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 18（上流 13、AMATE 5）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 24（上流 5、AMATE 19）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
@@ -1429,6 +1429,9 @@
     - PRM-2111 alice は画面から、AMATE との主な会話を片付けられ、それより前の発言は画面から外れる。alice の会話にいない mallory は 404 not_found になり、会話は元のまま残る。alice のほかの会話を片付ける求めは 404 not_found になり、その会話は元のまま残る（AMATE）—— 変異 3 本
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4711 `test/signed-in-actions.test.ts` `a person clears their own main chat from the web screen, and neither another person nor a clear of another chat does anything`
+    - PRM-2164 AMATE との主な会話を片付けても、まだ動いている回の発言は隠れない。片付けの印を書く前にその発言が届いていれば、片付けは 409 busy になり、発言は画面に残る（AMATE）—— 変異 1 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-5214 `test/signed-in-actions.test.ts` `a clear that meets a turn just starting is refused, and the turn's message stays on the web screen`
   - **REQ-430 会話の末尾の下見は、参加している人にだけ返す**（上流）
     - 面: `route:GET /v1/sessions/tails`
     - PRM-1363 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（上流）—— 変異 2 本
