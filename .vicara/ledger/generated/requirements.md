@@ -3867,7 +3867,7 @@
     - PRM-158 alice が personal:alice に作ったコンピューターについて、それへのアクセス、personal:alice の一覧、personal:alice での作成、personal:alice の既定の設定は、いずれも bob を権限エラーで断り、admin はアクセスできる。admin が personal:bob の既定をそれに設定しようとすると、既定はこの範囲のものでなければならないので断られる。チャンネルの範囲 C1 では、alice が直接作ると権限エラーで断られ、alice がそこで確かめ済みの話し手である回では、C1 で bob として作ることも personal:bob で alice として作ることも権限エラーで断られる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-635 `test/sandbox-resources.test.ts` `scope ACL protects inventory and target access and prevents cross-scope default credential relocation`
       - 検査 TST-2017 `test/sandbox-resources.test.ts` `a verified speaker's current turn can create only its own new scope computer without directory mutations`
-    - PRM-159 使い捨ての作業場は、持ち主の作業場とは別に作られる。決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。作業場の指定も既定の作業場も無いときは、使い捨てでない仕事は断り、使い捨ての作業場は会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る（上流）—— 変異 2 本、升 GRD-1・GRD-6
+    - PRM-159 使い捨ての作業場は、持ち主の作業場とは別に作られる。決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。作業場の指定も既定の作業場も無いときは、使い捨ての作業場を会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る（上流）—— 変異 2 本、升 GRD-1・GRD-6
       - 検査 TST-636 `test/sandbox-routing.test.ts` `no default resource refuses provision with NoDefaultSandboxError and touches no backend`
       - 検査 TST-637 `test/sandbox-routing.test.ts` `an inventory read failure propagates instead of falling back to the default backend`
       - 検査 TST-638 `test/sandbox-routing.test.ts` `a resource on an unconstructed backend refuses to substitute`
@@ -3898,7 +3898,7 @@
       - 検査 TST-2899 `test/tenant-sandbox-shape.test.ts` `sandbox work without a bound tenant is refused once tenancy has booted`
       - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
       - 検査 TST-2901 `test/tenant-sandbox-backend.test.ts` `Superserve without any key for the tenant is refused, and unbound work fails closed`
-    - PRM-1461 会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、新しいコンピュータを配備の提供元に作る。ただし、仕事で使うコンピュータがすでにそこにあるときは、使い捨ての分をそこに作る（上流）—— 変異 5 本、升 GRD-1
+    - PRM-1461 会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも提供元が決まらない新しいコンピュータは、そこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-3577 `test/tenant-sandbox-backend.test.ts` `a tenant's backend replaces the deployment's for every scope; others keep the deployment's`
       - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
       - 検査 TST-5218 `test/tenant-sandbox-backend.test.ts` `with the tenant's backend closed, a throwaway computer stays beside a computer already there and otherwise goes to the deployment's`
@@ -6299,11 +6299,12 @@
       - 検査 TST-3865 `test/security-screener.test.ts` `the security screen proxy accepts concurrent classifications and rejects oversized work`
     - PRM-1549 選別を「見るだけ」にすると、文はすぐに通り、判定は届いた時に監査の記録に残る。止めるはずだった文は、止めるはずだったと記録する（上流）—— 変異 1 本、升 GRD-10
       - 検査 TST-3866 `test/security-screener.test.ts` `observed screening returns immediately and audits each verdict once it settles`
-    - PRM-1556 選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。ボットが始めた回と、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる（上流）—— 変異 5 本、升 GRD-10
+    - PRM-1556 選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らない。「すべて任せる」がオフの人の回で、返事が出るときは、人に解放してよいかを尋ねる。ボットが始めた回、人ではなく部屋として動く回、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる（上流）—— 変異 6 本、升 GRD-10
       - 検査 TST-3880 `test/screening-release.test.ts` `auto: real wrapper releases exact saved output without rerunning or widening permissions`
       - 検査 TST-3881 `test/screening-release.test.ts` `strict: real wrapper releases exact saved output without rerunning or widening permissions`
       - 検査 TST-5215 `test/orchestrator-screening.test.ts` `full autonomy mode never releases content the screen blocked, and asks nobody to`
       - 検査 TST-5219 `test/orchestrator-screening.test.ts` `output the screen stopped in a turn a bot started is withheld and nobody is asked to release it`
+      - 検査 TST-5220 `test/orchestrator-screening.test.ts` `a scope-actor run with no person to approve is refused when the screen quarantines a tool result`
     - PRM-1557 安全の構えが auto のとき、命令の出力の選別が失敗しても時間切れになっても、出力は「選別していない」という印を付けて渡す。監査の記録には、選別が失敗したことと、出力を通したことの両方が残る（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-3882 `test/screening-release.test.ts` `real tool output is marked and audited when the proxy errors`
       - 検査 TST-3883 `test/screening-release.test.ts` `real tool output is marked and audited when the proxy timeouts`
