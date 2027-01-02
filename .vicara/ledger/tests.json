@@ -20340,7 +20340,7 @@
   },
   "TST-4974": {
     "file": "plugins/portal/test/discovery-return-entrances.test.ts",
-    "promises": ["PRM-10", "PRM-487", "PRM-2158"]
+    "promises": ["PRM-10", "PRM-487", "PRM-2158", "PRM-2159"]
   },
   "TST-4975": {
     "file": "plugins/portal/test/discovery-return-entrances.test.ts",
@@ -21690,6 +21690,18 @@
     "name": "PRM-74: a message whose model is refused while the process lets go of its runs is handed back, not ended",
     "runner": "core:person-feature-entrances",
     "promises": ["PRM-74"]
+  },
+  "TST-5200": {
+    "file": "plugins/portal/test/discovery-return-entrances.test.ts",
+    "name": "PRM-2159: when the discovery document offers DPoP, each sign-in proves a key of its own to the token and userinfo endpoints",
+    "runner": "portal:discovery-return-entrances",
+    "promises": ["PRM-2159"]
+  },
+  "TST-5201": {
+    "file": "plugins/portal/test/discovery-return-entrances.test.ts",
+    "name": "PRM-2159: a token the provider did not tie to the key is used as a bearer token, and a provider that does not offer ES256 gets no proof",
+    "runner": "portal:discovery-return-entrances",
+    "promises": ["PRM-2159"]
   },
   "TST-5205": {
     "file": "test/meeting-entrances.test.ts",
