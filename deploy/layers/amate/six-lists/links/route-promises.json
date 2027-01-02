@@ -36,7 +36,7 @@
     },
     "GET /v1/admin/audit": {
       "ops": ["A-008"],
-      "promises": ["PRM-86", "PRM-88", "PRM-89", "PRM-246", "PRM-485", "PRM-1320", "PRM-1498", "PRM-1671"]
+      "promises": ["PRM-86", "PRM-88", "PRM-89", "PRM-246", "PRM-485", "PRM-1320", "PRM-1498", "PRM-1637", "PRM-1671"]
     },
     "POST /v1/auth-audit": {
       "ops": ["A-009"],
@@ -72,11 +72,11 @@
     },
     "POST /v1/blobs": {
       "ops": ["A-023"],
-      "promises": ["PRM-553"]
+      "promises": ["PRM-553", "PRM-554"]
     },
     "GET /v1/blobs/:id": {
       "ops": ["A-024"],
-      "promises": ["PRM-543", "PRM-553"]
+      "promises": ["PRM-543", "PRM-553", "PRM-554"]
     },
     "POST /v1/browser-model/chat/completions": {
       "ops": ["A-025"],
@@ -465,7 +465,7 @@
     },
     "GET /v1/admin/errors": {
       "ops": ["A-111"],
-      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-1372", "PRM-2106"]
+      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-1372", "PRM-1637", "PRM-2106"]
     },
     "POST /v1/admin/external-users": {
       "ops": ["A-112"],
@@ -594,11 +594,11 @@
     },
     "GET /v1/keychain/asks": {
       "ops": ["A-140"],
-      "promises": ["PRM-113"]
+      "promises": ["PRM-113", "PRM-1842"]
     },
     "POST /v1/keychain/asks": {
       "ops": ["A-141"],
-      "promises": ["PRM-113", "PRM-115"]
+      "promises": ["PRM-113", "PRM-115", "PRM-1842"]
     },
     "GET /v1/keychain/credentials": {
       "ops": ["A-142"],
@@ -654,7 +654,7 @@
     },
     "DELETE /v1/loops/:id/grants/:grantId": {
       "ops": ["A-156"],
-      "promises": ["PRM-538", "PRM-1528", "PRM-2017"]
+      "promises": ["PRM-538", "PRM-1528", "PRM-1552", "PRM-2017"]
     },
     "GET /v1/loops/inbox": {
       "ops": ["A-157"],
@@ -749,7 +749,7 @@
     },
     "POST /v1/loops/:id/autopilot": {
       "ops": ["A-177"],
-      "promises": ["PRM-139", "PRM-140", "PRM-534", "PRM-535", "PRM-1528", "PRM-2018"]
+      "promises": ["PRM-139", "PRM-140", "PRM-534", "PRM-535", "PRM-1528", "PRM-1552", "PRM-2018"]
     },
     "POST /v1/mail/broker": {
       "ops": ["A-178"],
@@ -1382,7 +1382,7 @@
     },
     "POST /v1/swarm": {
       "ops": ["A-336"],
-      "promises": ["PRM-277", "PRM-278", "PRM-1108"]
+      "promises": ["PRM-277", "PRM-278", "PRM-1108", "PRM-1849"]
     },
     "POST /v1/turns": {
       "ops": ["A-337"],
@@ -3507,7 +3507,7 @@
     "POST /api/loops/:id/autopilot": {
       "alias": "POST /v1/loops/:id/autopilot",
       "ops": ["A-177"],
-      "promises": ["PRM-139", "PRM-140", "PRM-534", "PRM-535", "PRM-1528", "PRM-2018"]
+      "promises": ["PRM-139", "PRM-140", "PRM-534", "PRM-535", "PRM-1528", "PRM-1552", "PRM-2018"]
     },
     "GET /api/loops/:id/items": {
       "alias": "GET /v1/loops/:id/items",
@@ -3833,12 +3833,12 @@
     "GET /api/admin/errors": {
       "alias": "GET /v1/admin/errors",
       "ops": ["A-111"],
-      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-1372", "PRM-2106"]
+      "promises": ["PRM-246", "PRM-259", "PRM-266", "PRM-1372", "PRM-1637", "PRM-2106"]
     },
     "GET /api/admin/audit": {
       "alias": "GET /v1/admin/audit",
       "ops": ["A-008"],
-      "promises": ["PRM-86", "PRM-88", "PRM-89", "PRM-246", "PRM-485", "PRM-1320", "PRM-1498", "PRM-1671"]
+      "promises": ["PRM-86", "PRM-88", "PRM-89", "PRM-246", "PRM-485", "PRM-1320", "PRM-1498", "PRM-1637", "PRM-1671"]
     },
     "GET /api/admin/crons": {
       "alias": "GET /v1/admin/crons",

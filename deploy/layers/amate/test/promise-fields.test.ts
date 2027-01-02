@@ -119,4 +119,8 @@ test("the field check turns red on each way the fields can break", () => {
       `${name}: expected a fault matching ${expected}, got ${JSON.stringify(faults)}`,
     );
   }
+  const broken = structuredClone(ledger);
+  const [id, promise] = Object.entries(broken.promises).find(([, p]) => p.state === "current" && p.closed)!;
+  delete promise.closed;
+  assert.deepEqual(unexplainedFaults(broken), [`${id}: names no operation, setting or closed reason`]);
 });
