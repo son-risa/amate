@@ -496,7 +496,7 @@ test("core and cli/src are diffed apart: a name core stops reading is gone thoug
   }
 });
 
-test("the tree's environment variables read through a helper given the name as a string are all seen, the nine the old walk missed that the tree still reads among them", () => {
+test("the tree's environment variables read through a helper given the name as a string are all seen, the eight the old walk missed that the tree still reads among them", () => {
   const names = envsIn(workTree(REPO));
   for (const name of [
     "MODAL_NATIVE_SNAPSHOT_INTERVAL_SEC",
@@ -505,7 +505,6 @@ test("the tree's environment variables read through a helper given the name as a
     "MODAL_SANDBOX_TIMEOUT_SEC",
     "MODAL_ROTATE_AFTER_SEC",
     "MODAL_REAP_IDLE_SEC",
-    "AWS_SANDBOX_CPUS",
     "E2B_SANDBOX_TTL_SEC",
     "MEMORABLE_HOME",
   ])

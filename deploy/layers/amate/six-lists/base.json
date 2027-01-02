@@ -3789,14 +3789,6 @@
       "t": "なし",
       "p": []
     },
-    "S-075": {
-      "t": "なし",
-      "p": []
-    },
-    "S-076": {
-      "t": "なし",
-      "p": []
-    },
     "S-077": {
       "t": "なし",
       "p": []
@@ -57575,16 +57567,6 @@
       "c": "④土台",
       "s": "確か"
     },
-    "S-075": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "サンドボックスの作成・実行"
-    },
-    "S-076": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "サンドボックスの作成・実行"
-    },
     "S-077": {
       "c": "①入口",
       "s": "見込み",
@@ -62622,32 +62604,6 @@
       "default": "8080（使う所の既定）",
       "effect": "AWS のサンドボックスの中の係のポート",
       "reader": "src/sandbox/sandbox-settings.ts:73",
-      "parent": null
-    },
-    {
-      "id": "S-075",
-      "name": "env:AWS_SANDBOX_CPUS",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "behavior-of-external",
-      "default": "4（使う所の既定）",
-      "effect": "AWS のサンドボックスの CPU 数",
-      "reader": "src/sandbox/sandbox-settings.ts:80",
-      "parent": null
-    },
-    {
-      "id": "S-076",
-      "name": "env:AWS_SANDBOX_DISK_GB",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "behavior-of-external",
-      "default": "8（使う所の既定）",
-      "effect": "AWS のサンドボックスのディスク容量",
-      "reader": "src/sandbox/sandbox-settings.ts:81",
       "parent": null
     },
     {
@@ -73256,8 +73212,6 @@
         "env:AWS_ENDPOINT_URL_S3",
         "env:AWS_REGION",
         "env:AWS_SANDBOX_AGENT_PORT",
-        "env:AWS_SANDBOX_CPUS",
-        "env:AWS_SANDBOX_DISK_GB",
         "env:AWS_SANDBOX_EGRESS_CONNECTORS",
         "env:AWS_SANDBOX_EXEC_ROLE_ARN",
         "env:AWS_SANDBOX_IMAGE",

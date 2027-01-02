@@ -7217,7 +7217,7 @@
   },
   "TST-1708": {
     "file": "deploy/layers/amate/test/setting-effects.test.ts",
-    "name": "with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute",
+    "name": "with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 29 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute",
     "runner": "layer:setting-effects",
     "promises": ["PRM-444"]
   },

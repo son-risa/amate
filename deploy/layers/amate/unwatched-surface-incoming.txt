@@ -1,4 +1,4 @@
-# base a24407f838ab058b520f90c7fd37f132e0fb7159
+# base 56229909936f45ada78393f2f4b81d89f0e5ba06
 env	cli/src: QM_TOKEN	the personal token `qm chat` sends; the command runs in test/personal-tokens.test.ts, held by PRM-2161
 env	cli/src: QM_URL	the address `qm chat` talks to; the command runs in test/personal-tokens.test.ts, held by PRM-2161
 env	SANDBOX_CLOSED_BACKENDS	no kind of computer is closed unless an operator sets it, and AMATE does not; held by PRM-2163
