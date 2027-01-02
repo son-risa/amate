@@ -848,3 +848,7 @@ dependency:light-my-request
 sweeper:Slack runtime reconciliation
 dependency:eventsource-parser
 feature-flag:watch_without_approval
+env:QM_TOKEN
+env:QM_URL
+env:SANDBOX_CLOSED_BACKENDS
+outbound-host:gitlab.com

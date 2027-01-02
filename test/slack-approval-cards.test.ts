@@ -109,6 +109,7 @@ test("a sign-off binds the exact decision and never a replayable command", async
     authorizesAudienceScope: yes,
     canManageApp: yes,
     canManageArtifactHome: yes,
+    managesGrants: yes,
     directoryMember: async (principalId: string) => ({ principalId, displayName: `Example ${principalId}` }),
     administersScope: yes,
     roomAudience: async () => ({ internalRoom: true }),
