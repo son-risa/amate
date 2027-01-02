@@ -9,10 +9,10 @@ import { setEnv, tempDir, writeDotEnv } from "./fly-fixture.ts";
 
 const SECRETS = {
   ANTHROPIC_API_KEY: "anthropic-supersecret",
-  CAPABILITY_SECRET: "capability-supersecret",
+  CAPABILITY_SECRET: "capability-supersecret-of-32-characters",
   CONNECTOR_SECRET_KEY: "connector-supersecret".repeat(2),
   CORE_SIGNING_SECRET: "core-signing-supersecret".repeat(2),
-  PORTAL_IDENTITY_SECRET: "portal-identity-supersecret",
+  PORTAL_IDENTITY_SECRET: "portal-identity-supersecret-of-32-characters",
   SKILL_SIGNING_SECRET: "skill-signing-supersecret".repeat(2),
   SB_TOKEN: "sandbox-forwarded-supersecret",
   PLUG_TOKEN: "plugin-supersecret",
