@@ -334,6 +334,7 @@ async function applyOidcDiscovery(): Promise<void> {
   fill("userinfoEndpoint", "OIDC_USERINFO_ENDPOINT");
   fill("jwksUri", "OIDC_JWKS_URI");
   if (found.parEndpoint) OIDC.parEndpoint = found.parEndpoint;
+  if (found.dpop) OIDC.dpop = true;
   if (!endSessionEndpoint && found.endSessionEndpoint) endSessionEndpoint = found.endSessionEndpoint;
 }
 const CORE_CALL_TIMEOUT_MS = 5_000;
@@ -1903,7 +1904,7 @@ async function authCallback(req: IncomingMessage, res: ServerResponse, url: URL)
   let attempted = "";
   let signInIdToken: string | null;
   try {
-    const { accessToken, idToken } = await exchangeCode(OIDC, { code, codeVerifier: tmp.pkceVerifier });
+    const { accessToken, idToken, proof } = await exchangeCode(OIDC, { code, codeVerifier: tmp.pkceVerifier });
     signInIdToken = idToken;
     const claims = await verifyIdToken(OIDC, idToken, tmp.nonce);
     if (typeof claims.sub === "string") attempted = claims.sub;
@@ -1911,7 +1912,7 @@ async function authCallback(req: IncomingMessage, res: ServerResponse, url: URL)
       const team = claims["https://slack.com/team_id"];
       if (team !== OIDC.expectedTeamId) throw new Error("workspace not permitted");
     }
-    const info = issuerUserinfo(OIDC, claims, await fetchUserinfo(OIDC, accessToken));
+    const info = issuerUserinfo(OIDC, claims, await fetchUserinfo(OIDC, accessToken, fetch, proof));
     if (typeof info.email === "string") attempted = info.email;
     const infoSub = typeof info.sub === "string" ? info.sub : "";
     if (!infoSub) throw new Error("userinfo missing sub");
