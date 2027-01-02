@@ -307,6 +307,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork's page script reads its sentences from the page, so the stand-in for the page carries them; the two replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "plugins/portal/test/local-auth-bypass.test.ts":
     "The fork sends a bypass sign-in to the audit log, so the stand-in for core records it and the first test checks it (PRM-1587). No upstream line changes",
+  "test/postgres-store.test.ts":
+    "The fork gives two ordering tests, on conversation pins and on session pages, a clock that moves with every reading, so a tie in milliseconds does not leave the order to a random id. The test PRM-283 names and every assertion stay upstream's",
   "test/ci-watch.test.ts":
     "The fork drops a 200 ms request timeout from one call, so a slow machine does not end the request early; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/deploy-always-on.test.ts":
@@ -558,6 +560,12 @@ function unheldTestLines(text: string, held: ReadonlySet<string>, rewritten: Rea
 }
 
 const UPSTREAM_TESTS_THE_FORK_REWRITES: Record<string, Record<string, string>> = {
+  "test/postgres-store.test.ts": {
+    "pg conversation pins: add, list, remove, and delete with the session":
+      "Two rows written within one millisecond tie, and the store then orders them by a random id, so the fork gives the store a clock that moves with every reading. No assertion changes",
+    "pg session pages sort by the person's last message, which appends keep":
+      "For the same reason the fork gives this store that clock too. No assertion changes",
+  },
   "test/control-service.test.ts": {
     "webhook create waits on a sign-off, then surfaces the inbound url + the secret verbatim; list elides; disable is owner-gated":
       "The fork reads the audit log at the end of this test, so its setup line also takes `built`. The fork's promise PRM-583 names it",
