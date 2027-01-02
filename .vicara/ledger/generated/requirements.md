@@ -6082,7 +6082,7 @@
       - 検査 TST-860 `test/gateway-catalog.test.ts` `malformed and oversized catalogs cannot grant access`
 - 掛かる業務の節: REQ-27 モデルと費用
   - **REQ-119 本人のモデルの鍵（本人が登録したモデルの鍵）で動く求めは、その鍵だけを使い、鍵が使えなくなっても、組織のモデルの鍵にもほかの提供元のモデルの鍵にも移らない**（上流）
-    - PRM-215 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、本人が書いた求めでモデルが決まっていれば（会話で本人が選んだか、手伝いの AI の会話で組織が手伝い用のモデルを決めている）、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、そうでなければ、もう片方の提供元の本人のモデルの鍵があればそれで続き、組織のモデルの鍵は渡らず、本人のモデルの鍵で使えないモデルを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（上流）—— 変異 4 本、升 GRD-5・GRD-8
+    - PRM-215 本人のモデルの鍵で動く求めは、待っている間に本人が鍵を外すと、本人がモデルの使い方を 1 つの提供元に決めているか、会話で 1 つの提供元の口座を選んでいるか、本人が書いた求めでモデルが決まっているか（会話で本人が選んだか、手伝いの AI の会話で組織が手伝い用のモデルを決めている）、予定の仕事が始めた求めで使うモデルを名指ししていれば、組織のモデルの鍵にもほかの提供元の本人のモデルの鍵にも移らずに失敗し、そうでなければ、もう片方の提供元の本人のモデルの鍵があればそれで続き、組織のモデルの鍵は渡らず、本人のモデルの鍵で使えないモデルを選んだ求め・組織が外したモデルを選んだ求めは断られ、本人のモデルの鍵が 1 つも無いときは、本人のモデルの鍵で動く道は選ばれず、代わりに組織のモデルの鍵も渡らない（上流）—— 変異 6 本、升 GRD-5・GRD-8
       - 検査 TST-867 `test/personal-model-account-execution.test.ts` `disconnecting a queued personal account fails without invoking any main agent or another connected provider`
       - 検査 TST-868 `test/personal-model-account-execution.test.ts` `personal web selections reject wrong providers, policy exclusions and disconnected keys`
       - 検査 TST-869 `test/personal-model-account-execution.test.ts` `a queued web selection cannot fall back to another personal provider after disconnect`

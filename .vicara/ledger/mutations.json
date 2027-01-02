@@ -21208,8 +21208,8 @@
   {
     "id": "personal-scheduled-model-unchecked",
     "file": "src/core/orchestrator.ts",
-    "find": "          if (error) throw new NonRetryableTurnError(error);\n",
-    "replace": "",
+    "find": "            runtimePurpose,\n          );\n          if (error) throw new NonRetryableTurnError(error);\n",
+    "replace": "            runtimePurpose,\n          );\n",
     "expect_red": ["TST-5103"],
     "runner": "core:review-keys-memory-and-records-entrances",
     "promise": "PRM-215",
