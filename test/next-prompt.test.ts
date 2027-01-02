@@ -11,17 +11,12 @@ import { createMockAgent } from "./support/mock-agent.ts";
 import { scopeId } from "../src/types.ts";
 import { testTenant } from "./support/test-tenant.ts";
 import { CHAT_VOICE_PROFILE_PROMPT } from "../src/agent/next-prompt-prompt.ts";
-import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { CHAT_VOICE_PROFILE_NAME } from "../src/core/orchestrator/next-prompt.ts";
 
-const BLOCKED_QUERIES =
-  "SELECT pid FROM pg_locks JOIN pg_stat_activity USING (pid) WHERE datname = current_database() AND locktype = 'advisory' AND NOT granted";
-
-test("next-prompt suggestions run only for people with the flag, on the session's latest reply and their voice profile", async (t) => {
+test("next-prompt suggestions run only for people with the flag, on the session's latest reply and their voice profile", async () => {
   const transcripts: string[] = [];
   const samples: string[] = [];
-  const config = testConfig({ dataDir: mkdtempSync(join(tmpdir(), "ap-next-prompt-")) });
-  const built = buildApp(config, {
+  const built = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "ap-next-prompt-")) }), {
     agent: {
       ...createMockAgent(),
       suggestNextPrompt: async (system: string, input: string) => {
@@ -75,19 +70,21 @@ test("next-prompt suggestions run only for people with the flag, on the session'
     suggestion: null,
     scopeId: scopeId("personal", "U1"),
   });
-  const more = { kind: "UserMessage", text: "one more thing" } as const;
-  await built.sessions.append({ sessionId }, more);
-  const db = createPgPool(config.databaseUrl!).forTenant(testTenant);
   let checks = 0;
-  const busy = async () => !++checks;
-  const carry = async () => ({});
-  const { clear } = await db.transaction(async (client) => {
-    await built.sessions.append({ sessionId }, more, client);
-    const clear = built.sessions.appendClear(testTenant, { sessionId }, { text: "cleared", busy, carry });
-    await t.waitFor(async () => assert.equal((await db.q(BLOCKED_QUERIES)).length, 1), { timeout: 10_000 });
-    return { clear };
-  });
-  assert.equal(await clear, "cleared");
+  const more = () => built.sessions.append({ sessionId }, { kind: "UserMessage", text: "one more thing" });
+  await more();
+  const late = async () => {
+    if (!checks++) await more();
+    return false;
+  };
+  assert.equal(
+    await built.sessions.appendClear(
+      testTenant,
+      { sessionId },
+      { text: "cleared", busy: late, carry: async () => ({}) },
+    ),
+    "cleared",
+  );
   const marker = (await built.sessions.getItems(sessionId)).at(-1)!;
   assert.deepEqual([checks, marker.kind, marker.throughSeq], [2, "ContextCompaction", marker.seq - 1]);
 

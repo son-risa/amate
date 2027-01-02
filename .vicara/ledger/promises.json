@@ -9879,8 +9879,8 @@
   },
   "PRM-1362": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who may be told of a reply, app titles, the scope in answers, a lock on taking an app's share back) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせてよい人、アプリの題、答えに足した範囲、アプリの共有を取り消すときの鍵）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who may be told of a reply, app titles, the scope in answers, a lock on taking an app's share back, and reading the last row of a chat before asking whether it is busy when it is cleared) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせてよい人、アプリの題、答えに足した範囲、アプリの共有を取り消すときの鍵、会話を片付けるとき、仕事中かを尋ねる前に最後の行を読むこと）は、この約束に触れない",
       "upstream": { "files": ["src/api/app-sessions.ts", "src/sessions/session-items.ts"] }
     },
     "name": "Clearing a bot's main chat with POST /v1/sessions/:id/clear returns 200, after which messages from before the clear are neither shown on the page's latest view nor given to the model, and later messages are. While the chat has an open goal it returns 409. For a session that is not a main chat it returns 404. Clearing twice returns 200 both times.",

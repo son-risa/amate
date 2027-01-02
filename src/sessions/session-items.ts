@@ -314,11 +314,8 @@ export function createSessionItems(deps: {
     async appendClear(tenant, writer, clear) {
       const SEQS = `SELECT (SELECT MAX(seq) FROM items WHERE tenant_id = ${TENANT} AND session_id = $1) AS last, (${LAST_CLEAR}) AS cleared`;
       for (;;) {
-        const [busy, seqs, carry] = await Promise.all([
-          clear.busy(),
-          db.forTenant(tenant).q(SEQS, [writer.sessionId]),
-          clear.carry(),
-        ]);
+        const seqs = await db.forTenant(tenant).q(SEQS, [writer.sessionId]);
+        const [busy, carry] = await Promise.all([clear.busy(), clear.carry()]);
         if (busy) return "busy";
         const { last, cleared } = seqs[0] ?? {};
         if (last == null || last === cleared) return "cleared";
