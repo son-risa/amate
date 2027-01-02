@@ -37,8 +37,8 @@ const PROMISES: [string, string, RegExp, string][] = [
   ],
   [
     "src/api/app-published-apps.ts",
-    "専用ドメインが無ければ利用者でない人への共有を断る",
-    /if \(!deps\.deployAppsDomain && deps\.publicWebUrl && !member\)\s*throw new Error\(\s*"this person is not a user here yet/,
+    "アプリが自分の住所を持たなければ利用者でない人への共有を断る",
+    /const ownAddress = deps\.deploy\.hasOwnAddress\?\.\(publishedApp\) \?\? false;\s*if \(!ownAddress && deps\.publicWebUrl && !member\)\s*throw new Error\(\s*"this person is not a user here yet/,
     "a link only members can open would be mailed to anyone, from the organization's sender",
   ],
   [

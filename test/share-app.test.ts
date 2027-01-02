@@ -53,6 +53,7 @@ function makeDeploy(
   externalSharing = true,
   publicLinksAvailable = true,
   aclOptions: AclStoreOptions = {},
+  links: { publicWebUrl?: string; deployAppsDomain?: string } = { publicWebUrl: "https://web.example" },
 ) {
   const aclUrl = testDatabaseUrl();
   const acl: AclStore = createAclStore(createPostgresGrantStore(aclUrl), aclOptions);
@@ -71,13 +72,18 @@ function makeDeploy(
     ...(canManageEmail ? { canManageEmail } : {}),
     externalSharingAllowed: async () => externalSharing,
     publicLinksAvailable,
-    publicWebUrl: "https://web.example",
+    ...links,
     deployDir: mkdtempSync(join(tmpdir(), "share-api-")),
   });
   return { deploy, acl, aclUrl, audits };
 }
 
-function apiHarness({ directory, ...extra }: { directory?: object; [dep: string]: unknown } = {}, made = makeDeploy()) {
+type HarnessDeps = { directory?: object; deployAppsDomain?: string; publicWebUrl?: string; [dep: string]: unknown };
+
+function apiHarness({ directory, ...extra }: HarnessDeps = {}, given?: ReturnType<typeof makeDeploy>) {
+  const { deployAppsDomain, publicWebUrl } = extra;
+  const links = deployAppsDomain || publicWebUrl ? { deployAppsDomain, publicWebUrl } : undefined;
+  const made = given ?? makeDeploy(undefined, true, true, {}, links);
   const { deploy, acl } = made;
   const app = createApp({
     advisoryLock: testAdvisoryLock(),
@@ -1206,7 +1212,7 @@ test("without an apps domain the invitation carries the web UI's own link to the
     deploy,
     acl,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
-    publicWebUrl: "https://web.example.test/",
+    publicWebUrl: "https://web.example/",
     isMemberEmail: async (email: string) => email === "invitee@example.com",
     inviteMailer: {
       async send(message: (typeof sent)[number]) {
@@ -1223,7 +1229,7 @@ test("without an apps domain the invitation carries the web UI's own link to the
     name: "notes",
   });
   const added = await callShare(app, cap("U1"), d.id, { email: "invitee@example.com" });
-  const link = "https://web.example.test/d/notes/";
+  const link = "https://web.example/d/notes/";
   assert.deepEqual(added.body.invitation, { emailSent: true, appUrl: link });
   assert.equal(sent.length, 1);
   assert.ok(sent[0]!.text.includes(link), "the email links to the app the way the owner's own Open app button does");
@@ -1348,7 +1354,8 @@ function guestHarness(
     externalSharing?: boolean;
   } = {},
 ) {
-  const { deploy, acl } = makeDeploy(undefined, opts.externalSharing ?? true);
+  const links = { deployAppsDomain: "example.test", publicWebUrl: "https://app.example.test" };
+  const { deploy, acl } = makeDeploy(undefined, opts.externalSharing ?? true, true, {}, links);
   const sent: Array<{ to: string; subject: string; text: string; html: string }> = [];
   const idpCalls: Array<{ email: string; returnTo: string }> = [];
   const audit: Array<{ at: number; principalId: string; action: string }> = Array.from(
@@ -1360,8 +1367,7 @@ function guestHarness(
     deploy,
     acl,
     identity: createIdentityService(testMap(), { externalMembers: testMap() }),
-    deployAppsDomain: "example.test",
-    publicWebUrl: "https://app.example.test",
+    ...links,
     isMemberEmail: async () => opts.member === true,
     auditLog: {
       record: (_tenant: unknown, e: (typeof audit)[number]) => void audit.push(e),
@@ -1581,7 +1587,7 @@ companyTest(
         return e;
       },
     } as never;
-    const base = { deliveries, deployAppsDomain: "amate.example" };
+    const base = { deliveries, deploy: { appUrl: () => "https://acme1-notes.amate.example/" } };
     await notifyAppShared(
       { ...base, defaultLanguage: "ja" },
       d,

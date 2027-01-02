@@ -3411,6 +3411,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
   "Couldn't load this meeting: {problem}": "この会議を読み込めませんでした: {problem}",
   "QM notes": "QM のメモ",
   "QM is writing up the meeting…": "QM が会議のまとめを書いています…",
+  "QM couldn't write up this meeting.": "QM はこの会議のまとめを書けませんでした。",
   "Sharing…": "共有中…",
   "Share with 1 attendee": "参加者 1 人と共有",
   "Share with {count} attendees": "参加者 {count} 人と共有",

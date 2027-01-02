@@ -1281,8 +1281,8 @@
   },
   "PRM-132": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "A round that is redone does not post again what has already been delivered and posts only what has not yet been posted",
@@ -1497,8 +1497,8 @@
   },
   "PRM-152": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "Trying to write under a workspace's memory/ is refused with a pointer to the memory tool, reading a memory file returns the saved memory note and not the copy inside the workspace, and the setting that does not recall memory is not broken by a detour",
@@ -1633,8 +1633,8 @@
   },
   "PRM-166": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "The time limit attached to a command is shortened to the configured maximum even if the AI asks for longer, and the signal that cancels the round is passed to the command together with the time limit",
@@ -2254,8 +2254,8 @@
   },
   "PRM-228": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "When a put-away app is restored, AMATE reapplies the app's current version before making it running, and if it cannot reapply it stays put away and unopenable even to the owner, and restoring at the same time or restoring again in succession leaves it unchanged in the running state",
@@ -2399,8 +2399,8 @@
   },
   "PRM-240": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "A skill's files are placed in the workspace when the skill is loaded and remain for the next round, the files of a put-away skill cannot be loaded, and in ordinary work (running commands, reading and writing files) AMATE does not write skill files into the workspace",
@@ -2933,8 +2933,8 @@
   },
   "PRM-286": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "The conversation status notice (a notice telling a screen watching that a conversation is running, waiting for approval or idle) says idle only once after running within one round, does not say idle even when an earlier round ends while another round is still waiting in the same conversation and says it after the last round ends, and even for a round that ended in failure says waiting for approval if an undecided approval remains in the saved record; the notice carries the conversation's number and the saved time as the time the round ended",
@@ -3196,8 +3196,8 @@
     "settings": []
   },
   "PRM-330": {
-    "name": "The inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times, sending the person's Slack token on each request; any other redirect is refused without asking the host it points to",
-    "ja": "受信箱項目の画像プロキシは、Slack の URL から https の Slack の host へのリダイレクトだけを最大 3 回まで辿り、各要求にその人の Slack トークンを付けて送る。ほかのリダイレクトは、行き先の host に尋ねずに断る",
+    "name": "The inbox item image proxy follows a redirect only from a Slack URL to an https Slack host, at most three times. It sends the person's Slack token only to Slack file addresses (/files-pri/ or /files-tmb/ on files.slack.com or files-origin.slack.com); once a redirect leads elsewhere on Slack, it goes on without the token. Any other redirect is refused without asking the host it points to",
+    "ja": "受信箱項目の画像プロキシは、Slack の URL から https の Slack の host へのリダイレクトだけを最大 3 回まで辿る。その人の Slack トークンは、Slack のファイルの住所（files.slack.com か files-origin.slack.com の /files-pri/ か /files-tmb/）への要求にだけ付ける。リダイレクトが Slack のほかの所へ移った後は、トークンを付けずに読む。ほかのリダイレクトは、行き先の host に尋ねずに断る",
     "requirement": "REQ-17",
     "origin": "amate",
     "state": "current",
@@ -3272,8 +3272,8 @@
   },
   "PRM-340": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "An app that is not in use becomes stopped after the decided time and its address is detached, but with a provider that puts the box to sleep and wakes it itself it keeps the running state and the address, an app decided to be always running is not stopped, and if its box is gone it is started again",
@@ -3454,8 +3454,8 @@
   },
   "PRM-358": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how other settings are read, notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ほかの設定の読み方、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (how other settings are read, notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（ほかの設定の読み方、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/config.ts#loadConfig", "src/core/orchestrator.ts"] }
     },
     "name": "When the operator turns swarms off (SWARMS_ENABLED=false; other background work is not turned off, and a value that cannot be read as on or off is refused when the settings are read), a swarm message round and a person's round into a swarm child's conversation fail and end at once without calling the model, and a swarm message round writes no failure notice into the conversation and makes no sending",
@@ -3496,8 +3496,8 @@
   },
   "PRM-362": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "An app decided to be always running is not stopped by rechecking the decision just before it is put away, and an app whose decision was turned off after the put-away list was taken is not started again",
@@ -4455,8 +4455,8 @@
     "settings": []
   },
   "PRM-475": {
-    "name": "POST /v1/composio/twitter/media answers 403 without any provider call to a browser session, to a request with no capability and to a capability with a stale run lease. For alice's ACTIVE twitter connection ca_alice and a PNG it sends initialize (media_type image/png, the byte count, media_category tweet_image), append with segment_index 0 and finalize to api.x.com/2/media/upload through the Composio proxy with that connection, answers 200 with media id 1001, image/png, the byte count and 86400, and audits composio.twitter_media.started then composio.twitter_media.completed; an image of 5 MB is appended as segments 0, 1 and 2. It answers 403 after the account lookup alone when the account has another id, is EXPIRED or disabled, or is a gmail connection, and when the run ends during that lookup. A body that adds endpoint or user_id answers 400 and a GIF answers 415, without a provider call. When the run ends after initialize it answers 403 inactive_run without appending. An X 403 answers 502 with providerStatus 403, the detail Missing media.write and a message to reconnect X, and audits started then composio.twitter_media.failed; and an X 400 whose detail names the Composio key answers 502 with providerStatus 400 and that detail without the key",
-    "ja": "POST /v1/composio/twitter/media は、ブラウザのセッション、能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。5 MB の画像は、segment 0、1、2 として append される。アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。initialize の後に回が終わると、append せずに 403 inactive_run を返す。X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す",
+    "name": "POST /v1/composio/twitter/media answers 403 without any provider call to a browser session, to a request with no capability where the deployment does not require a signed portal identity, and to a capability with a stale run lease. For alice's ACTIVE twitter connection ca_alice and a PNG it sends initialize (media_type image/png, the byte count, media_category tweet_image), append with segment_index 0 and finalize to api.x.com/2/media/upload through the Composio proxy with that connection, answers 200 with media id 1001, image/png, the byte count and 86400, and audits composio.twitter_media.started then composio.twitter_media.completed; an image of 5 MB is appended as segments 0, 1 and 2. It answers 403 after the account lookup alone when the account has another id, is EXPIRED or disabled, or is a gmail connection, and when the run ends during that lookup. A body that adds endpoint or user_id answers 400 and a GIF answers 415, without a provider call. When the run ends after initialize it answers 403 inactive_run without appending. An X 403 answers 502 with providerStatus 403, the detail Missing media.write and a message to reconnect X, and audits started then composio.twitter_media.failed; and an X 400 whose detail names the Composio key answers 502 with providerStatus 400 and that detail without the key",
+    "ja": "POST /v1/composio/twitter/media は、ブラウザのセッション、署名した本人の印を必須にしない配備での能力のない求め、古い回のリースの能力に、提供元の呼び出しなしで 403 を返す。alice の ACTIVE な twitter 接続 ca_alice と PNG については、その接続で Composio のプロキシを通して api.x.com/2/media/upload に、initialize（media_type image/png、バイト数、media_category tweet_image）、segment_index 0 の append、finalize を送り、メディア id 1001、image/png、バイト数、86400 を伴って 200 を返し、composio.twitter_media.started に続いて composio.twitter_media.completed を監査する。5 MB の画像は、segment 0、1、2 として append される。アカウントの検索だけの後に、アカウントが別の id である、EXPIRED か無効である、gmail の接続である、検索の間に回が終わったときは、403 を返す。endpoint や user_id を足す本文は 400、GIF は 415 を、提供元の呼び出しなしで返す。initialize の後に回が終わると、append せずに 403 inactive_run を返す。X の 403 は、providerStatus 403、詳細 Missing media.write、X をつなぎ直す旨のメッセージを伴って 502 を返し、started に続いて composio.twitter_media.failed を監査し、詳細が Composio の鍵を名指す X の 400 は、providerStatus 400 とその鍵を除いた詳細を伴って 502 を返す",
     "requirement": "REQ-233",
     "origin": "amate",
     "state": "current",
@@ -4491,8 +4491,8 @@
     "settings": []
   },
   "PRM-479": {
-    "name": "POST /v1/composio/authorize from alice's browser with toolkit gmail and user_id and principalId bob in the body opens a Composio tool-router session for alice's Composio user id with only gmail enabled and manage_connections off, and answers 200 with the link for connect.composio.dev/link/lk_test and for app.composio.dev/link/lt_test; it answers 502 for a link on evil.example, on connect.composio.dev.evil.example, with user:pass, over http, or on /other of connect.composio.dev; it answers 400 without a provider call for a callbackUrl of javascript:alert(1), http://evil.example/ or https://user:password@example.com/; and a capability without alice's person authority answers 403",
-    "ja": "alice のブラウザからの、本文に toolkit gmail と user_id と principalId bob を持つ POST /v1/composio/authorize は、gmail だけを有効にし manage_connections を切って、alice の Composio のユーザー id の Composio の tool-router セッションを開き、connect.composio.dev/link/lk_test と app.composio.dev/link/lt_test のリンクを伴って 200 を返す。evil.example、connect.composio.dev.evil.example、user:pass つき、http、connect.composio.dev の /other のリンクには 502 を返す。callbackUrl が javascript:alert(1)、http://evil.example/、https://user:password@example.com/ のときは、提供元の呼び出しなしで 400 を返し、alice の人の権限を持たない能力は 403 を返す",
+    "name": "POST /v1/composio/authorize from alice's browser with toolkit gmail and user_id and principalId bob in the body opens a Composio tool-router session for alice's Composio user id with only gmail enabled and manage_connections off, and answers 200 with the link for connect.composio.dev/link/lk_test and for app.composio.dev/link/lt_test; it answers 502 for a link on evil.example, on connect.composio.dev.evil.example, with user:pass, over http, or on /other of connect.composio.dev; from a turn's capability token for alice, it answers 400 without a provider call for a callbackUrl of javascript:alert(1), http://evil.example/ or https://user:password@example.com/; and a capability without alice's person authority answers 403",
+    "ja": "alice のブラウザからの、本文に toolkit gmail と user_id と principalId bob を持つ POST /v1/composio/authorize は、gmail だけを有効にし manage_connections を切って、alice の Composio のユーザー id の Composio の tool-router セッションを開き、connect.composio.dev/link/lk_test と app.composio.dev/link/lt_test のリンクを伴って 200 を返す。evil.example、connect.composio.dev.evil.example、user:pass つき、http、connect.composio.dev の /other のリンクには 502 を返す。alice の回の能力の札からの頼みでは、callbackUrl が javascript:alert(1)、http://evil.example/、https://user:password@example.com/ のときは、提供元の呼び出しなしで 400 を返し、alice の人の権限を持たない能力は 403 を返す",
     "requirement": "REQ-237",
     "origin": "amate",
     "state": "current",
@@ -4505,8 +4505,8 @@
       "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（つないだアカウントの番号を監査の行に書くこと）は、この約束に触れない",
       "upstream": { "files": ["src/api/routes/composio-callback.ts"] }
     },
-    "name": "POST /v1/composio/complete-auth from alice's browser, after her authorize call with callback https://qm.example/s/chat?composioReturn=state and with user_id bob in the body, calls complete_auth with session_uri opaque and alice's Composio user id, answers returnTo with that callback URL, and leaves no saved return; a saved return already expired answers returnTo null and is deleted; signed in through oidc:alice linked to alice, it sends alice's Composio user id, answers the saved callback URL and leaves no saved return; and a Composio 400 or a missing session URI answers 400 and records composio.connect_failed for unknown",
-    "ja": "alice のブラウザからの POST /v1/composio/complete-auth は、callback https://qm.example/s/chat?composioReturn=state での authorize の呼び出しの後、本文に user_id bob があっても、不透明な session_uri と alice の Composio のユーザー id で complete_auth を呼び、その callback URL の returnTo を返し、保存された戻りを残さない。すでに期限切れの保存された戻りには returnTo null を返して削除する。alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された callback URL を返し、保存された戻りを残さない。Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する",
+    "name": "GET /v1/composio/callback from alice's browser, after her authorize call with returnTo /s/chat and a state, which makes the callback https://qm.example/s/chat?composioReturn=state, and with user_id bob in the query, calls complete_auth with session_uri opaque and alice's Composio user id, answers 303 to that callback URL, and leaves no saved return; a saved return already expired answers 303 to the web settings page and is deleted; signed in through oidc:alice linked to alice, it sends alice's Composio user id, answers 303 to the saved callback URL and leaves no saved return; and a Composio 400 or a missing session URI answers 400 and records composio.connect_failed for unknown",
+    "ja": "alice のブラウザからの GET /v1/composio/callback は、returnTo /s/chat と state を付けた authorize の呼び出し（戻り先は https://qm.example/s/chat?composioReturn=state になる）の後、住所の問い合わせ部分に user_id bob があっても、session_uri の値 opaque と alice の Composio のユーザー id で complete_auth を呼び、その戻り先への 303 を返し、保存された戻りを残さない。すでに期限切れの保存された戻りには web の設定画面への 303 を返して削除する。alice にリンクされた oidc:alice でサインインしていれば、alice の Composio のユーザー id を送り、保存された戻り先への 303 を返し、保存された戻りを残さない。Composio の 400 や session URI の欠落は 400 を返し、unknown について composio.connect_failed を記録する",
     "requirement": "REQ-238",
     "origin": "amate",
     "state": "current",
@@ -4785,8 +4785,8 @@
     "settings": []
   },
   "PRM-507": {
-    "name": "Cancelling the active or the paused goal of U1's web session, through the app's cancelSessionGoal behind POST /v1/sessions/:id/goal/cancel, answers null to U2 once U2 is a participant who cannot write U1's personal scope, and the goal stays open",
-    "ja": "U1 の Web セッションの有効なゴールまたは一時停止したゴールの取り消し（POST /v1/sessions/:id/goal/cancel の裏のアプリの cancelSessionGoal）は、U2 が U1 の個人の範囲に書けない参加者であるとき、U2 に null を返し、ゴールは開いたままである",
+    "name": "Cancelling the active or the paused goal of U1's web session, through POST /v1/sessions/:id/goal/cancel, answers 404 not_found to U2 once U2 is a participant who cannot write U1's personal scope, and the goal stays open",
+    "ja": "U1 の Web セッションの有効なゴールまたは一時停止したゴールの取り消し（POST /v1/sessions/:id/goal/cancel）は、U2 が U1 の個人の範囲に書けない参加者であるとき、U2 に 404 not_found を返し、ゴールは開いたままである",
     "requirement": "REQ-252",
     "origin": "amate",
     "state": "current",
@@ -4808,8 +4808,8 @@
     "settings": []
   },
   "PRM-509": {
-    "name": "Detaching a subagent session of private channel C1 from its parent, through the app's detachSession behind POST /v1/sessions/:id/detach, answers null to U1 after U1 has left C1, and the session keeps its parent",
-    "ja": "非公開チャンネル C1 の subagent セッションを親から切り離す操作（POST /v1/sessions/:id/detach の裏のアプリの detachSession）は、U1 が C1 を離れた後は U1 に null を返し、セッションは親を保つ",
+    "name": "Detaching a subagent session of a private channel from its parent, through POST /v1/sessions/:id/detach, answers 404 not_found to U1 after U1 has left the channel, and the session keeps its parent",
+    "ja": "非公開チャンネルの subagent セッションを親から切り離す操作（POST /v1/sessions/:id/detach）は、U1 がそのチャンネルを離れた後は U1 に 404 not_found を返し、セッションは親を保つ",
     "requirement": "REQ-252",
     "origin": "amate",
     "state": "current",
@@ -4951,8 +4951,8 @@
     "settings": []
   },
   "PRM-521": {
-    "name": "GET /v1/shares/app/:id answers U1, the owner, 200 with the grantee personal:U2 at write, answers 200 to U2, to whom U1 gave manage access, and answers 403 to U3, to whom U1 gave view access, and to a request with no capability",
-    "ja": "GET /v1/shares/app/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 と、能力の無い求めには 403 を返す",
+    "name": "GET /v1/shares/deploy/:id for an app answers U1, the owner, 200 with the grantee personal:U2 at write, answers 200 to U2, to whom U1 gave manage access, and answers 403 to U3, to whom U1 gave view access; a signed source request with no signed-in person and no capability gets 401 where the deployment requires a signed portal identity, and 403 where it does not",
+    "ja": "アプリの GET /v1/shares/deploy/:id は、持ち主 U1 に、受け手 personal:U2 が write であると答えて 200 を返し、U1 が管理の権限を与えた U2 にも 200 を返し、U1 が見る権限を与えた U3 には 403 を返す。サインインした人の印も能力も無い、署名した source の求めには、署名した本人の印を必須にする配備では 401 を返し、必須にしない配備では 403 を返す",
     "requirement": "REQ-257",
     "origin": "amate",
     "state": "current",
@@ -5109,8 +5109,8 @@
     "settings": []
   },
   "PRM-538": {
-    "name": "DELETE /v1/loops/:id/grants/:grantId answers 403 approval_unavailable to a source call signed as josh",
-    "ja": "DELETE /v1/loops/:id/grants/:grantId は、josh として署名されたソースの呼び出しに 403 approval_unavailable を返す",
+    "name": "DELETE /v1/loops/:id/grants/:grantId answers 403 approval_unavailable to a source call that names josh but carries no signed-in person, where the deployment does not require a signed portal identity",
+    "ja": "DELETE /v1/loops/:id/grants/:grantId は、署名した本人の印を必須にしない配備では、josh の名を挙げるがサインインした本人の印の無いソースの呼び出しに 403 approval_unavailable を返す",
     "requirement": "REQ-84",
     "origin": "amate",
     "state": "current",
@@ -5118,8 +5118,8 @@
     "settings": []
   },
   "PRM-539": {
-    "name": "POST /v1/loops with an auto ship gate for open_pr answers 202 approval_required to josh's capability token without his person authority and 403 to a source call signed as josh",
-    "ja": "open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を、josh として署名されたソースの呼び出しに 403 を返す",
+    "name": "POST /v1/loops with an auto ship gate for open_pr answers 202 approval_required to josh's capability token without his person authority and, where the deployment does not require a signed portal identity, 403 to a source call that names josh but carries no signed-in person",
+    "ja": "open_pr の auto の出荷の門つきの POST /v1/loops は、josh の人の権限なしの能力トークンに 202 approval_required を返し、署名した本人の印を必須にしない配備では、josh の名を挙げるがサインインした本人の印の無いソースの呼び出しに 403 を返す",
     "requirement": "REQ-84",
     "origin": "amate",
     "state": "current",
@@ -5282,8 +5282,8 @@
   },
   "PRM-556": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "With sandboxBackend local, snapshotStore s3, bucket qm-storage, region us-east-1, endpoint http://minio.internal:9000 and no s3Prefix, a put of the 20 bytes complete tool output into the tool output byte store buildApp makes for the prefix tool-output/test/ answers sizeBytes 20 and sends 3 S3 requests, each to host minio.internal at path /qm-storage/tool-output/test/<blobKey>",
@@ -5333,8 +5333,8 @@
   },
   "PRM-560": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "With a backend whose computerStatus answers a provisioned machine healthy with guestResponsive true, the tool context's computerStatus called without a sandbox id answers that status unchanged when a command on the provisioned box exits 0; when provisioning throws, it answers guestResponsive false with machine healthy and a probeError naming the error and its cause; when the command exits 127, it answers guestResponsive false with no probeError",
@@ -5347,8 +5347,8 @@
   },
   "PRM-561": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "With a fake deploy provider whose rotationDue answers true for one of two deployments, maintainDeployments calls apply once in total, returns 1, leaves the due deployment running and parks only it",
@@ -5941,8 +5941,8 @@
   },
   "PRM-622": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "With the aws sandbox backend and both idle stopping settings 0, starting background work calls sandbox maintenance within one second, passing 0 and 0",
@@ -6121,8 +6121,8 @@
     "settings": []
   },
   "PRM-641": {
-    "name": "When handleFor answers the computer job-box of sandbox r-job for p-1 and the inventory says r-job is jobOnly, the tool context's backgroundWrite of \"ABCD-1234\\n\" to p-1 rejects because a job that uses private credentials does not accept input, and the broker writes nothing; when r-job is not jobOnly, it writes \"ABCD-1234\\n\" to p-1 on job-box once",
-    "ja": "handleFor が p-1 のための sandbox r-job のコンピューター job-box を答え、在庫が r-job を jobOnly とするとき、道具の文脈の \"ABCD-1234\\n\" の p-1 への backgroundWrite は、非公開の認証情報を使うジョブは入力を受けないので拒まれ、ブローカーは何も書かない。r-job が jobOnly でないときは、job-box の p-1 に \"ABCD-1234\\n\" を 1 度書く",
+    "name": "When the background job p-1 runs on a computer set aside for a job that uses private credentials, the AI's input \"ABCD-1234\\n\" to p-1 is refused because such a job does not accept input, and nothing is written; when p-1 runs on an ordinary computer, \"ABCD-1234\\n\" is written to p-1 once",
+    "ja": "裏で動くジョブ p-1 が、非公開の認証情報を使うジョブ専用のコンピューターで動いているとき、AI が p-1 へ \"ABCD-1234\\n\" を入力しようとすると、そのようなジョブは入力を受けないので断られ、何も書かれない。p-1 がふつうのコンピューターで動いているときは、p-1 に \"ABCD-1234\\n\" が 1 度書かれる",
     "requirement": "REQ-288",
     "origin": "amate",
     "state": "current",
@@ -6738,8 +6738,8 @@
     "settings": ["S-651"]
   },
   "PRM-907": {
-    "name": "Through alice's browser session, POST /api/approvals/a-1 answers 400 bad_request to an empty, unparsable, null, string, string-approved or empty-object body, and POST /api/approvals/:requestId with approved true answers 404 not_found for a-missing, for a-theirs, whose stored request is bob's, and for a-slack, whose stored thread is dm:D1; none of them reaches app.turn or signalRun",
-    "ja": "alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1 の a-slack に 404 not_found を返し、どれも app.turn や signalRun に届かない",
+    "name": "Through alice's browser session, POST /api/approvals/a-1 answers 400 bad_request to an empty, unparsable, null, string, string-approved or empty-object body, and POST /api/approvals/:requestId with approved true answers 404 not_found for a-missing, for a-theirs, whose stored request is bob's, and for a-slack, whose stored thread is dm:D1, which is neither alice's own web thread nor the thread of the conversation the approval is stored under, and whose card was not addressed to alice; none of them reaches app.turn or signalRun",
+    "ja": "alice のブラウザのセッションを通して、POST /api/approvals/a-1 は、空・解析できない・null・文字列・文字列の approved・空のオブジェクトの本文に 400 bad_request を返し、approved true つきの POST /api/approvals/:requestId は、a-missing、保存された求めが bob のものの a-theirs、保存されたスレッドが dm:D1（alice 自身の web のスレッドでも、その承認が保存された会話のスレッドでもない）で、承認の札が alice 宛てでない a-slack に 404 not_found を返し、どれも app.turn や signalRun に届かない",
     "requirement": "REQ-246",
     "origin": "amate",
     "state": "current",
@@ -6783,8 +6783,8 @@
     "settings": []
   },
   "PRM-920": {
-    "name": "personas.list answers ok with an empty list to U_BOB, who holds no role on U_ALICE's persona Ada, including while only channel C_PERSONA reads Ada, and a skill homed in Ada is not among the skills U_CAROL, who holds no role on Ada, can see",
-    "ja": "personas.list は、U_ALICE の persona Ada への役割を持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、空の一覧で ok を返し、Ada に属するスキルは、Ada への役割を持たない U_CAROL が見られるスキルに入らない",
+    "name": "GET /v1/personas answers 200 with an empty list to U_BOB, who holds no role on any persona, U_ALICE's Ada included, also while only channel C_PERSONA reads Ada, and a skill homed in Ada is not among the skills GET /v1/skills lists to U_CAROL, who holds no role on Ada",
+    "ja": "GET /v1/personas は、U_ALICE の Ada を含めてどの persona への役割も持たない U_BOB に、チャンネル C_PERSONA だけが Ada を読むあいだも含めて、200 で空の一覧を返し、Ada に属するスキルは、Ada への役割を持たない U_CAROL に GET /v1/skills が出すスキルに入らない",
     "requirement": "REQ-338",
     "origin": "amate",
     "state": "current",
@@ -7445,8 +7445,8 @@
         "files": ["src/api/routes/admin/memory.ts", "src/api/routes/shared.ts", "src/api/routes/skill-packs.ts"]
       }
     },
-    "name": "The insecure test servers that the memory-http and skill-packs-routes tests start answer 403 to these requests sent with x-admin-actor nobody@default-org, who holds no admin grant, neither org_admin nor one with owner standing: GET /v1/admin/memory/scopes; DELETE /v1/admin/memory?scope=channel:C9 for the id of the fact in that notebook, after which the notebook still holds the fact; GET /v1/admin/skill-packs/:id/catalog for a registered pack; PATCH /v1/admin/skill-packs/:id with syncMode tracked for a registered pinned pack, after which the pack stays pinned; DELETE /v1/admin/skill-packs/:id for a registered pack, after which that pack is still the one registered pack; and POST /v1/admin/skill-packs/:id/sync for a registered pack",
-    "ja": "memory-http と skill-packs-routes の試験が立てる、署名を確かめない試験用の server は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない x-admin-actor nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。登録されたパックの GET /v1/admin/skill-packs/:id/catalog。登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。登録されたパックの POST /v1/admin/skill-packs/:id/sync",
+    "name": "Core answers 403 to these requests of nobody@default-org, who holds no admin grant, neither org_admin nor one with owner standing: GET /v1/admin/memory/scopes; DELETE /v1/admin/memory?scope=channel:C9 for the id of the fact in that notebook, after which the notebook still holds the fact; GET /v1/admin/skill-packs/:id/catalog for a registered pack; PATCH /v1/admin/skill-packs/:id with syncMode tracked for a registered pinned pack, after which the pack stays pinned; DELETE /v1/admin/skill-packs/:id for a registered pack, after which that pack is still the one registered pack; and POST /v1/admin/skill-packs/:id/sync for a registered pack",
+    "ja": "core は、管理者の付与を何も持たない、つまり org_admin の付与も owner に当たる付与も持たない nobody@default-org の次の求めに、403 を返す。GET /v1/admin/memory/scopes。そのノートに保存された事実の id での DELETE /v1/admin/memory?scope=channel:C9 で、その後もノートはその事実を持つ。登録されたパックの GET /v1/admin/skill-packs/:id/catalog。登録された固定のパックへの syncMode tracked つきの PATCH /v1/admin/skill-packs/:id で、その後もパックは固定のままである。登録されたパックの DELETE /v1/admin/skill-packs/:id で、その後もそのパックは登録された唯一のパックである。登録されたパックの POST /v1/admin/skill-packs/:id/sync",
     "requirement": "REQ-130",
     "origin": "amate",
     "state": "current",
@@ -7977,8 +7977,8 @@
     "closed": "多くの操作に共通の決まり"
   },
   "PRM-1103": {
-    "name": "In a reporting run of TRACED_REQUESTS that inherits the test process's environment, which holds no SENTRY_TRACES_SAMPLE_RATE, and has SENTRY_DSN pointing at the test's collector, when the test adds no SENTRY_TRACES_SAMPLE_RATE, adds \"5\", or adds \"0\", the run exits with code 0 and the collector receives 0 transactions and 3 error events.",
-    "ja": "SENTRY_TRACES_SAMPLE_RATE を持たない試験の process の env を引き継ぎ、SENTRY_DSN を試験の受け口に向けて TRACED_REQUESTS を走らせる報告の run は、試験が SENTRY_TRACES_SAMPLE_RATE を足さないとき、\"5\" を足すとき、\"0\" を足すときのどれでも、code 0 で終わり、受け口には transaction が 0 件、誤りの event が 3 件届く。",
+    "name": "With SENTRY_DSN set, and SENTRY_TRACES_SAMPLE_RATE unset, \"5\" or \"0\", the program sends Sentry no transaction, sends 3 error events for 3 page requests that fail, and exits with code 0 when it is stopped.",
+    "ja": "SENTRY_DSN を置き、SENTRY_TRACES_SAMPLE_RATE が未設定か \"5\" か \"0\" のとき、プログラムは Sentry に transaction を送らず、失敗した 3 回のページの求めには誤りの event を 3 件送り、止めると code 0 で終わる。",
     "requirement": "REQ-155",
     "origin": "amate",
     "state": "current",
@@ -8723,8 +8723,8 @@
     "settings": []
   },
   "PRM-1186": {
-    "name": "When U1 forks a non-ephemeral Web conversation U1 takes part in (forkSession, behind POST /v1/sessions/:id/fork), a new Web conversation with another id starts on a fresh web:U1: thread and copies the source's stored items visible to U1; with upToSeq it does not copy the person's message after that seq (one tried); a turn on the fork leaves the number of the source's items unchanged",
-    "ja": "U1 が参加する一時的でない Web の会話を U1 が枝分かれさせると（POST /v1/sessions/:id/fork の裏の forkSession）、別の id で新しい web:U1: の thread の Web の会話ができ、元の保存した発言のうち U1 に見えるものを写す。upToSeq を渡すと、その番号より後の人の発言（試した 1 つ）は写さない。枝分かれの先での回は、元の会話の発言の数を変えない",
+    "name": "When U1 forks a non-ephemeral Web conversation U1 takes part in (POST /v1/sessions/:id/fork, which answers 200), a new Web conversation with another id starts on a fresh web:U1: thread and copies the source's stored items visible to U1; with upToSeq it does not copy the person's message after that seq (one tried); a turn on the fork leaves the number of the source's items unchanged",
+    "ja": "U1 が参加する一時的でない Web の会話を U1 が枝分かれさせると（POST /v1/sessions/:id/fork、200 を返す）、別の id で新しい web:U1: の thread の Web の会話ができ、元の保存した発言のうち U1 に見えるものを写す。upToSeq を渡すと、その番号より後の人の発言（試した 1 つ）は写さない。枝分かれの先での回は、元の会話の発言の数を変えない",
     "requirement": "REQ-409",
     "origin": "amate",
     "state": "current",
@@ -8741,8 +8741,8 @@
     "settings": []
   },
   "PRM-1188": {
-    "name": "In a Web conversation in U1's personal scope that U1 takes part in, suggestNextPrompt (behind POST /v1/sessions/:id/next-prompt) answers U1 with the suggestion the model returned and U1's personal scope, and answers null to a person who cannot read the conversation (stranger); the conversation it hands the model leaves out a hidden message (a hidden wake)",
-    "ja": "U1 の個人の範囲の、U1 が参加する Web の会話で、POST /v1/sessions/:id/next-prompt の裏の suggestNextPrompt は、U1 には、モデルが返した次の発言の候補と U1 の個人の範囲を返し、その会話を読めない人（stranger）には null を返す。モデルに渡す会話には、隠した発言（hidden の wake）を入れない",
+    "name": "In a Web conversation in U1's personal scope that U1 takes part in, POST /v1/sessions/:id/next-prompt answers U1 200 with the suggestion the model returned and records a session.next_prompt audit row with U1's personal scope, and answers 404 not_found to a person who cannot read the conversation (stranger); the conversation it hands the model leaves out a hidden message (a hidden wake)",
+    "ja": "U1 の個人の範囲の、U1 が参加する Web の会話で、POST /v1/sessions/:id/next-prompt は、U1 には 200 でモデルが返した次の発言の候補を返し、U1 の個人の範囲を付けた session.next_prompt の監査の行を残す。その会話を読めない人（stranger）には 404 not_found を返す。モデルに渡す会話には、隠した発言（hidden の wake）を入れない",
     "requirement": "REQ-409",
     "origin": "amate",
     "state": "current",
@@ -8750,8 +8750,8 @@
     "settings": []
   },
   "PRM-1190": {
-    "name": "For a paused goal on a conversation in U1's personal scope, resumeSessionGoal (behind POST /v1/sessions/:id/goal/resume) answers null to U2, who does not take part, and for the owner U1 makes the goal active and answers resumed true; once the goal is active, while a run is running it answers resumed false with busy, and after the goal is cancelled resumed false with no_open_goal",
-    "ja": "U1 の個人の範囲の会話の止まった（paused）目標で、POST /v1/sessions/:id/goal/resume の裏の resumeSessionGoal は、参加していない U2 には null を返し、持ち主 U1 には目標を active にして resumed true を返す。目標が active になった後、回が走っているあいだは busy を、目標を取り消した後は no_open_goal を、resumed false とともに返す",
+    "name": "For a paused goal on a conversation in U1's personal scope, POST /v1/sessions/:id/goal/resume answers 404 not_found to U2, who does not take part, and for the owner U1 makes the goal active and answers 200 with resumed true; once the goal is active, while a run is running it answers 409 busy, and after the goal is cancelled 409 no_open_goal",
+    "ja": "U1 の個人の範囲の会話の止まった（paused）目標で、POST /v1/sessions/:id/goal/resume は、参加していない U2 には 404 not_found を返し、持ち主 U1 には目標を active にして 200 と resumed true を返す。目標が active になった後、回が走っているあいだは 409 busy を、目標を取り消した後は 409 no_open_goal を返す",
     "requirement": "REQ-409",
     "origin": "amate",
     "state": "current",
@@ -8759,8 +8759,8 @@
     "settings": []
   },
   "PRM-1192": {
-    "name": "On a deployment whose directory lists member as an internal person, on a Web conversation in owner's personal scope that only owner takes part in (not fire-and-forget, a side chat or a child conversation), addSessionParticipants (behind POST /v1/sessions/:id/participants) answers not_found when member, who does not take part, tries to add someone, and answers confirm_audience with member in gains when owner adds member without an audience",
-    "ja": "member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）で、POST /v1/sessions/:id/participants の裏の addSessionParticipants は、参加していない member が人を加えようとすると not_found を返し、owner が audience なしで member を加えようとすると、confirm_audience と、gains に member を返す",
+    "name": "On a deployment whose directory lists member as an internal person, on a Web conversation in owner's personal scope that only owner takes part in (not fire-and-forget, a side chat or a child conversation), POST /v1/sessions/:id/participants answers 404 not_found when member, who does not take part, tries to add someone, and answers 409 confirm_audience with member in gains when owner adds member without an audience",
+    "ja": "member を社内の人として名簿に載せた配備で、owner の個人の範囲の、owner だけが参加する Web の会話（fire-and-forget・side chat・子の会話でないもの）で、POST /v1/sessions/:id/participants は、参加していない member が人を加えようとすると 404 not_found を返し、owner が audience なしで member を加えようとすると、409 confirm_audience と、gains に member を返す",
     "requirement": "REQ-409",
     "origin": "amate",
     "state": "current",
@@ -9214,8 +9214,8 @@
     "settings": []
   },
   "PRM-1269": {
-    "name": "In the chat owner shared by adding member (as in the test), removeSessionParticipant (behind DELETE /v1/sessions/:id/participants/:memberId) answers forbidden when member asks to remove owner, and answers ok when owner removes member, after which member can no longer read the chat",
-    "ja": "owner が member を加えて共有した会話（試験の会話）で、removeSessionParticipant（DELETE /v1/sessions/:id/participants/:memberId の裏）は、member が owner を外そうとすると forbidden を返し、owner が member を外すと ok を返し、その後 member はその会話を読めない",
+    "name": "In the chat owner shared by adding member (as in the test), DELETE /v1/sessions/:id/participants/:memberId answers 403 forbidden when member asks to remove owner, and answers 200 when owner removes member, after which member can no longer read the chat",
+    "ja": "owner が member を加えて共有した会話（試験の会話）で、DELETE /v1/sessions/:id/participants/:memberId は、member が owner を外そうとすると 403 forbidden を返し、owner が member を外すと 200 を返し、その後 member はその会話を読めない",
     "requirement": "REQ-389",
     "origin": "amate",
     "state": "current",
@@ -9241,8 +9241,8 @@
     "settings": []
   },
   "PRM-1280": {
-    "name": "In a reporting process started just before, with SENTRY_DSN pointing at the test's collector (as in the test), reportFailure sends no event for the errors `timeout exceeded when trying to connect` and `Connection terminated due to connection timeout`, and of the three failures tried sends only the event for `scheduler: tick`",
-    "ja": "SENTRY_DSN を試験の受け口に向けて起こした直後の報告の process（試験の process）で、reportFailure は、`timeout exceeded when trying to connect` と `Connection terminated due to connection timeout` の誤りの event を送らず、試した 3 つの失敗のうち `scheduler: tick` の event だけを送る",
+    "name": "Just after it starts, a program with SENTRY_DSN set sends Sentry no event for a page request that fails with `timeout exceeded when trying to connect` or `Connection terminated due to connection timeout`, and sends the event for a page request that fails with another failure",
+    "ja": "SENTRY_DSN を置いたプログラムは、起きた直後には、`timeout exceeded when trying to connect` か `Connection terminated due to connection timeout` で失敗したページの求めの event を Sentry に送らず、ほかの失敗で失敗したページの求めの event は送る",
     "requirement": "REQ-195",
     "origin": "amate",
     "state": "current",
@@ -9648,7 +9648,12 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-614"],
-    "settings": []
+    "settings": [],
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the answer also says when the write-up was refused or failed) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は、まとめが断られたか失敗したことを答えに足すことだけで、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/meetings.ts"] }
+    }
   },
   "PRM-1339": {
     "name": "GET /v1/meetings and GET /v1/meetings/:id answer 403 to an agent run whose capability does not carry person authority, even in the person's own private conversation and for a meeting they recorded",
@@ -9657,7 +9662,12 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-613", "A-614"],
-    "settings": []
+    "settings": [],
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the answer also says when the write-up was refused or failed) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は、まとめが断られたか失敗したことを答えに足すことだけで、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/meetings.ts"] }
+    }
   },
   "PRM-1340": {
     "name": "POST /v1/surfaces/teams/activities answers 401 to an activity whose bearer token Microsoft signed for an audience other than the bound workspace's bot, answers 404 to an activity from a Microsoft tenant no workspace is bound to, and passes neither to the agent",
@@ -9788,7 +9798,12 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-619"],
-    "settings": []
+    "settings": [],
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's only change in the code named here (the answer of one meeting also says when its write-up was refused or failed) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差は、1 つの会議の答えに、まとめが断られたか失敗したことを足すことだけで、この約束に触れない",
+      "upstream": { "files": ["src/api/routes/meetings.ts"] }
+    }
   },
   "PRM-1354": {
     "name": "A watch is saved only after its owner approves it. With watch_without_approval off, POST /v1/watchers returns 202 and saves nothing until the approval. A capability without the person's authority, without their own connections, from a bot, or for a channel scope gets 403 on GET /v1/watchers, and a deployment capability gets 401. Two simultaneous notices for one mailbox start one run, as the owner, in a direct conversation. Turning the watch off and approving it again keeps its cursor.",
@@ -12584,8 +12599,8 @@
   },
   "PRM-1626": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "On a deployment that serves several organizations, a skill in the deployment layer that was stored from one organization is found by another as a published skill, without a row being added to the skills table",
@@ -13574,8 +13589,8 @@
   },
   "PRM-1718": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, what MCP audit rows carry, the wording of approvals, no desktop tool, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
     "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that",
@@ -13768,8 +13783,8 @@
   },
   "PRM-1734": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "On a deployment where one Slack workspace is set up for work with people from outside, when a key asked for in a Slack thread is approved, the turn that takes the work up again runs in a group thread of a workspace that is not set up so, as the Slack thread it came from. In a channel thread of the workspace that is set up so, that turn is refused and no run is added",
@@ -14116,8 +14131,8 @@
   },
   "PRM-1766": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (who is told of a reply, translation, audit rows, branding, the web model list, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（返事を知らせる相手、訳、監査の行、会社の見た目、Web のモデルの許可リスト、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/wiring.ts"] }
     },
     "name": "When a tool call or a result is saved in the conversation, those who follow the run are told that there is something new",
@@ -15116,8 +15131,8 @@
   },
   "PRM-1860": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (whom the audit rows of an app name, who manages, shares and takes over an app, no automatic grant to a channel, reserved app names, which address an app is opened with) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（アプリの監査の行が名指す人、アプリを管理・共有・引き継ぐ人、チャンネルへ自動では開かないこと、使えないアプリ名、アプリを開くアドレス）は、この約束に触れない",
       "upstream": { "files": ["src/deploy/deploy-service.ts#createDeployService"] }
     },
     "name": "Apps that nobody has used for the set time are stopped in every organization, each for the organization it belongs to, and are marked as stopped there. Apps set to be always running are left out, and where the place that runs the apps puts them to sleep by itself, core stops none",
@@ -15434,8 +15449,8 @@
   },
   "PRM-1889": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, MCP audit rows, no desktop tool, notes in the prompt, translation, personas, the web model list) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行、デスクトップの道具を外したこと、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (names no credential may take, MCP audit rows, no desktop tool, notes in the prompt, translation, personas, the web model list, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行、デスクトップの道具を外したこと、指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、公開したアプリのリンク）は、この約束に触れない",
       "upstream": {
         "files": [
           "src/tools/primitives.ts#createToolContext",
@@ -15505,8 +15520,8 @@
   },
   "PRM-1895": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, how a skill's connection is looked up) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、スキルの接続先の引き方）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, how a skill's connection is looked up, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、スキルの接続先の引き方、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts", "src/core/orchestrator/turn-helpers.ts"] }
     },
     "name": "A turn that is marked as one without memory (skipMemory) recalls no notes, and no note is taken from it at its end. When such a turn has waited for an approval and is run again, it still carries the mark",
@@ -15519,8 +15534,8 @@
   },
   "PRM-1896": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "Notes are taken at the end of a turn only when a person's own message started it. None is taken from a turn of a helper session, from one that a schedule started, from one that another session's message started, or from one where AI opens the conversation",
@@ -15533,8 +15548,8 @@
   },
   "PRM-1897": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "The answer of a turn does not wait until the notes from it are taken, and neither does a later turn. When the notes have been written, a turn of the same person in another direct chat of theirs with AI can recall them",
@@ -15547,8 +15562,8 @@
   },
   "PRM-1898": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows) do not touch this promise",
-      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行）は、この約束に触れない",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (notes in the prompt, translation, personas, the web model list, audit rows, the link of a published app) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（指示文の注記、訳、ペルソナ、Web のモデルの許可リスト、監査の行、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/core/orchestrator.ts"] }
     },
     "name": "When a person's message reaches AI inside a wrapping that says why AI was woken, the message that is handed to the memory services for their search is the one the person sent, without the wrapping",
@@ -17988,6 +18003,15 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-449"],
+    "settings": []
+  },
+  "PRM-2160": {
+    "name": "When the turn that writes a recorded meeting up is refused or fails without a write-up, GET /v1/web/meetings/:id says so to the person who recorded the meeting and to an attendee it is shared with, and gives the reason to the recorder only; the meeting page then shows that the meeting could not be written up, and gives the recorder an explanation too",
+    "ja": "録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す",
+    "requirement": "REQ-42",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-591"],
     "settings": []
   }
 }

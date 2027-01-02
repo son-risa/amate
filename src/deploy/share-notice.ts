@@ -4,13 +4,12 @@ import { principalDestination } from "../reach/reach.ts";
 import { parseScopeId, type Permission, type ScopeId } from "../types.ts";
 import { swallow } from "../util/errors.ts";
 import { joinSentences, supportedLanguage, translator } from "../util/i18n.ts";
-import { appTitle, appUrlOf, type PublishedApp } from "./deploy-store.ts";
+import { appTitle, type PublishedApp } from "./deploy-store.ts";
 
 export async function notifyAppShared(
   deps: {
     deliveries?: Pick<DeliveryStore, "enqueue">;
-    publicWebUrl?: string;
-    deployAppsDomain?: string;
+    deploy?: { appUrl?(d: PublishedApp): string | undefined };
     isMemberEmail?: (email: string) => Promise<boolean>;
     defaultLanguage?: string;
   },
@@ -33,7 +32,7 @@ export async function notifyAppShared(
     )
       return;
     const t = translator(supportedLanguage(deps.defaultLanguage));
-    const url = appUrlOf(d, { sharedWebUrl: deps.publicWebUrl, appsDomain: deps.deployAppsDomain });
+    const url = deps.deploy?.appUrl?.(d);
     await deps.deliveries.enqueue({
       destination: principalDestination(grantee.ref, by),
       text: joinSentences(
