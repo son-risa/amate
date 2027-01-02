@@ -6154,7 +6154,7 @@
     "runner": "layer:new-surface",
     "promise": "PRM-31",
     "aim": "a function declared or bound to a constant that reads the environment by the name it is given is a helper",
-    "why": "the nine names the old walk missed that the tree still reads (six MODAL_ settings, AWS_SANDBOX_CPUS, E2B_SANDBOX_TTL_SEC, MEMORABLE_HOME) would again pass a sync unlisted",
+    "why": "the eight names the old walk missed that the tree still reads (six MODAL_ settings, E2B_SANDBOX_TTL_SEC, MEMORABLE_HOME) would again pass a sync unlisted",
     "by": "hand, 2026-10-31"
   },
   {

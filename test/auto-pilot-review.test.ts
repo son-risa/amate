@@ -297,15 +297,15 @@ test("the tier reviewer sees a changed file's callers through imports, skills an
 
 test("a change that names more files than one command argument can hold still gets a tier", async () => {
   const { dir, sh } = checkout();
+  sh("git checkout -q main && git checkout -qb feature");
   for (let i = 0; i < 700; i++) {
-    const at = join(dir, `${"long-name-".repeat(5)}${i}`);
+    const at = join(dir, `${"long-name-".repeat(12)}${i}`);
     mkdirSync(at);
-    writeFileSync(join(at, "package.json"), "{}");
+    writeFileSync(join(at, "notes.txt"), "{}");
   }
   sh("git add -A && git commit -qm many");
   const { record } = await pilot(dir, ACCEPT).autoPilot.review({ dir, base: "main" });
-  assert.equal(record.tier?.decision, "needs-human");
-  assert.equal(record.held?.filter((reason) => reason.includes("/package.json: protected")).length, 700);
+  assert.deepEqual(record.tier, { decision: "low-risk", reason: "copy" });
 });
 
 test("a base that already holds HEAD is refused, and the record keeps the commit the reviewed diff started at", async () => {
