@@ -320,20 +320,61 @@ test("PRM-215: a turn on a person's own key never moves to another key, and unus
   await keys.setApiKey("U1", "anthropic", "personal claude words");
   await keys.setApiKey("U1", "openai", "personal openai words");
   await config.setPersonalModelAuth("U1", true, "openai");
+  await keys.setApiKey("U2", "anthropic", "second claude words");
+  await keys.setApiKey("U2", "openai", "second openai words");
+  await config.setPersonalModelAuth("U2", true);
 
   const queued = await submit("U1", "gpt-5.6-terra", { async: true });
+  const picked = await submit("U2", "claude-sonnet-5", { async: true });
+  const unpicked = await submit("U2", undefined, { async: true });
+  const { sessions } = own.built;
+  const [parent, helper] = await Promise.all(
+    ["parent", "helper"].map((name) =>
+      sessions.getOrCreateByThread(`web:U2:${name}-${randomUUID()}`, "dm", personalScope("U2")),
+    ),
+  );
+  for (const session of [parent!, helper!]) await sessions.addParticipant(session.id, "U2");
+  await sessions.setParentSession(helper!.id, parent!.id);
+  await config.setPurposeRuntime("subagent", { modelId: "claude-sonnet-5" });
+  const conversation = { kind: "dm", threadRef: helper!.threadRef };
+  const inHelper = await submit("U2", undefined, { async: true, conversation });
+  const byAccount = await submit("U2", undefined, { async: true, modelAccount: "anthropic" });
+  const scheduled = await submit("U2", "claude-sonnet-5", {
+    async: true,
+    surface: "cron",
+    origin: { kind: "automation", fire: true },
+    conversation: { kind: "dm", threadRef: `cron:${randomUUID()}`, audience: [{ externalId: "U2" }] },
+  });
   assert.ok(queued.json.runId, JSON.stringify(queued.json));
   const dropped = await own.signed("U1", "POST", "/v1/user-model-auth/disconnect", {
     principalId: "U1",
     provider: "chatgpt",
   });
   assert.equal(dropped.status, 200, JSON.stringify(dropped.json));
+  await keys.delete("U2", "anthropic");
   seen.length = 0;
   runtime.start();
   const finished = await own.built.runs.waitFor(queued.json.runId, 10_000);
   assert.equal(finished.status, "failed", JSON.stringify(finished.result));
   assert.match(JSON.stringify(finished.result), /personal AI account is unavailable/);
-  assert.equal(seen.length, 0);
+  for (const [decided, reason] of [
+    [picked, /connected AI account cannot serve this model/],
+    [inHelper, /connected AI account cannot serve this model/],
+    [byAccount, /personal AI account is unavailable/],
+    [scheduled, /claude-sonnet-5 can't run here/],
+  ] as const) {
+    assert.ok(decided.json.runId, JSON.stringify(decided.json));
+    const unserved = await own.built.runs.waitFor(decided.json.runId, 10_000);
+    assert.equal(unserved.status, "failed", JSON.stringify(unserved.result));
+    assert.match(JSON.stringify(unserved.result), reason);
+  }
+  assert.equal((await own.built.runs.waitFor(unpicked.json.runId, 10_000)).status, "done");
+  assert.deepEqual(
+    seen.map((turn) => turn.providerKeys),
+    [{ openai: "second openai words" }],
+  );
+  await keys.delete("U2", "openai");
+  await config.clearPurposeRuntime("subagent");
 
   await keys.setApiKey("U1", "openai", "personal openai words");
   await config.setPersonalModelAuth("U1", true, "openai");

@@ -43,7 +43,8 @@ test("PRM-1366: migration 0064 folds every old SOUL revision into its row, newes
     await put("soul_configs", org, rev(org, 3, "row three"));
     await put("soul_history", `${org}:1`, rev(org, 1, "one"));
     await put("soul_history", `${org}:2`, rev(org, 2, "two"));
-    await put("soul_history", `${org}:3`, rev(org, 3, "row three"));
+    await put("soul_history", `${org}:3`, rev(org, 3, "old table three"));
+    await put("soul_history", "channel:C:1", rev("channel:C", 1, "one of a scope without a row"));
     await put("soul_configs", channel, {
       ...rev(channel, 5, "row five"),
       history: [rev(channel, 5, "row five"), rev(channel, 3, "row three of B")],
@@ -64,7 +65,7 @@ test("PRM-1366: migration 0064 folds every old SOUL revision into its row, newes
       assert.equal(res.status, 200, JSON.stringify(res.json));
       return res.json.soulHistory;
     };
-    assert.deepEqual(await seen(org), [rev(org, 3, "row three"), rev(org, 2, "two"), rev(org, 1, "one")]);
+    assert.deepEqual(await seen(org), [rev(org, 3, "old table three"), rev(org, 2, "two"), rev(org, 1, "one")]);
     const stored = await owner.q("SELECT json->'history' AS h FROM soul_configs WHERE id = $1", [channel]);
     assert.deepEqual(stored[0]!.h, [
       rev(channel, 5, "row five"),
@@ -74,6 +75,10 @@ test("PRM-1366: migration 0064 folds every old SOUL revision into its row, newes
     ]);
 
     const once = await rows();
+    assert.deepEqual(
+      once[0]!.map((row) => row.id),
+      [channel, org],
+    );
     await move();
     assert.deepEqual(await rows(), once);
   } finally {
@@ -84,14 +89,18 @@ test("PRM-1366: migration 0064 folds every old SOUL revision into its row, newes
 test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made under a linked name as an app's, holds its shipping and revokes its grant as the system, and leaves an app loop of another name shipping", async () => {
   const databaseUrl = config.databaseUrl!;
   const users = createPostgresUserStore(databaseUrl);
-  for (const id of ["U1", "U2"]) await users.record({ id, source: "turn", at: Date.now() });
-  await users.markApps(["U2"]);
+  for (const id of ["U1", "U2", "U3", "solo"]) await users.record({ id, source: "turn", at: Date.now() });
   await storeMembers(built.directory, [{ principalId: "U2", displayName: "U2", type: "internal", isBot: false }]);
-  await users.link({ principalId: "kit", canonicalId: "U2", evidence: "qa", linkedBy: "", createdAt: 1 });
-  for (const person of ["U1", "kit"])
+  for (const [principalId, canonicalId] of [
+    ["kit", "U2"],
+    ["robot", "U3"],
+  ] as const)
+    await users.link({ principalId, canonicalId, evidence: "qa", linkedBy: "", createdAt: 1 });
+  await users.markApps(["U2", "U3", "solo"]);
+  for (const person of ["U1", "U2", "kit", "U3", "solo"])
     await built.featureFlags.setEnabled("inbox_loops", personalScope(person), true, "admin-alice");
   const shipActions = ["send_email", "post_slack"].map((action) => ({ action, gate: "auto" as const }));
-  const make = async (createdBy: string, more: { botActor?: true } = {}) => {
+  const make = async (createdBy: string, more: { botActor?: true } = {}, grantedBy = createdBy) => {
     const { loop } = await built.loops.store.create({
       name: `loop-${randomUUID()}`,
       owner: createdBy,
@@ -106,14 +115,20 @@ test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made 
       id: `grant-${loop.id}`,
       loopId: loop.id,
       shipAction: "send_email",
-      actorId: createdBy,
+      actorId: grantedBy,
       policyVersion: 1,
       createdAt: Date.now(),
     });
     return loop.id;
   };
   const linked = await make("kit");
+  const markedBefore = await make("kit", { botActor: true });
+  const listedPerson = await make("U2");
   const already = await make("U1", { botActor: true });
+  const firstName = await make("U3");
+  const singleName = await make("solo");
+  const grantOfPerson = await make("kit", {}, "U1");
+  const grantOfApp = await make("U1", {}, "kit");
   const read = async (person: string, id: string) => {
     const res = await signed(person, "GET", `/v1/loops/${id}?principalId=${person}`);
     assert.equal(res.status, 200, JSON.stringify(res.json));
@@ -135,12 +150,15 @@ test("PRM-1552: the move marking earlier work of app sign-ins marks a loop made 
     await owner.close();
   }
 
-  const marked = await read("kit", linked);
-  assert.equal(marked.botActor, true);
-  assert.deepEqual(marked.gates, ["hold", "hold"]);
-  assert.equal(marked.revoked, true);
-  assert.equal(marked.revokedBy, "system:migration");
+  const held = { botActor: true, gates: ["hold", "hold"], revoked: true, revokedBy: "system:migration" };
+  assert.deepEqual(await read("kit", linked), held);
+  assert.deepEqual(await read("kit", markedBefore), held);
+  assert.deepEqual(await read("U2", listedPerson), { botActor: undefined, ...untouched });
   assert.deepEqual(await read("U1", already), { botActor: true, ...untouched });
+  assert.deepEqual(await read("U3", firstName), held);
+  assert.deepEqual(await read("solo", singleName), { botActor: undefined, ...untouched });
+  assert.deepEqual(await read("kit", grantOfPerson), { ...held, revoked: false, revokedBy: undefined });
+  assert.deepEqual(await read("U1", grantOfApp), { ...held, botActor: undefined, gates: ["auto", "auto"] });
 });
 
 const BEFORE_HANDLES = `

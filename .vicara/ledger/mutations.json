@@ -21170,6 +21170,66 @@
     "by": "hand, 2026-11-14"
   },
   {
+    "id": "personal-one-provider-reads-both",
+    "file": "src/core/individual-auth-routing.ts",
+    "find": "account === \"openai\" ? null : credentials.get(actorId, \"anthropic\")",
+    "replace": "credentials.get(actorId, \"anthropic\")",
+    "expect_red": ["TST-5103"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-215",
+    "aim": "an account set to one provider looks at the person's other key too",
+    "why": "a request moves to a key the person set aside",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "personal-picked-model-swapped",
+    "file": "src/core/orchestrator.ts",
+    "find": "          throw new NonRetryableTurnError(\"Your connected AI account cannot serve this model.\");",
+    "replace": "          userProviderKeys = { ...userProviderKeys };",
+    "expect_red": ["TST-5103"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-215",
+    "aim": "a request whose selected model the other key cannot serve goes on",
+    "why": "a person who selected one model is answered by another without being told",
+    "by": "hand, 2027-01-01"
+  },
+  {
+    "id": "personal-chat-account-ignored",
+    "file": "src/api/app-turn.ts",
+    "find": "await turnAccount(actor.id, req.modelAccount, origin.kind === \"human\")",
+    "replace": "await turnAccount(actor.id, undefined, origin.kind === \"human\")",
+    "expect_red": ["TST-5103"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-215",
+    "aim": "the account picked in the chat is not read",
+    "why": "a request moves to the key of a provider the person did not pick",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "personal-scheduled-model-unchecked",
+    "file": "src/core/orchestrator.ts",
+    "find": "            runtimePurpose,\n          );\n          if (error) throw new NonRetryableTurnError(error);\n",
+    "replace": "            runtimePurpose,\n          );\n",
+    "expect_red": ["TST-5103"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-215",
+    "aim": "the model a schedule names is not checked against the keys that are left",
+    "why": "a scheduled request goes on with a key or a model it did not name",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "personal-both-providers-stops",
+    "file": "src/core/individual-auth-routing.ts",
+    "find": "    if (oaiCred) return { provider: \"openai\", cred: oaiCred };\n    return null;",
+    "replace": "    if (oaiCred && requestedProvider) return { provider: \"openai\", cred: oaiCred };\n    return null;",
+    "expect_red": ["TST-5103"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-215",
+    "aim": "with no model selected, the other key is not taken up",
+    "why": "a person who allowed both providers is stopped although one of their keys still works",
+    "by": "hand, 2027-01-01"
+  },
+  {
     "id": "personal-api-key-not-per-provider",
     "file": "src/model/user-model-credential-store.ts",
     "find": "    return all.find((c) => c.service === serviceFor(provider) && c.origin === ORIGIN) ?? null;\n",
