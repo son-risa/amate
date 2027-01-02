@@ -10945,8 +10945,8 @@
     "settings": ["S-662"]
   },
   "PRM-1461": {
-    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request nor a default computer decides is made there. A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it. When SANDBOX_CLOSED_BACKENDS lists the provider a company named, such a new computer is made at the deployment's provider instead",
-    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも提供元が決まらない新しいコンピュータは、そこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る",
+    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request, a default computer nor its swarm decides is made there. A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it. When SANDBOX_CLOSED_BACKENDS lists the provider a company named, such a new computer is made at the deployment's provider instead",
+    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも、属する群れ（swarm）でも提供元が決まらない新しいコンピュータは、そこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",

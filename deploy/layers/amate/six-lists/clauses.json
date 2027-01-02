@@ -2978,8 +2978,7 @@
     {
       "en": "Two things are left out: a temporary computer is still made there for a person whose own computer is there,",
       "ja": "例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。",
-      "held": [],
-      "unheld": "read in src/sandbox/sandbox-routing.ts, where a temporary computer takes the backend of the person's own one; no test makes one on a closed provider"
+      "held": ["throwaway-leaves-the-closed-provider"]
     },
     {
       "en": "and a swarm begun there gets no new workers instead of workers elsewhere.",
@@ -3036,13 +3035,9 @@
   ],
   "PRM-1461": [
     {
-      "en": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request nor a default computer decides is made there.",
-      "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも提供元が決まらない新しいコンピュータは、そこに作られる。",
-      "held": [
-        "tenant-sandbox-backend-ignored",
-        "tenant-sandbox-backend-keeps-deployment-scopes",
-        "throwaway-leaves-the-closed-provider"
-      ]
+      "en": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request, a default computer nor its swarm decides is made there.",
+      "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも、属する群れ（swarm）でも提供元が決まらない新しいコンピュータは、そこに作られる。",
+      "held": ["tenant-sandbox-backend-ignored", "tenant-sandbox-backend-keeps-deployment-scopes"]
     },
     {
       "en": "A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it.",

@@ -65103,7 +65103,7 @@
     "why": "it is made at another provider than the computer it stands in for",
     "expect_red": ["TST-5218"],
     "runner": "core:tenant-sandbox-backend",
-    "promise": "PRM-1461",
+    "promise": "PRM-2163",
     "by": "hand, 2027-01-02"
   },
   {
