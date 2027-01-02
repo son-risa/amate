@@ -5268,7 +5268,7 @@
     "requirement": "REQ-265",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-023", "A-024"],
     "settings": []
   },
   "PRM-555": {
@@ -11818,7 +11818,7 @@
     "requirement": "REQ-32",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-156", "A-177"],
     "settings": [],
     "no_target": "移行 0001 だけを壊すと checksum の照合（db/schema.sql）で止まり、約束の試験の表明まで届かない。違う理由の赤は的に数えない。mutations.json の 1 行は 1 つの file しか壊せない。手で db/schema.sql の checksum も合わせると、自動の出荷を止める所を外した壊し方と、取り消した名を外した壊し方のどちらでも、TST-3874 の表明が赤になる"
   },
@@ -12139,7 +12139,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-003", "S-301", "S-561"]
   },
   "PRM-1580": {
     "no_entry": {
@@ -12375,7 +12375,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-512"]
   },
   "PRM-1603": {
     "name": "On a load balancer that is not shared with other deployments, the AWS routing check leaves out a listener rule tagged qm:operator-managed and its target. It fails for an extra rule without that tag, and for an extra target group that no tagged rule sends to",
@@ -12702,7 +12702,7 @@
     "origin": "upstream",
     "state": "current",
     "operations": [],
-    "settings": []
+    "settings": ["S-293"]
   },
   "PRM-1636": {
     "name": "A signed request between AMATE's services carries a signature made from the time, the method, the path with its query, and the text it is given to sign, which is usually the body, and core computes the same one. Without a signing secret, the request carries no signature",
@@ -12726,7 +12726,7 @@
     "requirement": "REQ-156",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-008", "A-111"],
     "settings": []
   },
   "PRM-1638": {
@@ -13021,7 +13021,7 @@
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-270", "A-323"],
     "settings": []
   },
   "PRM-1664": {
@@ -14952,7 +14952,7 @@
     "requirement": "REQ-73",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-140", "A-141"],
     "settings": []
   },
   "PRM-1843": {
@@ -15031,7 +15031,7 @@
     "requirement": "REQ-142",
     "origin": "upstream",
     "state": "current",
-    "operations": [],
+    "operations": ["A-336"],
     "settings": []
   },
   "PRM-1850": {
