@@ -287,8 +287,6 @@ test("a key written twice in one object is found however it is spelled or laid o
 const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string> = {
   "test/orchestrator-screening.test.ts":
     "The fork adds three tests: two that a Japanese reader sees in Japanese why input was held, and one that nobody is asked to release output stopped in a turn a bot started. No upstream line changes",
-  "test/tenant-sandbox-backend.test.ts":
-    "The fork adds one test, where a throwaway computer is made when the company's provider is closed. No upstream line changes",
   "test/skill-sync-engine.test.ts":
     "The fork adds one test, that a pack whose last import failed is imported again at the same version. No upstream line changes",
   "test/harness-sessions.test.ts":

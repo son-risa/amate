@@ -1564,8 +1564,8 @@
     "settings": []
   },
   "PRM-159": {
-    "name": "A throwaway workspace is made separately from the owner's workspace. When the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, the work does not run in another workspace instead. When no workspace is named and there is no default one, a throwaway workspace is made at the provider the company chose, or at the deployment's when the company chose none or SANDBOX_CLOSED_BACKENDS lists its choice",
-    "ja": "使い捨ての作業場は、持ち主の作業場とは別に作られる。決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。作業場の指定も既定の作業場も無いときは、使い捨ての作業場を会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る",
+    "name": "A throwaway workspace is made separately from the owner's workspace, and when there is no default workspace, when the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, it does not run in another workspace instead",
+    "ja": "使い捨ての作業場は持ち主の作業場とは別に作られ、既定の作業場が無いとき・決めた作業場の種類が使えないとき・作業場の一覧を読めないときは、別の作業場で代わりに動かない",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -10945,8 +10945,8 @@
     "settings": ["S-662"]
   },
   "PRM-1461": {
-    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request, a default computer nor its swarm decides is made there. A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it. When SANDBOX_CLOSED_BACKENDS lists the provider a company named, such a new computer is made at the deployment's provider instead",
-    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも、属する群れ（swarm）でも提供元が決まらない新しいコンピュータは、そこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る",
+    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices, and its new computers are made there; a company without it keeps the deployment's, and one that names a provider this deployment does not run is refused",
+    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",

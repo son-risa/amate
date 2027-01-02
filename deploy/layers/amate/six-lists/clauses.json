@@ -2978,7 +2978,8 @@
     {
       "en": "Two things are left out: a temporary computer is still made there for a person whose own computer is there,",
       "ja": "例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。",
-      "held": ["throwaway-leaves-the-closed-provider"]
+      "held": [],
+      "unheld": "read in src/sandbox/sandbox-routing.ts, where a temporary computer takes the backend of the person's own one; no test makes one on a closed provider"
     },
     {
       "en": "and a swarm begun there gets no new workers instead of workers elsewhere.",
@@ -2997,24 +2998,6 @@
       "held": ["closed-default-provider-boots"]
     }
   ],
-  "PRM-159": [
-    {
-      "en": "A throwaway workspace is made separately from the owner's workspace.",
-      "ja": "使い捨ての作業場は、持ち主の作業場とは別に作られる。",
-      "held": [],
-      "unheld": "no break of its own; TST-639 checks that a throwaway workspace neither claims nor locks the owner's"
-    },
-    {
-      "en": "When the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, the work does not run in another workspace instead.",
-      "ja": "決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。",
-      "held": ["sandbox-backend-substitutes"]
-    },
-    {
-      "en": "When no workspace is named and there is no default one, a throwaway workspace is made at the provider the company chose, or at the deployment's when the company chose none or SANDBOX_CLOSED_BACKENDS lists its choice",
-      "ja": "作業場の指定も既定の作業場も無いときは、使い捨ての作業場を会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る",
-      "held": ["throwaway-ignores-the-companys-provider"]
-    }
-  ],
   "PRM-342": [
     {
       "en": "A pack that follows its source version is re-imported only when the source version advances or its last import failed;",
@@ -3031,24 +3014,6 @@
       "en": "a pack with its version pinned is not re-imported even if the source version advances but is marked as having a newer version, and the mark is removed when the source's head is the same as the pinned version",
       "ja": "版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す",
       "held": ["skill-sync-pinned-never-flags"]
-    }
-  ],
-  "PRM-1461": [
-    {
-      "en": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request, a default computer nor its swarm decides is made there.",
-      "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも、属する群れ（swarm）でも提供元が決まらない新しいコンピュータは、そこに作られる。",
-      "held": ["tenant-sandbox-backend-ignored", "tenant-sandbox-backend-keeps-deployment-scopes"]
-    },
-    {
-      "en": "A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it.",
-      "ja": "入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。",
-      "held": ["tenant-sandbox-backend-unset-loses-deployment", "tenant-sandbox-backend-unavailable-allowed"]
-    },
-    {
-      "en": "When SANDBOX_CLOSED_BACKENDS lists the provider a company named, such a new computer is made at the deployment's provider instead",
-      "ja": "会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る",
-      "held": [],
-      "unheld": "held by closed-provider-kept-by-a-company, a break of PRM-2163 on the line both promises rest on: TST-3578 asks which provider a company on a closed one gets"
     }
   ],
   "PRM-1556": [

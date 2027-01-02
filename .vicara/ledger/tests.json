@@ -12827,7 +12827,7 @@
     "file": "test/tenant-sandbox-backend.test.ts",
     "name": "new computers route to the tenant's backend and an unavailable one is refused",
     "runner": "core:tenant-sandbox-backend",
-    "promises": ["PRM-1461", "PRM-2163", "PRM-159"]
+    "promises": ["PRM-1461", "PRM-2163"]
   },
   "TST-3579": {
     "file": "test/tenant-sandbox-shape.test.ts",
@@ -21746,17 +21746,6 @@
     "name": "tracked pack: imports an unchanged head again while its last import failed",
     "runner": "core:skill-sync-engine",
     "promises": ["PRM-342"]
-  },
-  "TST-5217": {
-    "file": "test/sandbox-routing.test.ts",
-    "name": "scratch with no selected computer uses the installation provider without creating a default",
-    "promises": ["PRM-159"]
-  },
-  "TST-5218": {
-    "file": "test/tenant-sandbox-backend.test.ts",
-    "name": "with the tenant's backend closed, a throwaway computer stays beside a computer already there and otherwise goes to the deployment's",
-    "runner": "core:tenant-sandbox-backend",
-    "promises": ["PRM-1461", "PRM-159", "PRM-2163"]
   },
   "TST-5219": {
     "file": "test/orchestrator-screening.test.ts",

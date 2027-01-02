@@ -65095,30 +65095,6 @@
     "by": "hand, 2027-01-02"
   },
   {
-    "id": "throwaway-leaves-the-closed-provider",
-    "file": "src/sandbox/sandbox-routing.ts",
-    "find": "const backend = resource?.backend ?? (provOpts?.scratch",
-    "replace": "const backend = (provOpts?.scratch ? undefined : resource?.backend) ?? (provOpts?.scratch",
-    "aim": "a throwaway computer ignores where the work's own computer is",
-    "why": "it is made at another provider than the computer it stands in for",
-    "expect_red": ["TST-5218"],
-    "runner": "core:tenant-sandbox-backend",
-    "promise": "PRM-2163",
-    "by": "hand, 2027-01-02"
-  },
-  {
-    "id": "throwaway-ignores-the-companys-provider",
-    "file": "src/sandbox/sandbox-routing.ts",
-    "find": "(provOpts?.scratch ? await resources.defaultBackend() : defaultBackend);",
-    "replace": "defaultBackend;",
-    "aim": "a throwaway computer without a default one ignores the provider the company chose",
-    "why": "the work of a company runs at a provider it did not choose",
-    "expect_red": ["TST-3578"],
-    "runner": "core:tenant-sandbox-backend",
-    "promise": "PRM-159",
-    "by": "hand, 2027-01-02"
-  },
-  {
     "id": "bot-turn-asks-for-release",
     "file": "src/core/orchestrator/security-screen.ts",
     "find": "        input.botActor !== true &&\n        !quarantineReleaseApprovals",
