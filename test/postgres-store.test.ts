@@ -1786,7 +1786,8 @@ test("pg participant view: pin/color are per-participant and clear", async () =>
 });
 
 test("pg conversation pins: add, list, remove, and delete with the session", async () => {
-  const s = createPostgresSessionStore(URL);
+  let at = Date.now();
+  const s = createPostgresSessionStore(URL, { now: () => ++at });
   const scope = scopeId("personal", "UPINS");
   const sess = await s.getOrCreateByThread("pins-1", "dm", scope);
 
@@ -2269,7 +2270,8 @@ test("pg LLM capture retention drops old prompt envelopes and keeps request rows
 });
 
 test("pg session pages sort by the person's last message, which appends keep", async () => {
-  const s = createPostgresSessionStore(URL);
+  let at = Date.now();
+  const s = createPostgresSessionStore(URL, { now: () => ++at });
   const me = `paging-${randomUUID()}`;
   const personal = scopeId("personal", me);
   const ids: string[] = [];
