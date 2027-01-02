@@ -3011,8 +3011,8 @@
       "held": ["sandbox-backend-substitutes"]
     },
     {
-      "en": "When no workspace is named and there is no default one, work that is not throwaway is refused, and a throwaway workspace is made at the provider the company chose, or at the deployment's when the company chose none or SANDBOX_CLOSED_BACKENDS lists its choice",
-      "ja": "作業場の指定も既定の作業場も無いときは、使い捨てでない仕事は断り、使い捨ての作業場は会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る",
+      "en": "When no workspace is named and there is no default one, a throwaway workspace is made at the provider the company chose, or at the deployment's when the company chose none or SANDBOX_CLOSED_BACKENDS lists its choice",
+      "ja": "作業場の指定も既定の作業場も無いときは、使い捨ての作業場を会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る",
       "held": ["throwaway-ignores-the-companys-provider"]
     }
   ],
@@ -3036,33 +3036,44 @@
   ],
   "PRM-1461": [
     {
-      "en": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices, and its new computers are made there;",
-      "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。",
-      "held": ["tenant-sandbox-backend-ignored", "tenant-sandbox-backend-keeps-deployment-scopes"]
+      "en": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request nor a default computer decides is made there.",
+      "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも提供元が決まらない新しいコンピュータは、そこに作られる。",
+      "held": [
+        "tenant-sandbox-backend-ignored",
+        "tenant-sandbox-backend-keeps-deployment-scopes",
+        "throwaway-leaves-the-closed-provider"
+      ]
     },
     {
-      "en": "a company without it keeps the deployment's, and one that names a provider this deployment does not run is refused.",
-      "ja": "入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る。",
+      "en": "A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it.",
+      "ja": "入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。",
       "held": ["tenant-sandbox-backend-unset-loses-deployment", "tenant-sandbox-backend-unavailable-allowed"]
     },
     {
-      "en": "When SANDBOX_CLOSED_BACKENDS lists the provider a company named, its new computers are made at the deployment's provider instead, except a throwaway one for work whose own computer is already there",
-      "ja": "会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、新しいコンピュータを配備の提供元に作る。ただし、仕事で使うコンピュータがすでにそこにあるときは、使い捨ての分をそこに作る",
-      "held": ["throwaway-leaves-the-closed-provider"],
-      "unheld": "the part before the exception is held by closed-provider-kept-by-a-company, a break of PRM-2163 on the line both promises rest on: TST-3578 asks which provider a company on a closed one gets"
+      "en": "When SANDBOX_CLOSED_BACKENDS lists the provider a company named, such a new computer is made at the deployment's provider instead",
+      "ja": "会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る",
+      "held": [],
+      "unheld": "held by closed-provider-kept-by-a-company, a break of PRM-2163 on the line both promises rest on: TST-3578 asks which provider a company on a closed one gets"
     }
   ],
   "PRM-1556": [
     {
-      "en": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output, and the conversation asks a person to release it;",
-      "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。",
+      "en": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output.",
+      "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らない。",
       "held": ["screen-stopped-output-kept"]
     },
     {
-      "en": "in a turn that a bot started, or one with Full autonomy on, it asks nobody and the output stays withheld.",
-      "ja": "ボットが始めた回と、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。",
-      "held": ["full-autonomy-asks-for-release", "bot-turn-asks-for-release"],
-      "uncounted": "the Japanese name of Full autonomy holds the word for all; the sentence speaks of two kinds of turn"
+      "en": "In a person's turn without Full autonomy that ends with a reply, the conversation asks a person to release it.",
+      "ja": "「すべて任せる」がオフの人の回で、返事が出るときは、人に解放してよいかを尋ねる。",
+      "held": [],
+      "unheld": "no break of its own; TST-3880 and TST-3881 get a request for a release in a person's turn and answer it",
+      "uncounted": "the Japanese name of Full autonomy holds the word for all; the sentence speaks of kinds of turn"
+    },
+    {
+      "en": "A turn that a bot started, one that runs as the room and not as a person, and one with Full autonomy on ask nobody, and the output stays withheld.",
+      "ja": "ボットが始めた回、人ではなく部屋として動く回、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。",
+      "held": ["full-autonomy-asks-for-release", "bot-turn-asks-for-release", "room-turn-asks-for-release"],
+      "uncounted": "the Japanese name of Full autonomy holds the word for all; the sentence speaks of kinds of turn"
     },
     {
       "en": "An approval for the session or for always is refused with the reason that it can only be released once.",

@@ -1564,8 +1564,8 @@
     "settings": []
   },
   "PRM-159": {
-    "name": "A throwaway workspace is made separately from the owner's workspace. When the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, the work does not run in another workspace instead. When no workspace is named and there is no default one, work that is not throwaway is refused, and a throwaway workspace is made at the provider the company chose, or at the deployment's when the company chose none or SANDBOX_CLOSED_BACKENDS lists its choice",
-    "ja": "使い捨ての作業場は、持ち主の作業場とは別に作られる。決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。作業場の指定も既定の作業場も無いときは、使い捨てでない仕事は断り、使い捨ての作業場は会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る",
+    "name": "A throwaway workspace is made separately from the owner's workspace. When the decided kind of workspace cannot be used, or when the list of workspaces cannot be read, the work does not run in another workspace instead. When no workspace is named and there is no default one, a throwaway workspace is made at the provider the company chose, or at the deployment's when the company chose none or SANDBOX_CLOSED_BACKENDS lists its choice",
+    "ja": "使い捨ての作業場は、持ち主の作業場とは別に作られる。決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。作業場の指定も既定の作業場も無いときは、使い捨ての作業場を会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -10945,8 +10945,8 @@
     "settings": ["S-662"]
   },
   "PRM-1461": {
-    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices, and its new computers are made there; a company without it keeps the deployment's, and one that names a provider this deployment does not run is refused. When SANDBOX_CLOSED_BACKENDS lists the provider a company named, its new computers are made at the deployment's provider instead, except a throwaway one for work whose own computer is already there",
-    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、新しいコンピュータを配備の提供元に作る。ただし、仕事で使うコンピュータがすでにそこにあるときは、使い捨ての分をそこに作る",
+    "name": "A company's sandboxBackend replaces the deployment's sandbox provider and its per-scope choices: a new computer whose provider neither the request nor a default computer decides is made there. A company without it keeps the deployment's, and one that names a provider this deployment does not run is refused unless SANDBOX_CLOSED_BACKENDS lists it. When SANDBOX_CLOSED_BACKENDS lists the provider a company named, such a new computer is made at the deployment's provider instead",
+    "ja": "会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも提供元が決まらない新しいコンピュータは、そこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",
@@ -11857,8 +11857,8 @@
         "files": ["src/core/orchestrator/approvals.ts", "src/agent/agent-tools/record.ts"]
       }
     },
-    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output, and the conversation asks a person to release it; in a turn that a bot started, or one with Full autonomy on, it asks nobody and the output stays withheld. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
-    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。ボットが始めた回と、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
+    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output. In a person's turn without Full autonomy that ends with a reply, the conversation asks a person to release it. A turn that a bot started, one that runs as the room and not as a person, and one with Full autonomy on ask nobody, and the output stays withheld. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
+    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らない。「すべて任せる」がオフの人の回で、返事が出るときは、人に解放してよいかを尋ねる。ボットが始めた回、人ではなく部屋として動く回、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",

@@ -65129,5 +65129,17 @@
     "runner": "core:orchestrator-screening",
     "promise": "PRM-1556",
     "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "room-turn-asks-for-release",
+    "file": "src/core/orchestrator.ts",
+    "find": "const noApprover = botRequester || isSystemActor(actor.id);",
+    "replace": "const noApprover = botRequester;",
+    "aim": "output stopped in a turn that runs as the room asks for a release",
+    "why": "a request is raised in a turn no person started",
+    "expect_red": ["TST-5220"],
+    "runner": "core:orchestrator-screening",
+    "promise": "PRM-1556",
+    "by": "hand, 2027-01-02"
   }
 ]

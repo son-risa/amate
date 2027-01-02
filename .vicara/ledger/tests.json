@@ -21763,5 +21763,11 @@
     "name": "output the screen stopped in a turn a bot started is withheld and nobody is asked to release it",
     "runner": "core:orchestrator-screening",
     "promises": ["PRM-1556"]
+  },
+  "TST-5220": {
+    "file": "test/orchestrator-screening.test.ts",
+    "name": "a scope-actor run with no person to approve is refused when the screen quarantines a tool result",
+    "runner": "core:orchestrator-screening",
+    "promises": ["PRM-1556"]
   }
 }

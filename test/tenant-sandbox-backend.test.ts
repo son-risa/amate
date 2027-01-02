@@ -132,7 +132,7 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
   });
 
   test("with the tenant's backend closed, a throwaway computer stays beside a computer already there and otherwise goes to the deployment's", async () => {
-    const [a] = db.tenants;
+    const [a, b] = db.tenants;
     const backends: Partial<Record<SandboxBackendName, Sandbox>> = {
       sprites: fakeBackend("sprites", []),
       superserve: fakeBackend("superserve", []),
@@ -147,7 +147,7 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
       canUseScope: async () => true,
     };
     const open = createSandboxResources(options);
-    const resources = createSandboxResources({ ...options, closedBackends: ["superserve"] });
+    const resources = createSandboxResources({ ...options, closedBackends: ["superserve", "modal"] });
     const router = createSandboxRouter({ backends, defaultBackend: "sprites", resources });
     const settled = scopeId("personal", "settled@example.com");
     const newcomer = scopeId("personal", "newcomer@example.com");
@@ -156,6 +156,12 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
       assert.equal((await router.provision(settled, { scratch: { key: "k" } })).backend, "superserve");
       assert.equal((await router.provision(newcomer, { scratch: { key: "k" } })).backend, "sprites");
     });
+    await set(b, { sandboxBackend: "modal" });
+    try {
+      assert.equal(await withTenant(b, () => resources.defaultBackend()), "sprites");
+    } finally {
+      await set(b, {});
+    }
   });
 
   test("Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix", async () => {
