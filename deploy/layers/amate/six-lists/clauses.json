@@ -2841,13 +2841,13 @@
   ],
   "PRM-2161": [
     {
-      "en": "A personal token lets its owner's script list and read the owner's web sessions, start one, and send messages in it,",
-      "ja": "個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。",
+      "en": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session, and send messages in web sessions,",
+      "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションへ発言を送れる。",
       "held": ["personal-token-cannot-start-a-session"]
     },
     {
-      "en": "and every other request made with it is refused;",
-      "ja": "そのトークンでのほかの求めは断る。",
+      "en": "and every other request made with it is refused, sending to a session that is not on the web included;",
+      "ja": "そのトークンでのほかの求めは、Web でないセッションへの発言も含めて断る。",
       "held": ["personal-token-opens-every-entrance"],
       "census": [
         {
@@ -2934,7 +2934,7 @@
   ],
   "REQ-439": [
     {
-      "ja": "個人用トークンを作った人は、スクリプトから、自分の Web のセッションを始め、読み、続けることができ、ほかのことはできない。",
+      "ja": "個人用トークンを作った人は、スクリプトから、自分に見えるセッションを読み、Web のセッションを始め、続けることができ、ほかのことはできない。",
       "held": ["PRM-2161"]
     },
     {

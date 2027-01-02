@@ -2740,9 +2740,9 @@
     - PRM-1333 GET /v1/auth/broker/org-tenant は、issuer と org を名指して principal の無い署名つきの呼び出しに 400 を返す（AMATE）—— 変異 1 本
       - 検査 TST-3132 `test/trusted-self-serve.test.ts`
       - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
-  - **REQ-439 個人用トークンを作った人は、スクリプトから、自分の Web のセッションを始め、読み、続けることができ、ほかのことはできない。取り消したトークンは通らない**（上流）
+  - **REQ-439 個人用トークンを作った人は、スクリプトから、自分に見えるセッションを読み、Web のセッションを始め、続けることができ、ほかのことはできない。取り消したトークンは通らない**（上流）
     - 面: `route:GET /v1/personal-tokens`、`route:POST /v1/personal-tokens`、`route:DELETE /v1/personal-tokens/:id`
-    - PRM-2161 個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（AMATE）—— 変異 6 本
+    - PRM-2161 個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションへ発言を送れる。そのトークンでのほかの求めは、Web でないセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（AMATE）—— 変異 6 本
       - 検査 TST-5208 `test/personal-tokens.test.ts` `a personal token starts, reads and continues its owner's web sessions, and nothing else`
       - 検査 TST-5210 `test/personal-tokens.test.ts`
 - **REQ-53 管理画面と組織の設定**（上流）

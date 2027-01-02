@@ -18014,8 +18014,8 @@
     "settings": []
   },
   "PRM-2161": {
-    "name": "A personal token lets its owner's script list and read the owner's web sessions, start one, and send messages in it, and every other request made with it is refused; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
-    "ja": "個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
+    "name": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session, and send messages in web sessions, and every other request made with it is refused, sending to a session that is not on the web included; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
+    "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションへ発言を送れる。そのトークンでのほかの求めは、Web でないセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
     "requirement": "REQ-439",
     "origin": "amate",
     "state": "current",

@@ -60,6 +60,9 @@ test("a personal token starts, reads and continues its owner's web sessions, and
   assert.match((await chat("Again", "--session", session)).stdout, /Again/);
   const seen = await (await signedIn("alice", "GET", `/api/sessions/${session}`)).text();
   assert.ok(seen.includes("Hello") && seen.includes("Again"));
+  const slack = await qm.built.sessions.getOrCreateByThread("slack:C1:1.2", "dm", "personal:alice", undefined, "slack");
+  await qm.built.sessions.addParticipant(slack.id, "alice");
+  assert.equal(await call("GET", `/api/sessions/${slack.id}`), 200);
 
   const allowed = [
     "GET /api/sessions",
