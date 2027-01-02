@@ -277,7 +277,7 @@ else if (command === "secretsmanager get-secret-value") {
   const value = name === "ADMIN_GRANTS" ? "admin@example.com:org_admin"
     : name === "PUBLIC_API_URL" ? "https://acme-aws.example.com"
     : name.endsWith("SIGNING_SECRET") || name === "CONNECTOR_SECRET_KEY" ? "a".repeat(64)
-    : "fixture-" + name.toLowerCase();
+    : ("fixture-" + name.toLowerCase()).padEnd(32, "-");
   if (args.includes("--query")) process.stdout.write(value + "\\n");
   else json({ ARN: "arn:secret/" + name, SecretString: value });
 } else json({});

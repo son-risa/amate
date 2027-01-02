@@ -3099,7 +3099,7 @@
       - 検査 TST-3959 `cli/test/fly-secrets.test.ts` `fly secrets push removes the disabled Fly app publisher token`
       - 検査 TST-3960 `cli/test/fly-secrets.test.ts` `fly secrets push falls back to an ambient secret when the scaffold entry is blank`
       - 検査 TST-5193 `cli/test/database-url-and-secrets-push-entrances.test.ts` `PRM-1583: qm secrets push on Fly names each secret for whoever uses it, gives the signing secret only to a plugin that uses core, takes back what is no longer used, and prefers the deployment's file to the environment`
-    - PRM-1584 Fly での `qm secrets push` は、署名の鍵が短すぎるときは、Fly に何も頼まない。同じ名のアプリが設定した Fly の組織の外にあるときは、配備の秘密を 1 つも置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない（上流）—— 変異 3 本
+    - PRM-1584 Fly での `qm secrets push` は、署名の鍵が短すぎるときは、Fly に何も頼まない。同じ名のアプリが設定した Fly の組織の外にあるときは、配備の秘密を 1 つも置かない。同じ名のアプリが組織の中にあっても、この配備の物という印が無ければ、断ってそう言い、CAPABILITY_SECRET を置かない（上流）—— 変異 8 本
       - 検査 TST-3961 `cli/test/fly-secrets.test.ts` `fly secrets push rejects weak signing keys before staging anything`
       - 検査 TST-3963 `cli/test/fly-secrets.test.ts` `fly secrets push refuses an unmarked pre-existing app`
       - 検査 TST-3964 `cli/test/fly-secrets.test.ts` `fly secrets push refuses a same-named app outside the configured Fly organization`

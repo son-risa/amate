@@ -7,7 +7,6 @@ cli/src/backends/docker.ts deploymentSecretValue(secret.name,fileValue)
 cli/src/backends/docker.ts sandboxCoreEnv(config,lookup)
 cli/src/backends/doctor.ts serviceSecretLookup(config,"auth",secrets)
 cli/src/backends/fly.ts deploymentSecretValue(secret.name,values.get(secret.name))
-cli/src/backends/fly.ts deploymentSecretValue(secret.name,values.get(secret.name))
 cli/src/backends/fly.ts machine.config?.env?.[name]
 cli/src/backends/render.ts deploymentSecretValue(secret.name,values.get(secret.name))
 cli/src/commands/admin-login.ts secretValue(config?.secretEnv?.core?.ADMIN_GRANTS??"ADMIN_GRANTS")

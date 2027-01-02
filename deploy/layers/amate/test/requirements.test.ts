@@ -300,7 +300,7 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
   "test/voice-routes.test.ts":
     "The fork's API adds a sentence people can read to an error body that carries only a code, so the expected body here gains `message`. The status and the code are upstream's. No test an upstream promise names changes",
   "cli/test/docker-secrets.test.ts":
-    "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it, and makes the check on a plugin without core access read the command that starts it, not the one that removes an old copy; both replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
+    "The fork gives the first test an environment value of spaces for an optional secret, which rewords the assertion on it, and makes the check on a plugin without core access read the command that starts it, not the one that removes an old copy; its CAPABILITY_SECRET and PORTAL_IDENTITY_SECRET are long enough for the fork, which refuses shorter ones (PRM-1584); each replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. It also adds one test on a blank DATABASE_URL (PRM-1582)",
   "cli/test/fly-secrets.test.ts":
     "The fork adds one test on a required secret that has no value (PRM-1586). No upstream line changes",
   "plugins/portal/test/invite-routes.test.ts":
@@ -625,6 +625,9 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
       '  const note = refusalNote(got!.result!, "channel", translator("en"));',
   },
   "cli/test/docker-secrets.test.ts": {
+    '  CAPABILITY_SECRET: "capability-supersecret",': '  CAPABILITY_SECRET: "capability-supersecret-of-32-characters",',
+    '  PORTAL_IDENTITY_SECRET: "portal-identity-supersecret",':
+      '  PORTAL_IDENTITY_SECRET: "portal-identity-supersecret-of-32-characters",',
     '  assert.doesNotMatch(envFiles, /^EMPTY_TOKEN=/m, "a blank optional secret with no ambient value remains unset");':
       "  assert.doesNotMatch(",
     '    .find((args) => args.includes("qm-sekrit-signer"));':
