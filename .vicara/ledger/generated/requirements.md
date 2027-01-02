@@ -3867,15 +3867,12 @@
     - PRM-158 alice が personal:alice に作ったコンピューターについて、それへのアクセス、personal:alice の一覧、personal:alice での作成、personal:alice の既定の設定は、いずれも bob を権限エラーで断り、admin はアクセスできる。admin が personal:bob の既定をそれに設定しようとすると、既定はこの範囲のものでなければならないので断られる。チャンネルの範囲 C1 では、alice が直接作ると権限エラーで断られ、alice がそこで確かめ済みの話し手である回では、C1 で bob として作ることも personal:bob で alice として作ることも権限エラーで断られる（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-635 `test/sandbox-resources.test.ts` `scope ACL protects inventory and target access and prevents cross-scope default credential relocation`
       - 検査 TST-2017 `test/sandbox-resources.test.ts` `a verified speaker's current turn can create only its own new scope computer without directory mutations`
-    - PRM-159 使い捨ての作業場は、持ち主の作業場とは別に作られる。決めた作業場の種類が使えないときと、作業場の一覧を読めないときは、別の作業場で代わりに動かない。作業場の指定も既定の作業場も無いときは、使い捨ての作業場を会社の選んだ提供元に作る。会社が選んでいないときと、選んだ提供元が SANDBOX_CLOSED_BACKENDS に挙がっているときは、配備の提供元に作る（上流）—— 変異 2 本、升 GRD-1・GRD-6
+    - PRM-159 使い捨ての作業場は持ち主の作業場とは別に作られ、既定の作業場が無いとき・決めた作業場の種類が使えないとき・作業場の一覧を読めないときは、別の作業場で代わりに動かない（上流）—— 変異 1 本、升 GRD-1・GRD-6
       - 検査 TST-636 `test/sandbox-routing.test.ts` `no default resource refuses provision with NoDefaultSandboxError and touches no backend`
       - 検査 TST-637 `test/sandbox-routing.test.ts` `an inventory read failure propagates instead of falling back to the default backend`
       - 検査 TST-638 `test/sandbox-routing.test.ts` `a resource on an unconstructed backend refuses to substitute`
       - 検査 TST-639 `test/sandbox-routing.test.ts` `scratch picks the default resource's backend but stays isolated from the persistent box`
       - 検査 TST-640 `test/sandbox-routing.test.ts` `scratch honours an explicit sandboxId for backend choice only`
-      - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
-      - 検査 TST-5217 `test/sandbox-routing.test.ts` `scratch with no selected computer uses the installation provider without creating a default`
-      - 検査 TST-5218 `test/tenant-sandbox-backend.test.ts` `with the tenant's backend closed, a throwaway computer stays beside a computer already there and otherwise goes to the deployment's`
     - PRM-305 組織の構えが open のとき、個人の作業場は、持ち主が共有のチャンネルの会話から使え、同じチャンネルのほかの人とチャンネルの外の人の求めでは使えず、持ち主が個人の範囲を isolated の構えにすると、共有の会話からは持ち主でも使えず（DM からは使え）、組織の外の来客がいる会話からは、持ち主の求めでも断られる（上流）—— 変異 5 本、升 GRD-1・GRD-2
       - 検査 TST-1255 `test/open-continuity-http.test.ts` `HTTP Open continuity: personal sandbox follows owner into shared channel and back, never another member`
     - PRM-564 personal:B のバックグラウンドのブローカーは、personal:A のブローカーが同じ registry で起こしたジョブを、そのようなバックグラウンドジョブはないとして polling を断り、personal:A のブローカーはそれを poll する（上流）—— 変異 1 本、升 GRD-1
@@ -3898,10 +3895,9 @@
       - 検査 TST-2899 `test/tenant-sandbox-shape.test.ts` `sandbox work without a bound tenant is refused once tenancy has booted`
       - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
       - 検査 TST-2901 `test/tenant-sandbox-backend.test.ts` `Superserve without any key for the tenant is refused, and unbound work fails closed`
-    - PRM-1461 会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わる。求めの指定でも、もうある既定のコンピュータでも、属する群れ（swarm）でも提供元が決まらない新しいコンピュータは、そこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は、それが SANDBOX_CLOSED_BACKENDS に無ければ断る。会社の挙げた提供元が SANDBOX_CLOSED_BACKENDS にあるときは、そのコンピュータを配備の提供元に作る（上流）—— 変異 4 本、升 GRD-1
+    - PRM-1461 会社の sandboxBackend は、配備の sandbox の提供元と範囲ごとの選びに替わり、その会社の新しいコンピュータはそこに作られる。入れていない会社は配備のものを使い、この配備で動いていない提供元を挙げた会社は断る（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-3577 `test/tenant-sandbox-backend.test.ts` `a tenant's backend replaces the deployment's for every scope; others keep the deployment's`
       - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
-      - 検査 TST-5218 `test/tenant-sandbox-backend.test.ts` `with the tenant's backend closed, a throwaway computer stays beside a computer already there and otherwise goes to the deployment's`
     - PRM-1462 会社の Superserve の sandbox は、その会社の superserveTemplate から作り、無ければ配備のひな形から作る（上流）—— 変異 2 本、升 GRD-1
       - 検査 TST-2900 `test/tenant-sandbox-backend.test.ts` `Superserve uses the tenant's own key, template and prefix, else the deployment key with a tenant prefix`
     - PRM-1463 会社の modalNamePrefix は、その会社の Modal のアプリか環境が配備のものと違うときだけ、sandbox の名前に使う。同じときは、会社ごとの符号の付いた名前になる（上流）—— 変異 2 本、升 GRD-1
@@ -3957,11 +3953,10 @@
     - PRM-2056 動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場の 1 つを alice の既定にでき、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも 2 人の既定は変わらず、記録も残らない（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4641 `test/app-connection-entrances.test.ts` `only an admin's AI chooses a person's default computer, and only one of that person's own`
-    - PRM-2163 SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない（上流）—— 変異 6 本、升 GRD-1
+    - PRM-2163 SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
       - 検査 TST-5211 `test/sandbox-resources.test.ts` `a closed backend takes no new computers, and its existing ones keep working`
       - 検査 TST-5212 `test/config.test.ts` `closed sandbox backends are parsed, and the default backend cannot be closed`
-      - 検査 TST-5218 `test/tenant-sandbox-backend.test.ts` `with the tenant's backend closed, a throwaway computer stays beside a computer already there and otherwise goes to the deployment's`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
