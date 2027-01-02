@@ -2941,5 +2941,27 @@
       "ja": "取り消したトークンは通らない",
       "held": ["PRM-2161"]
     }
+  ],
+  "PRM-2163": [
+    {
+      "en": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused,",
+      "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、",
+      "held": ["closed-provider-takes-a-new-computer"]
+    },
+    {
+      "en": "and a person or company that had chosen it gets new ones from the deployment's default provider.",
+      "ja": "そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。",
+      "held": ["closed-provider-kept-by-a-person", "closed-provider-kept-by-a-company"]
+    },
+    {
+      "en": "A computer already there keeps working.",
+      "ja": "すでにそこにあるコンピューターは動き続ける。",
+      "held": ["closed-provider-stops-its-old-computers"]
+    },
+    {
+      "en": "Core does not start when the list names that default",
+      "ja": "既定の提供元を挙げると core は起動しない",
+      "held": ["closed-default-provider-boots"]
+    }
   ]
 }

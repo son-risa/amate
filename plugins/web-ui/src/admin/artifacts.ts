@@ -1,4 +1,3 @@
-import { webFetch } from "../core-fetch.ts";
 import { html, nothing, render } from "lit";
 import { formatBytes, relTime } from "../ui.ts";
 import { cronScheduleDetail, cronScheduleSummary } from "../cron-format.ts";

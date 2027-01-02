@@ -18030,5 +18030,21 @@
     "state": "current",
     "operations": ["A-650", "A-651"],
     "settings": []
+  },
+  "PRM-2163": {
+    "no_entry": {
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (blanks around a setting's value are dropped) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（設定の値の前後の空白を落とすこと）は、この約束に触れない",
+      "upstream": {
+        "files": ["src/sandbox/sandbox-resources.ts", "src/sandbox/sandbox-settings.ts"]
+      }
+    },
+    "name": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused, and a person or company that had chosen it gets new ones from the deployment's default provider. A computer already there keeps working. Core does not start when the list names that default",
+    "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない",
+    "requirement": "REQ-92",
+    "origin": "upstream",
+    "state": "current",
+    "operations": [],
+    "settings": ["S-689"]
   }
 }

@@ -64685,5 +64685,65 @@
     "runner": "core:web-me",
     "promise": "PRM-2162",
     "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "closed-provider-takes-a-new-computer",
+    "file": "src/sandbox/sandbox-resources.ts",
+    "find": "if (!existing && closed.has(backend))",
+    "replace": "if (!existing && closed.has(backend) && !actorId)",
+    "aim": "a computer is made on a closed provider when a request names it",
+    "why": "an operator closes a provider and the bill there still grows",
+    "expect_red": ["TST-5211"],
+    "runner": "core:sandbox-resources",
+    "promise": "PRM-2163",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "closed-provider-stops-its-old-computers",
+    "file": "src/sandbox/sandbox-resources.ts",
+    "find": "if (!Object.hasOwn(opts.backends, name)) return undefined;",
+    "replace": "if (!Object.hasOwn(opts.backends, name) || closed.has(name)) return undefined;",
+    "aim": "closing a provider also shuts the computers already there",
+    "why": "people lose the computer they were working on",
+    "expect_red": ["TST-5211"],
+    "runner": "core:sandbox-resources",
+    "promise": "PRM-2163",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "closed-provider-kept-by-a-person",
+    "file": "src/sandbox/sandbox-resources.ts",
+    "find": "const closed = profile && !profile.actions.includes(\"create\");",
+    "replace": "const closed = false;",
+    "aim": "a person whose computer is on a closed provider is sent there for a new one",
+    "why": "the new computer is refused instead of made at the default provider",
+    "expect_red": ["TST-5211"],
+    "runner": "core:sandbox-resources",
+    "promise": "PRM-2163",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "closed-provider-kept-by-a-company",
+    "file": "src/sandbox/sandbox-resources.ts",
+    "find": "closed.has(choice.backend) ? opts.defaultBackend : choice.backend",
+    "replace": "choice.backend",
+    "aim": "a company that chose a closed provider is still sent there",
+    "why": "every new computer of that company is refused",
+    "expect_red": ["TST-3578"],
+    "runner": "core:tenant-sandbox-backend",
+    "promise": "PRM-2163",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "closed-default-provider-boots",
+    "file": "src/sandbox/sandbox-settings.ts",
+    "find": "if (closedSandboxBackends.includes(sandboxBackend))",
+    "replace": "if (closedSandboxBackends.includes(sandboxBackend) && !sandboxBackend)",
+    "aim": "core starts with its default provider closed",
+    "why": "nobody without a choice of their own can get a computer, and nothing says why at the start",
+    "expect_red": ["TST-5212"],
+    "runner": "core:config",
+    "promise": "PRM-2163",
+    "by": "hand, 2027-01-02"
   }
 ]

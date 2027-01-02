@@ -1,13 +1,11 @@
 # base a24407f838ab058b520f90c7fd37f132e0fb7159
 env	cli/src: QM_TOKEN	the personal token `qm chat` sends; the command runs in test/personal-tokens.test.ts, held by PRM-2161
 env	cli/src: QM_URL	the address `qm chat` talks to; the command runs in test/personal-tokens.test.ts, held by PRM-2161
-env	SANDBOX_CLOSED_BACKENDS	no kind of computer is closed unless an operator sets it, and AMATE does not; test/config.test.ts and test/sandbox-resources.test.ts hold the upstream behavior
+env	SANDBOX_CLOSED_BACKENDS	no kind of computer is closed unless an operator sets it, and AMATE does not; held by PRM-2163
 env-gone	APPROVAL_SUMMARY_TIMEOUT_MS	upstream removed the setting with the model-written summary of an approval; AMATE never set it
 source	cli/src/commands/chat.ts	the `qm chat` command; test/personal-tokens.test.ts runs it, held by PRM-2161
 source	src/api/routes/personal-tokens.ts	the three entrances of personal tokens; who may call them is held by test/route-auth.test.ts and PRM-2161
-source	src/auth/personal-token.ts	seals, lists, revokes and opens a personal token; held by PRM-2161
 source	src/auto-pilot/broker-request.ts	readers of a request's path and body, moved out of the merge gate; they run only for a person with Auto-pilot
-source	src/auto-pilot/full-autonomy.ts	who is in Full autonomy; held by PRM-2162, and nobody is while the auto_pilot flag is off
 source	src/auto-pilot/gitlab-hold.ts	the GitLab writes Auto-pilot does not let the AI make by itself; test/auto-pilot-review.test.ts and test/credential-broker.test.ts hold the upstream behavior
 source	src/auto-pilot/gitlab-merge.ts	reads a GitLab merge request before Auto-pilot merges it; test/auto-pilot-review.test.ts holds the upstream behavior
 source	src/credentials/git-login.ts	reads and renews a saved git login, moved out of src/credentials/personal-git.ts; test/personal-git-proxy.test.ts and test/keychain.test.ts hold the upstream behavior
@@ -18,5 +16,6 @@ screen	plugins/chassis/src/personal-token.ts	the prefix that marks a personal to
 export-gone	MAX_NAME_LOOKUPS	upstream removed the cap on names looked up in one Slack message
 export-gone	carriesGitHubToken	replaced by the check over GitHub and GitLab logins in src/credentials/git-remotes.ts
 export-gone	isGitHubCredential	replaced by the check over GitHub and GitLab logins in src/credentials/git-remotes.ts
+export-gone	providerBlockClause	upstream keeps every failure sentence in plugins/chassis/src/failure-copy.ts, and only that file calls it now
 export-gone	recentPrincipalDeliveryNote	upstream replaced it with a look at the deliveries of the thread
 export-gone	withoutGitHubTokens	replaced by the same step for GitHub and GitLab in src/core/orchestrator/credential-catalog.ts

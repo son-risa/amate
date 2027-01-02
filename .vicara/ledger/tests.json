@@ -12821,7 +12821,7 @@
     "file": "test/tenant-sandbox-backend.test.ts",
     "name": "new computers route to the tenant's backend and an unavailable one is refused",
     "runner": "core:tenant-sandbox-backend",
-    "promises": ["PRM-1461"]
+    "promises": ["PRM-1461", "PRM-2163"]
   },
   "TST-3579": {
     "file": "test/tenant-sandbox-shape.test.ts",
@@ -21698,5 +21698,17 @@
   "TST-5210": {
     "file": "test/personal-tokens.test.ts",
     "promises": ["PRM-2161"]
+  },
+  "TST-5211": {
+    "file": "test/sandbox-resources.test.ts",
+    "name": "a closed backend takes no new computers, and its existing ones keep working",
+    "runner": "core:sandbox-resources",
+    "promises": ["PRM-2163"]
+  },
+  "TST-5212": {
+    "file": "test/config.test.ts",
+    "name": "closed sandbox backends are parsed, and the default backend cannot be closed",
+    "runner": "core:config",
+    "promises": ["PRM-2163"]
   }
 }
