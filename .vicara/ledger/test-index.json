@@ -3900,9 +3900,6 @@
     "requirements": ["REQ-139"],
     "kind": "A"
   },
-  "test/recent-delivery-note.test.ts": {
-    "kind": "D"
-  },
   "test/record-in-binding.test.ts": {
     "kind": "D"
   },
@@ -5459,5 +5456,12 @@
   },
   "plugins/web-ui/test/meeting-write-up-failure.test.ts": {
     "excluded": "Written in this repository; upstream has no such file"
+  },
+  "test/personal-tokens.test.ts": {
+    "requirements": ["REQ-439"],
+    "kind": "A"
+  },
+  "test/auto-pilot-merge-questions.test.ts": {
+    "kind": "B"
   }
 }

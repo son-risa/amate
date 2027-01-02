@@ -18,11 +18,11 @@
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 24（上流 5、AMATE 19）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
 - L5 REQ-48 記憶と検索: 区分 2、約束 49（上流 42、AMATE 7）
-- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 56（上流 18、AMATE 38）
+- L6 REQ-43 作業場と道具（サンドボックス・ファイル）: 区分 10、約束 57（上流 19、AMATE 38）
 - L7 REQ-17 外部サービスと鍵: 区分 3、約束 66（上流 13、AMATE 53）
 - L8 REQ-1 メールとカレンダー: 区分 0、約束 31（上流 6、AMATE 25）
 - L9 REQ-49 Slack で使う: 区分 5、約束 72（上流 23、AMATE 49）
-- L10 REQ-51 サインインと利用者: 区分 7、約束 111（上流 64、AMATE 47）
+- L10 REQ-51 サインインと利用者: 区分 7、約束 112（上流 65、AMATE 47）
 - L11 REQ-22 アプリの共有と公開（作ったアプリを動かして、アドレスで開けるようにすること）: 区分 2、約束 31（上流 14、AMATE 17）
 - L14 REQ-27 モデルと費用: 区分 2、約束 16（上流 5、AMATE 11）
 - L15 REQ-53 管理画面と組織の設定: 区分 3、約束 42（上流 19、AMATE 23）
@@ -1469,7 +1469,6 @@
   - PRM-1774 AI が作業場から名指ししたファイルは、中身をそのままに、便の文と一緒に届く。それぞれの写しは、保存されたファイルにも残る。ファイルを名指ししない便には何も付かない（上流）—— 変異 4 本
     - 検査 TST-4233 `test/reach-files.test.ts` `composes named workspace files into the delivery as attachments (the silent-drop bug)`
     - 検査 TST-4234 `test/reach-files.test.ts` `a plain text-only reach still works unchanged`
-    - 検査 TST-4235 `test/reach-files.test.ts` `a delivery composed in one scope carries text AND attachments into another (person-keyed parity, §10)`
   - **REQ-46 ファイル**（上流）
     - 面: `admin-view:files`、`route:GET /v1/admin/files`、`route:GET /v1/admin/files/download`、`route:GET /v1/admin/files/read`、`route:GET /v1/files`、`route:GET /v1/files/:id/content`、`dependency:@aws-sdk/client-s3`、`dependency:@aws-sdk/s3-request-presigner`、`dependency:@codemirror/language`、`dependency:@codemirror/language-data`、`dependency:@codemirror/search`、`dependency:@codemirror/state`、`dependency:@codemirror/view`、`dependency:@lezer/highlight`、`dependency:jszip`、`dependency:officeparser`、`dependency:papaparse`、`identity-header:x-amz-checksum-sha256`、`route:GET /v1/files/by-name/content`、`route:POST /v1/admin/files/upload`、`sweeper:file uploads`、`sweeper:var:blobSweeper`、`tool-action:files.read`、`tool-action:files.share`、`tool-action:files.write`、`tool:attach`、`tool:files`、`web-ui-view:files`
     - PRM-400 画面から上げたファイルは、名前から道の部分を外して上げた人の個人のファイルになり、その人の一覧に出て開け、プロジェクト（共有の会話）に上げたファイルは、その仲間の一覧にも出て開ける（上流）—— 変異 2 本
@@ -1571,7 +1570,7 @@
       - 検査 TST-2506 `test/file-content-browser.test.ts`
       - 検査 TST-3096 `test/file-content-browser.test.ts` `a text file is saved in place only from the version that was opened`
   - **REQ-394 Auto-pilot（AI が出した変更を、査読と決まりに照らして人なしでマージしてよいかを決める）**（上流）
-    - 面: `tool:auto_pilot`、`tool-action:auto_pilot.review`、`tool-action:auto_pilot.waive`、`tool-action:auto_pilot.policy`、`route:GET /v1/auto-pilot/reviews/:id`、`sweeper:held-pushes`、`outbound-host:api.github.com`
+    - 面: `tool:auto_pilot`、`tool-action:auto_pilot.review`、`tool-action:auto_pilot.waive`、`tool-action:auto_pilot.policy`、`route:GET /v1/auto-pilot/reviews/:id`、`sweeper:held-pushes`、`outbound-host:api.github.com`、`route:GET /v1/web/full-autonomy`、`route:PUT /v1/web/full-autonomy`
     - PRM-1263 査読の係が指摘を 1 つ付けて accept と答えたとき（試験の場合）、review は HEAD に request-changes を残し、記録は通らない。waive は、記録に無い指摘の文（no finding）と、空白だけの理由（needs a reason）を断る。理由を付けて指摘を見逃すと記録は通り、見逃しには見逃した人（U1）が残る（AMATE）—— 変異 6 本
       - 検査 TST-3305 `test/auto-pilot-review.test.ts` `findings hold the commit until the person waives each one with a reason`
       - 検査 TST-5102 `test/review-keys-memory-and-records-entrances.test.ts`
@@ -1597,6 +1596,8 @@
       - 検査 TST-4174 `test/review-gate.test.ts` `a repository's own hooks still run on an armed computer`
     - PRM-1721 査読の門を入れる作業は、その計算機に file を書けないときと、そこの git が門を動かさないとき、理由を付けて失敗する（上流）—— 変異 3 本
       - 検査 TST-4175 `test/review-gate.test.ts` `a computer that cannot take the gate fails its install`
+    - PRM-2162 「すべて任せる」は、管理者が Auto-pilot を使えるようにした人が自分で入れるまで切れていて、その人はほかの人の分を入れられない。Auto-pilot を使えない人は断り、管理者が Auto-pilot を外すと効かなくなる（上流）—— 変異 4 本
+      - 検査 TST-5209 `test/web-me.test.ts` `only a person with Auto-pilot can turn on full autonomy, and only for themselves`
   - **REQ-432 作業場で動かす Claude Code は、会社のモデルを使える会話からだけ始められ、同じ範囲の会話だけが見て指図でき、受け付けた指図はだれが出したかが監査の記録に残り、質問・許しの求め・終わりは始めた会話に届き、動いている間はその作業場をしまえず、つながらないものは片づく**（上流）
     - 面: `route:POST HARNESS_SYNC_PATH`、`route:GET /v1/harness-sessions`、`route:GET /v1/harness-sessions/:id`、`route:POST /v1/harness-sessions`、`route:POST /v1/harness-sessions/:id/commands`、`route:POST /v1/harness-sessions/:id/wait`、`trigger:HarnessSession`、`sweeper:harness-wakes`
     - PRM-2073 Claude Code は、会社のモデルを使える会話から、その会話の範囲の既定の作業場で始まる。会話の付いていない札は断られ、会社のモデルを使えない会話も、作業場を名指さず、既定の作業場も無い範囲も、その人が使えない作業場を名指したときも断られる。だれがどの範囲で始めたかは監査の記録に残る（AMATE）—— 変異 5 本
@@ -2599,7 +2600,6 @@
       - 検査 TST-3594 `plugins/auth/test/password-flow.test.ts` `with email sign-in off, sign-in goes straight to the trusted provider`
     - PRM-1532 本番のサインインの仕組みは、次の設定では起動しない。入れる人の一覧が無い、client の番号・client の秘密・token の秘密・署名の鍵が無いか仮の値のまま、core の署名の秘密が無い、秘密が短いか使い回し、手元の機械以外を指す http の住所、SMTP の暗号なし、形の崩れた一覧や差出人。メールの設定が欠けていれば、起動はしてメールの送り手を作らない。サインインのメールは同じリンクを文字だけの版と HTML の版に入れ、HTML ではリンクの記号を無害な形に直す。Resend が断ったら、理由をつけて失敗にする（上流）—— 変異 4 本
       - 検査 TST-3770 `plugins/auth/test/config.test.ts` `a complete broker configuration boots`
-      - 検査 TST-3771 `plugins/auth/test/config.test.ts` `the broker boots without email delivery while keeping its authentication requirements`
       - 検査 TST-3772 `plugins/auth/test/config.test.ts` `production refuses to start without a trust boundary`
       - 検査 TST-3773 `plugins/auth/test/config.test.ts` `production refuses missing or placeholder credentials and keys`
       - 検査 TST-3774 `plugins/auth/test/config.test.ts` `production refuses cleartext endpoints and cleartext SMTP`
@@ -2739,6 +2739,10 @@
     - PRM-1333 GET /v1/auth/broker/org-tenant は、issuer と org を名指して principal の無い署名つきの呼び出しに 400 を返す（AMATE）—— 変異 1 本
       - 検査 TST-3132 `test/trusted-self-serve.test.ts`
       - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
+  - **REQ-439 個人用トークンを作った人は、スクリプトから、自分の Web のセッションを始め、読み、続けることができ、ほかのことはできない。取り消したトークンは通らない**（上流）
+    - 面: `route:GET /v1/personal-tokens`、`route:POST /v1/personal-tokens`、`route:DELETE /v1/personal-tokens/:id`
+    - PRM-2161 個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（上流）—— 変異 6 本
+      - 検査 TST-5208 `test/personal-tokens.test.ts` `a personal token starts, reads and continues its owner's web sessions, and nothing else`
 - **REQ-53 管理画面と組織の設定**（上流）
   - 区分: `src/admin`、`src/decisions`、`src/feature-flags.ts`
   - 面: `admin-view:customize`、`admin-view:governance`、`admin-view:onboarding`、`agent-api:GET /v1/admin/crons|apps|skills?scope=`、`plugin-route:portal POST /auth/impersonate`、`route:GET /v1/admin/resources`、`route:GET /v1/admin/security/flags`、`route:POST /v1/admin/grants`、`route:POST /v1/admin/impersonate`、`route:POST /v1/admin/users/:principalId/reset`、`route:PUT /v1/admin/users/:principalId/onboarding`、`route:GET /v1/admin/crons`、`route:GET /v1/admin/apps`、`route:GET /v1/admin/skills`
@@ -3279,8 +3283,8 @@
       - 検査 TST-5123 `test/start-settings-entrances.test.ts`
       - 検査 TST-5129 `test/start-settings-entrances.test.ts` `PRM-1055: a blank DATA_DIR or SKILLS_SEED_DIR means the default, and PLUGIN_SKILLS_DIRS picks or disables plugin skills`
   - **REQ-209 AMATE の本体は、env で入れた設定の値を、その値のまま使う（数は数のまま）**（上流）
-    - PRM-444 31 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる（AMATE）—— 変異 6 本
-      - 検査 TST-1708 `deploy/layers/amate/test/setting-effects.test.ts` `with each numeric setting set in the env, the config uses that number: 31 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute`
+    - PRM-444 30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる（AMATE）—— 変異 6 本
+      - 検査 TST-1708 `deploy/layers/amate/test/setting-effects.test.ts` `with each numeric setting set in the env, the config uses that number: 30 core settings with seconds and hours converted to ms, 31 sandbox and 9 deploy provider settings, SANDBOX_TIMEOUT_SEC on all 11 sandbox providers, the two Porter ids forming the sandbox and deploy API URLs, and the AWS deploy snapshot interval floored at one minute`
       - 検査 TST-1711 `deploy/layers/amate/test/setting-effects.test.ts`
     - PRM-1050 loadConfig は、DEPLOY_PROVIDER "porter"、PORTER_DEPLOY_PROJECT_ID "7"、PORTER_DEPLOY_CLUSTER_ID "9"、PORTER_DEPLOY_API_TOKEN "tok"、PORTER_DEPLOY_APPS_DOMAIN "apps.example.com"、PORTER_SANDBOX_IMAGE "localhost:5000/qm-sandbox:latest" を与えられ、PORTER_DEPLOY_RUNNER_IMAGE を与えられないとき、porterDeploy.runnerImage に "localhost:5000/qm-sandbox:latest" を返す。（上流）—— 変異 1 本
       - 検査 TST-2830 `test/config.test.ts` `the deploy runner image falls back to the sandbox image`
@@ -4029,7 +4033,6 @@
     - PRM-1699 チャンネルが非公開かどうかがわからないときと、非公開のチャンネルに誰がいるかがわからないとき、回の中で登録したファイルを誰が読めるかを選ぶ決まりは、持ち主だけと答え、答えに、揃っていないという印を付ける（上流）—— 変異 4 本、升 GRD-1
       - 検査 TST-4138 `test/publish-audience.test.ts` `absent public-private signal → never org, and FROZEN (incomplete) — a flaky info call can't revoke reach`
       - 検査 TST-4139 `test/publish-audience.test.ts` `private channel, members undefined → owner-only AND flagged incomplete (freeze)`
-      - 検査 TST-4140 `test/publish-audience.test.ts` `KNOWN-private without member enumeration is frozen — a missing roster can't revoke reach`
     - PRM-1700 ある物について、1 つの相手が持つ権限は 1 つ。同じ権限をもう一度与えても記録は 1 つのまま、別の権限を与えると前の物と入れ替わり、権限を名指して外しても、違う権限は残る（上流）—— 変異 3 本、升 GRD-1
       - 検査 TST-4141 `test/postgres-grant-store.test.ts` `pg grant persistence: put is an idempotent upsert that replaces the grantee's permission`
     - PRM-1701 物に与えた権限は、見るたびにデータベースから読むので、ほかのプログラムがそこに書いた物も、次に見たときには見つかる。受け取った相手と、スキルのような物の種類で絞れる。相手を 1 つも挙げなければ、何も見つからない（上流）—— 変異 4 本、升 GRD-1
@@ -4104,7 +4107,6 @@
       - 検査 TST-780 `test/dm-relay.test.ts` `authorizes a private-channel send by membership: member → ok, non-member → 403`
       - 検査 TST-781 `test/dm-relay.test.ts` `refuses a group DM the sender isn't a member of (human parity)`
     - PRM-1770 AI が便に添えるファイルのうち 1 つでも見つからなければ、文もほかのファイルも送らない。答えは見つからないファイルの名を言い、送るために作ったほかのファイルの写しも残さない（上流）—— 変異 4 本、升 GRD-1
-      - 検査 TST-4227 `test/reach-files.test.ts` `rolls back a staged stored file when a later workspace path in the batch is missing`
       - 検査 TST-4228 `test/reach-files.test.ts` `is all-or-nothing: a missing path refuses the WHOLE call and enqueues nothing`
       - 検査 TST-4229 `test/reach-files.test.ts` `rolls back the good file's staging when a mixed list fails — no orphaned blob or artifact behind the 400`
     - PRM-1775 便の宛先の人は、ファイルを取る前に調べる。組織にその名の人がいなければ断り、保存されたファイルに写しを残さない（上流）—— 変異 1 本、升 GRD-1
@@ -5619,7 +5621,7 @@
       - 検査 TST-680 `test/process-reaper.test.ts` `only the leader instance's interval sweep reaps (one replica kills, not all of them)`
     - PRM-168 alice のコンピューターが personal:alice の既定であるとき、それを退役させると既定についてのメッセージつきで断られる。既定を外した後は、コマンドが実行中でもコマンドを待たずに退役させ、バックエンドがそれを破棄する。その後は、そこでのコマンド実行は退役済みとして断られ、そのファイルの読み取り・バイトとしての読み取り・書き込み・バイトとしての書き込み、ディレクトリの一覧と削除、後始末、プロセスの開始・読み取り・書き込み・シグナル送出・一覧、書き出し、持ち込み、持ち出し、取り込み、状態と再起動も同じく断られ、startProcess、readProcess、writeStdin、signalProcess、exportFiles、stageIn、stageOut、importFiles はバックエンドに届かない。personal:alice の既定にすることも退役済みとして断られる。破棄に失敗したコンピューターは退役のままで、それを既定にしようとしても退役済みとして断られる（上流）—— 変異 2 本、升 GRD-1・GRD-6
       - 検査 TST-681 `test/sandbox-resources.test.ts` `retirement refuses the default, does not queue behind an in-flight command, and prevents future execution`
-      - 検査 TST-682 `test/sandbox-resources.test.ts` `every handle operation rejects retirement before reaching a backend that could revive the machine`
+      - 検査 TST-682 `test/sandbox-resources.test.ts` `every handle operation rejects a retired or moved computer before reaching a backend that could revive the machine`
       - 検査 TST-2020 `test/sandbox-resources.test.ts` `failed retirement stays unroutable and retries cleanup by backing scope after a core restart`
     - PRM-1856 いくつもの組織の、裏で動く処理が期限を過ぎたとき、見回りは、それぞれを、その処理の組織のために止め、止めた物に、その組織で、片づけた印を付ける（上流）—— 変異 3 本、升 GRD-6
       - 検査 TST-4361 `test/tenant-background-sweeps.test.ts` `the process reaper reaps each tenant's expired process under that tenant`

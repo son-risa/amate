@@ -3592,10 +3592,6 @@
       "t": "なし",
       "p": []
     },
-    "S-020": {
-      "t": "なし",
-      "p": []
-    },
     "S-021": {
       "t": "なし",
       "p": []
@@ -6458,6 +6454,10 @@
       "p": []
     },
     "S-688": {
+      "t": "なし",
+      "p": []
+    },
+    "S-689": {
       "t": "なし",
       "p": []
     }
@@ -48729,6 +48729,336 @@
       ],
       "deny": "未確認",
       "differ": []
+    },
+    {
+      "id": "A-647",
+      "obj": "個人用トークン（personal tokens）",
+      "type": "一覧",
+      "verb": "自分のトークンを見る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/personal-tokens",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/personal-tokens.ts:14"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-648",
+      "obj": "個人用トークン（personal tokens）",
+      "type": "作成",
+      "verb": "自分のトークンを作る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "POST /v1/personal-tokens",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/personal-tokens.ts:25"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-649",
+      "obj": "個人用トークン（personal tokens）",
+      "type": "削除",
+      "verb": "自分のトークンを取り消す",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "DELETE /v1/personal-tokens/:id",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/personal-tokens.ts:17"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-650",
+      "obj": "全部任せる（Full autonomy）",
+      "type": "閲覧",
+      "verb": "自分のスイッチを見る",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "GET /v1/web/full-autonomy",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/auto-pilot.ts:26"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
+    },
+    {
+      "id": "A-651",
+      "obj": "全部任せる（Full autonomy）",
+      "type": "変更",
+      "verb": "自分のスイッチを変える",
+      "orig": "",
+      "via": "未",
+      "mid": "",
+      "children": [
+        {
+          "kind": "API の道",
+          "name": "PUT /v1/web/full-autonomy",
+          "cells": [
+            "該当しない",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認",
+            "未確認"
+          ],
+          "deny": "未確認",
+          "auth": null,
+          "inh": null,
+          "cond": "",
+          "rel": "",
+          "at": ["src/api/routes/auto-pilot.ts:31"],
+          "doubt": "権限・関係・条件は読んでいない（未確認）",
+          "show": [],
+          "showDeny": false
+        }
+      ],
+      "label": "権限・関係・条件は読んでいない（未確認）",
+      "status": "",
+      "cells": [
+        "該当しない",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認",
+        "未確認"
+      ],
+      "deny": "未確認",
+      "differ": []
     }
   ],
   "GATE": {
@@ -57016,11 +57346,6 @@
       "c": "③つなぎ先",
       "s": "確か"
     },
-    "S-020": {
-      "c": "②結果",
-      "s": "見込み",
-      "w": "承認の要約を作るのを待つ上限の時間"
-    },
     "S-021": {
       "c": "④土台",
       "s": "確か"
@@ -59547,6 +59872,10 @@
     "S-688": {
       "c": "未確認",
       "s": "見込み"
+    },
+    "S-689": {
+      "c": "未確認",
+      "s": "見込み"
     }
   },
   "GPID": {
@@ -61709,19 +62038,6 @@
       "default": "読み口の行に無し",
       "effect": "Anthropic の API の宛先を差し替える URL。http(s) でなければ、また資格・query・fragment を含むと起動で断る",
       "reader": "src/model/provider-endpoints.ts:11",
-      "parent": null
-    },
-    {
-      "id": "S-020",
-      "name": "env:APPROVAL_SUMMARY_TIMEOUT_MS",
-      "place": "環境",
-      "scope": "配備全体",
-      "who": "運用者",
-      "entry": "無し（env を直して立て直す）",
-      "kind": "core",
-      "default": "6000（6 秒。CONFIG_DEFAULTS.approvalSummaryTimeoutMs）",
-      "effect": "承認の要約を作るのを待つ上限の時間",
-      "reader": "src/config.ts:796",
       "parent": null
     },
     {
@@ -69610,6 +69926,19 @@
       "default": "90",
       "effect": "保存した作業の記録を消すまでの日数。0 は消さない。0〜36500 の整数でなければ起動で断る",
       "reader": "src/config.ts:944",
+      "parent": null
+    },
+    {
+      "id": "S-689",
+      "name": "env:SANDBOX_CLOSED_BACKENDS",
+      "place": "環境",
+      "scope": "配備全体",
+      "who": "運用者",
+      "entry": "無し（env を直して立て直す）",
+      "kind": "connect",
+      "default": "無し（閉じた種類は無い）",
+      "effect": "並べた作業場の種類では、新しい作業場を作らない。在る作業場はそのまま動く。既定の種類（SANDBOX_BACKEND）を並べると起動で断る",
+      "reader": "src/sandbox/sandbox-settings.ts:565",
       "parent": null
     }
   ],
@@ -83471,6 +83800,27 @@
       "pg": [],
       "dirs": [],
       "gap": []
+    },
+    {
+      "id": "personal_access_tokens",
+      "kind": "専用の列",
+      "ncol": 4,
+      "pk": ["id"],
+      "ms": ["expires_at"],
+      "shapes": [],
+      "rels": [],
+      "skip": [],
+      "note": "",
+      "src": [
+        "?{personal_access_tokens}: [{id:uuid}], {principal_id:string!}, {name:string!}, {expires_at:datetime!}",
+        "@index personal_access_tokens(principal_id)",
+        "@pg index personal_access_tokens(principal_id) name=personal_access_tokens_by_owner"
+      ],
+      "did": "D-205",
+      "parent": null,
+      "pg": ["@pg index personal_access_tokens(principal_id) name=personal_access_tokens_by_owner"],
+      "dirs": ["@index personal_access_tokens(principal_id)"],
+      "gap": []
     }
   ],
   "DMOP": {
@@ -86651,6 +87001,14 @@
       "e": 0,
       "x": false,
       "u": "内部の仕組み（期限が来た記録を消す見回り）の読み書きは辿っていない"
+    },
+    "personal_access_tokens": {
+      "o": ["A-647", "A-648", "A-649"],
+      "m": [],
+      "c": 0,
+      "e": 0,
+      "x": false,
+      "u": "札での求めを確かめる読み取り（src/api/browser-session.ts）は数えていない"
     }
   },
   "NR": [

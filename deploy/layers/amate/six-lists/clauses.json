@@ -2838,5 +2838,59 @@
         "meeting-page-says-try-again"
       ]
     }
+  ],
+  "PRM-2161": [
+    {
+      "en": "A personal token lets its owner's script list and read the owner's web sessions, start one, and send messages in it,",
+      "ja": "個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。",
+      "held": ["personal-token-cannot-start-a-session"]
+    },
+    {
+      "en": "and every other request made with it is refused;",
+      "ja": "そのトークンでのほかの求めは断る。",
+      "held": ["personal-token-opens-every-entrance"],
+      "census": [
+        "the test walks every browser address of API_ALIASES and expects 401 or 403 from each one outside the seven it names"
+      ]
+    },
+    {
+      "en": "an admin's token only reads.",
+      "ja": "管理者のトークンは読むだけ。",
+      "held": ["personal-token-of-an-admin-writes"],
+      "uncounted": "one line in browserIdentity refuses every method but GET, before the route runs"
+    },
+    {
+      "en": "A forged token, and a token its owner revoked, are refused with 401,",
+      "ja": "偽のトークンと、持ち主が取り消したトークンは 401 で断り、",
+      "held": ["personal-token-refused-without-401", "personal-token-works-after-revoke"]
+    },
+    {
+      "en": "and nobody else can revoke it",
+      "ja": "持ち主のほかは取り消せない",
+      "held": ["personal-token-revoked-by-anyone"],
+      "uncounted": "one statement deletes a token, and it names the owner"
+    }
+  ],
+  "PRM-2162": [
+    {
+      "en": "Full autonomy is off until a person whom an admin gave Auto-pilot turns it on,",
+      "ja": "「すべて任せる」は、管理者が Auto-pilot を使えるようにした人が自分で入れるまで切れていて、",
+      "held": ["full-autonomy-on-by-default"]
+    },
+    {
+      "en": "and that person can turn it on for no one else;",
+      "ja": "その人はほかの人の分を入れられない。",
+      "held": ["full-autonomy-for-someone-else"]
+    },
+    {
+      "en": "someone without Auto-pilot is refused,",
+      "ja": "Auto-pilot を使えない人は断り、",
+      "held": ["full-autonomy-without-auto-pilot"]
+    },
+    {
+      "en": "and it stops counting when an admin takes Auto-pilot away",
+      "ja": "管理者が Auto-pilot を外すと効かなくなる",
+      "held": ["full-autonomy-outlives-auto-pilot"]
+    }
   ]
 }

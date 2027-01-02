@@ -1,16 +1,22 @@
-# base 73810843848d5a1804bf5f5f99ce78bd03e3a8e9
-env	SESSION_ARCHIVE_RETENTION_DAYS	session archives are off unless SESSION_ARCHIVES_ENABLED is set, and AMATE does not set it; test/session-archive.test.ts holds the upstream behavior
-env	SESSION_ARCHIVES_ENABLED	session archives are off unless SESSION_ARCHIVES_ENABLED is set, and AMATE does not set it; test/session-archive.test.ts holds the upstream behavior
-copy	plugins/web-ui: Ask in each room	the choice for Slack rooms with people from outside, held by PRM-2150; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Ask before answering in mixed Slack rooms?	the choice for Slack rooms with people from outside, held by PRM-2150; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Secret on file	the form for a shared key; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: Blank keeps the header value unprefixed.	the form for a shared key; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-copy	plugins/web-ui: No prefix	the form for a shared key; its words are in plugins/web-ui/src/admin/i18n-ja.ts
-screen	plugins/chassis/src/text.ts	the clip moved from src/util/text.ts; PRM-1017 holds it with a layer test
-source	src/auto-pilot/merge-follow-up.md	words the AI reads when it reports a merge; no permission or money depends on them
-source	src/auto-pilot/references.ts	lines shown to the tier reviewer as evidence; the protected paths and links of PRM-1540 are held before it
-source	src/persistence/install-setting.ts	reads one row of qm_settings with a 30 s cache, for the size of tool output kept inline and for outsiders trusted by the deployment; both rows are absent until an operator adds one
-source	src/slack/outsider-trust.ts	the button in Slack; the decision behind it is held by PRM-2150
-export-gone	followUpTimeline	upstream moved the text to src/auto-pilot/merge-follow-up.md
-export-gone	protectedPaths	upstream removed src/auto-pilot/tier.ts; this repository keeps the file, the export and its callers, held by PRM-1540
-export-gone	tierOf	the hold on protected paths and links is now heldPaths in the same file, held by PRM-1540
+# base a24407f838ab058b520f90c7fd37f132e0fb7159
+env	cli/src: QM_TOKEN	the personal token `qm chat` sends; the command runs in test/personal-tokens.test.ts, held by PRM-2161
+env	cli/src: QM_URL	the address `qm chat` talks to; the command runs in test/personal-tokens.test.ts, held by PRM-2161
+env	SANDBOX_CLOSED_BACKENDS	no kind of computer is closed unless an operator sets it, and AMATE does not; test/config.test.ts and test/sandbox-resources.test.ts hold the upstream behavior
+env-gone	APPROVAL_SUMMARY_TIMEOUT_MS	upstream removed the setting with the model-written summary of an approval; AMATE never set it
+source	cli/src/commands/chat.ts	the `qm chat` command; test/personal-tokens.test.ts runs it, held by PRM-2161
+source	src/api/routes/personal-tokens.ts	the three entrances of personal tokens; who may call them is held by test/route-auth.test.ts and PRM-2161
+source	src/auth/personal-token.ts	seals, lists, revokes and opens a personal token; held by PRM-2161
+source	src/auto-pilot/broker-request.ts	readers of a request's path and body, moved out of the merge gate; they run only for a person with Auto-pilot
+source	src/auto-pilot/full-autonomy.ts	who is in Full autonomy; held by PRM-2162, and nobody is while the auto_pilot flag is off
+source	src/auto-pilot/gitlab-hold.ts	the GitLab writes Auto-pilot does not let the AI make by itself; test/auto-pilot-review.test.ts and test/credential-broker.test.ts hold the upstream behavior
+source	src/auto-pilot/gitlab-merge.ts	reads a GitLab merge request before Auto-pilot merges it; test/auto-pilot-review.test.ts holds the upstream behavior
+source	src/credentials/git-login.ts	reads and renews a saved git login, moved out of src/credentials/personal-git.ts; test/personal-git-proxy.test.ts and test/keychain.test.ts hold the upstream behavior
+source	src/credentials/git-remotes.ts	the addresses of GitHub and GitLab; test/git-http-broker.test.ts and test/credential-broker.test.ts hold the upstream behavior
+source	src/resolution/protocols/full-autonomy.md	words the AI reads in a Full autonomy turn; what it may do without asking is decided in the code held by PRM-2162
+source	src/webhooks/sign-off.ts	the facts an approval card shows about a webhook; no permission is decided here
+screen	plugins/chassis/src/personal-token.ts	the prefix that marks a personal token and the reader of the header; held by PRM-2161 through both servers that read it
+export-gone	MAX_NAME_LOOKUPS	upstream removed the cap on names looked up in one Slack message
+export-gone	carriesGitHubToken	replaced by the check over GitHub and GitLab logins in src/credentials/git-remotes.ts
+export-gone	isGitHubCredential	replaced by the check over GitHub and GitLab logins in src/credentials/git-remotes.ts
+export-gone	recentPrincipalDeliveryNote	upstream replaced it with a look at the deliveries of the thread
+export-gone	withoutGitHubTokens	replaced by the same step for GitHub and GitLab in src/core/orchestrator/credential-catalog.ts

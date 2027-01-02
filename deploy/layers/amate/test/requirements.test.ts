@@ -393,8 +393,6 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork adds one test at the end of the file, on what the read command prints (PRM-2011). No upstream line changes",
   "test/session-pins.test.ts":
     "fork が、ピンを付けて外すとどちらも誰がしたかを名指す監査の行が残ることを確かめる試験を同じ file に足し、上流の setup の createServer に auditLog を渡す 1 行を足す。PRM-527 が名指す上流の試験は書き換えない",
-  "test/session-syscalls-delegation.test.ts":
-    "fork が、2 本の試験の組み立てでストアに試験の DB を 1 つ共有させるため、UPSTREAM_LINES_THE_FORK_REPLACES の行を置き換え、その DB を受ける 1 行をそれぞれに足す。上流が test/session-syscalls.test.ts からこの file を分けたときに一緒に移った。PRM-589 が名指す上流の試験はほかに書き換えない",
   "plugins/web-ui/test/admin/users-page.test.ts":
     "fork が、管理者にするときと管理者として招くときの両方で、画面が先に尋ね、良いと答えたときだけ求めを送ることを確かめる試験を同じ file に足す。上流の試験は書き換えない",
   "test/web-run-ownership.test.ts":
@@ -720,25 +718,8 @@ const UPSTREAM_LINES_THE_FORK_REPLACES: Record<string, Record<string, string>> =
       "    /\\|in My nightly report>/,",
   },
   "test/keychain.test.ts": {
-    "  const k = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });":
-      "  const k = createKeychain({",
-    "    createKeychain({ lock: testAdvisoryLock(), creds: map, grants: testMap(), asks: testMap(), key: KEY });":
-      "    createKeychain({",
-    "  const k = createKeychain({ lock: testAdvisoryLock(), creds: testMap(), grants, asks: testMap(), key: KEY });":
-      "  const k = createKeychain({",
-    "  const reader = createKeychain({ lock: testAdvisoryLock(), creds, grants, asks: testMap(), key: KEY });":
-      "  const reader = createKeychain({",
     '      const res = await get("/v1/keychain/unshared", cap);':
       '      const res = await fetch(`${base}/v1/keychain/unshared`, { headers: { "x-agent-capability": cap } });',
-  },
-  "test/session-syscalls-delegation.test.ts": {
-    "  const sessions = createPostgresSessionStore(testDatabaseUrl());":
-      "  const sessions = createPostgresSessionStore(database);",
-    "  const { runs } = createPostgresRunStore(testDatabaseUrl());":
-      "  const { runs } = createPostgresRunStore(database);",
-    "    signals: createPostgresRunSignalStore(testDatabaseUrl()),":
-      "    signals: createPostgresRunSignalStore(database),",
-    "    advisoryLock: testAdvisoryLock(),": "    advisoryLock: testAdvisoryLock(database),",
   },
   "test/slack-managed-tenants.test.ts": {
     "    const deps = { managedSlack: slack, slackInstallation: store };":

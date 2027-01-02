@@ -3679,8 +3679,8 @@
   },
   "PRM-405": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "en": "Upstream behavior unchanged: this fork's change in the code named here (an address that ends before the cron's id also gets the 404 of a route that does not exist) does not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（定期の仕事の id が空の住所にも、無い route の 404 を返すこと）は、この約束に触れない",
       "upstream": { "files": ["src/api/routes/crons.ts"] }
     },
     "name": "A request with a malformed body is answered 400, and a request for a resource or route that does not exist is answered 404, never a silent 200 or a 500",
@@ -3934,8 +3934,8 @@
     "settings": ["S-194", "S-212", "S-474"]
   },
   "PRM-444": {
-    "name": "With each one of 31 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours; SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers; PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy; and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
-    "ja": "31 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる",
+    "name": "With each one of 30 numeric core settings and 31 sandbox and 9 deploy provider settings set to 7001 in the environment, the config uses 7001, multiplied to milliseconds for a setting in seconds or hours; SANDBOX_TIMEOUT_SEC 7001 reaches all 11 sandbox providers; PORTER_DEPLOY_PROJECT_ID 41 and PORTER_DEPLOY_CLUSTER_ID 42 form the same Porter API URL for sandbox and deploy; and AWS_DEPLOY_SNAPSHOT_INTERVAL_MS keeps 90000 and floors 7001 at 60000",
+    "ja": "30 の数値の core 設定と、31 の sandbox 設定と、9 の配備の提供元設定のそれぞれを環境で 7001 にすると、設定は 7001 を使い、秒や時間の設定はミリ秒に掛けて使う。SANDBOX_TIMEOUT_SEC 7001 は 11 の sandbox の提供元すべてに届き、PORTER_DEPLOY_PROJECT_ID 41 と PORTER_DEPLOY_CLUSTER_ID 42 は、sandbox と配備で同じ Porter の API URL をつくり、AWS_DEPLOY_SNAPSHOT_INTERVAL_MS は 90000 を保ち、7001 は 60000 を下限に引き上げる",
     "requirement": "REQ-209",
     "origin": "amate",
     "state": "current",
@@ -3943,7 +3943,6 @@
     "settings": [
       "S-007",
       "S-008",
-      "S-020",
       "S-052",
       "S-054",
       "S-064",
@@ -9907,8 +9906,8 @@
   },
   "PRM-1364": {
     "no_entry": {
-      "en": "Upstream behavior unchanged: the code it speaks of is the same as upstream's; this fork's changes in the files named here are in other parts",
-      "ja": "上流の動きのまま。この約束が言うコードは上流の版と同じで、ここに挙げた file での AMATE の差はほかの所にある",
+      "en": "Upstream behavior unchanged: this fork's changes in the code named here (audit rows for voice, two addresses for sent Outlook mail, no desktop addresses, app hosts kept back by name) do not touch this promise",
+      "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（音声の監査の行、Outlook の送信済みの住所 2 つ、デスクトップの住所を外したこと、アプリに使わせない名前）は、この約束に触れない",
       "upstream": {
         "files": [
           "src/api/routes/voice.ts",
@@ -18012,6 +18011,24 @@
     "origin": "amate",
     "state": "current",
     "operations": ["A-591"],
+    "settings": []
+  },
+  "PRM-2161": {
+    "name": "A personal token lets its owner's script list and read the owner's web sessions, start one, and send messages in it, and every other request made with it is refused; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
+    "ja": "個人用トークンを使うスクリプトは、持ち主の Web のセッションの一覧と中身を読み、セッションを始め、そこへ発言を送れる。そのトークンでのほかの求めは断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
+    "requirement": "REQ-439",
+    "origin": "amate",
+    "state": "current",
+    "operations": ["A-647", "A-648", "A-649"],
+    "settings": []
+  },
+  "PRM-2162": {
+    "name": "Full autonomy is off until a person whom an admin gave Auto-pilot turns it on, and that person can turn it on for no one else; someone without Auto-pilot is refused, and it stops counting when an admin takes Auto-pilot away",
+    "ja": "「すべて任せる」は、管理者が Auto-pilot を使えるようにした人が自分で入れるまで切れていて、その人はほかの人の分を入れられない。Auto-pilot を使えない人は断り、管理者が Auto-pilot を外すと効かなくなる",
+    "requirement": "REQ-394",
+    "origin": "upstream",
+    "state": "current",
+    "operations": ["A-650", "A-651"],
     "settings": []
   }
 }

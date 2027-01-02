@@ -215,6 +215,7 @@ const UNRECORDED = new Map<string, { why: string; rows?: [string, number][] }>([
     "src/admin/postgres-audit-log.ts",
     { why: "the audit log store itself; its SQL is the sink every other row goes through" },
   ],
+  ["src/api/action-approval.ts", { why: AT_BASE }],
   ["src/api/app-participants.ts", { why: AT_BASE }],
   ["src/api/connector-broker.ts", { why: AT_BASE }],
   ["src/api/routes/admin/sessions.ts", { why: AT_BASE }],
