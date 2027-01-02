@@ -18014,8 +18014,8 @@
     "settings": []
   },
   "PRM-2161": {
-    "name": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session, and send messages in web sessions, and every other request made with it is refused, sending to a session that is not on the web included; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
-    "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションへ発言を送れる。そのトークンでのほかの求めは、Web でないセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
+    "name": "A personal token lets its owner's script list and read the sessions its owner can see, start a web session, and send messages in web sessions and in subagent sessions, those begun from a chat elsewhere included, and every other request made with it is refused, sending to any other session included; an admin's token only reads. A forged token, and a token its owner revoked, are refused with 401, and nobody else can revoke it",
+    "ja": "個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションと、サブエージェントのセッション（Web でない会話から始まった物も含む）へ発言を送れる。そのトークンでのほかの求めは、それ以外のセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない",
     "requirement": "REQ-439",
     "origin": "amate",
     "state": "current",
@@ -18039,8 +18039,8 @@
         "files": ["src/sandbox/sandbox-resources.ts", "src/sandbox/sandbox-settings.ts"]
       }
     },
-    "name": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused, and a person or company that had chosen it gets new ones from the deployment's default provider. A computer already there keeps working. Core does not start when the list names that default",
-    "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない",
+    "name": "A sandbox provider listed in SANDBOX_CLOSED_BACKENDS takes no new computers: a request that names it is refused, and a person or company that had chosen it gets new ones from the deployment's default provider. Two things are left out: a temporary computer is still made there for a person whose own computer is there, and a swarm begun there gets no new workers instead of workers elsewhere. A computer already there keeps working. Core does not start when the list names that default",
+    "ja": "SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない",
     "requirement": "REQ-92",
     "origin": "upstream",
     "state": "current",

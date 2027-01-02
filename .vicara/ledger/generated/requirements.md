@@ -2740,9 +2740,9 @@
     - PRM-1333 GET /v1/auth/broker/org-tenant は、issuer と org を名指して principal の無い署名つきの呼び出しに 400 を返す（AMATE）—— 変異 1 本
       - 検査 TST-3132 `test/trusted-self-serve.test.ts`
       - 検査 TST-3412 `test/trusted-self-serve.test.ts` `a company's workspace is found for its members and for no one else`
-  - **REQ-439 個人用トークンを作った人は、スクリプトから、自分に見えるセッションを読み、Web のセッションを始め、続けることができ、ほかのことはできない。取り消したトークンは通らない**（上流）
+  - **REQ-439 個人用トークンを作った人は、スクリプトから、自分に見えるセッションを読み、Web のセッションを始め、Web のセッションとサブエージェントのセッションを続けることができ、ほかのことはできない。取り消したトークンは通らない**（上流）
     - 面: `route:GET /v1/personal-tokens`、`route:POST /v1/personal-tokens`、`route:DELETE /v1/personal-tokens/:id`
-    - PRM-2161 個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションへ発言を送れる。そのトークンでのほかの求めは、Web でないセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（AMATE）—— 変異 6 本
+    - PRM-2161 個人用トークンを使うスクリプトは、持ち主に見えるセッションの一覧と中身を読み、Web のセッションを始め、Web のセッションと、サブエージェントのセッション（Web でない会話から始まった物も含む）へ発言を送れる。そのトークンでのほかの求めは、それ以外のセッションへの発言も含めて断る。管理者のトークンは読むだけ。偽のトークンと、持ち主が取り消したトークンは 401 で断り、持ち主のほかは取り消せない（AMATE）—— 変異 10 本
       - 検査 TST-5208 `test/personal-tokens.test.ts` `a personal token starts, reads and continues its owner's web sessions, and nothing else`
       - 検査 TST-5210 `test/personal-tokens.test.ts`
 - **REQ-53 管理画面と組織の設定**（上流）
@@ -3947,7 +3947,7 @@
     - PRM-2056 動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場の 1 つを alice の既定にでき、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも 2 人の既定は変わらず、記録も残らない（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4641 `test/app-connection-entrances.test.ts` `only an admin's AI chooses a person's default computer, and only one of that person's own`
-    - PRM-2163 SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない（上流）—— 変異 5 本、升 GRD-1
+    - PRM-2163 SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。例外は 2 つ。自分のコンピューターがそこにある人の一時的なコンピューターは、今までどおりそこに作る。そこで始まっていた群れ（swarm）は、ほかの提供元へ移らず、新しい働き手を断る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない（上流）—— 変異 5 本、升 GRD-1
       - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
       - 検査 TST-5211 `test/sandbox-resources.test.ts` `a closed backend takes no new computers, and its existing ones keep working`
       - 検査 TST-5212 `test/config.test.ts` `closed sandbox backends are parsed, and the default backend cannot be closed`

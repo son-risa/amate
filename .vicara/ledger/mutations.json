@@ -64781,5 +64781,53 @@
     "aim": "a review made in Full autonomy forgets the protected paths it saw",
     "why": "the merge then asks no one",
     "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "personal-token-cannot-list-sessions",
+    "file": "src/api/routes/surface.ts",
+    "find": "{ method: \"GET\", path: \"/v1/sessions\", browser: true, personalToken: true,",
+    "replace": "{ method: \"GET\", path: \"/v1/sessions\", browser: true,",
+    "aim": "a personal token cannot list its owner's sessions",
+    "why": "a script cannot find the session it should follow",
+    "expect_red": ["TST-5208"],
+    "runner": "core:personal-tokens",
+    "promise": "PRM-2161",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "personal-token-cannot-read-a-session",
+    "file": "src/api/routes/surface.ts",
+    "find": "path: \"/v1/sessions/:id\", browser: true, personalToken: true, auth: \"source\", handle: getSession",
+    "replace": "path: \"/v1/sessions/:id\", browser: true, auth: \"source\", handle: getSession",
+    "aim": "a personal token cannot read a session its owner can see",
+    "why": "a script cannot see the answer it asked for",
+    "expect_red": ["TST-5208"],
+    "runner": "core:personal-tokens",
+    "promise": "PRM-2161",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "personal-token-sends-to-a-session-elsewhere",
+    "file": "src/api/routes/web-turns.ts",
+    "find": "if (!webThreadRef(p.threadRef))",
+    "replace": "if (!p.threadRef)",
+    "aim": "a personal token's message for a chat elsewhere is taken and lands in the owner's web chat",
+    "why": "a script believes it wrote in Slack, and its words start a turn in another conversation",
+    "expect_red": ["TST-5208"],
+    "runner": "core:personal-tokens",
+    "promise": "PRM-2161",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "personal-token-cannot-send-to-a-subagent",
+    "file": "src/api/routes/web-turns.ts",
+    "find": "if (!webThreadRef(p.threadRef))",
+    "replace": "if (!webThreadRef(p.threadRef) || !String(p.threadRef).startsWith(\"web:\"))",
+    "aim": "a personal token cannot send to a subagent's session",
+    "why": "a script cannot answer a subagent its owner can answer on the web",
+    "expect_red": ["TST-5208"],
+    "runner": "core:personal-tokens",
+    "promise": "PRM-2161",
+    "by": "hand, 2027-01-02"
   }
 ]

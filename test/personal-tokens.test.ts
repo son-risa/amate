@@ -63,6 +63,22 @@ test("a personal token starts, reads and continues its owner's web sessions, and
   const slack = await qm.built.sessions.getOrCreateByThread("slack:C1:1.2", "dm", "personal:alice", undefined, "slack");
   await qm.built.sessions.addParticipant(slack.id, "alice");
   assert.equal(await call("GET", `/api/sessions/${slack.id}`), 200);
+  const { scopeId } = (await qm.built.sessions.get(session))!;
+  const subagent = await qm.built.sessions.getOrCreateByThread(
+    "agent:main:subagent:s1",
+    "dm",
+    scopeId,
+    undefined,
+    "slack",
+  );
+  await qm.built.sessions.addParticipant(subagent.id, "alice");
+  await qm.built.sessions.setParentSession(subagent.id, slack.id);
+  await qm.built.sessions.setSpawnMeta(subagent.id, {
+    surface: "slack",
+    actor: { id: "alice", type: "internal" },
+    conversation: { kind: "dm", threadRef: slack.threadRef, audience: [{ id: "alice", type: "internal" }] },
+  });
+  assert.equal(await call("POST", "/api/turn", { text: "Hi", threadRef: subagent.threadRef }), 202);
 
   const allowed = [
     "GET /api/sessions",
