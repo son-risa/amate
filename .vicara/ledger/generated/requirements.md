@@ -3946,6 +3946,10 @@
     - PRM-2056 動いている回の札を付けて頼むと、管理者の AI は、alice 用の管理の番地で alice の作業場の 1 つを alice の既定にでき、管理者の名で監査の記録に残る。管理者でない alice の AI は、そこでは 403 になる。bob 用の番地で alice の作業場を名指すと 400 になる。どちらも 2 人の既定は変わらず、記録も残らない（AMATE）—— 変異 4 本、升 GRD-1
       - 検査 TST-4626 `test/app-connection-entrances.test.ts`
       - 検査 TST-4641 `test/app-connection-entrances.test.ts` `only an admin's AI chooses a person's default computer, and only one of that person's own`
+    - PRM-2163 SANDBOX_CLOSED_BACKENDS に挙げた作業場の提供元では、新しいコンピューターを作らない。そこを名指した求めは断り、そこを選んでいた人や会社の新しいコンピューターは、配備の既定の提供元に作る。すでにそこにあるコンピューターは動き続ける。既定の提供元を挙げると core は起動しない（上流）—— 変異 5 本、升 GRD-1
+      - 検査 TST-3578 `test/tenant-sandbox-backend.test.ts` `new computers route to the tenant's backend and an unavailable one is refused`
+      - 検査 TST-5211 `test/sandbox-resources.test.ts` `a closed backend takes no new computers, and its existing ones keep working`
+      - 検査 TST-5212 `test/config.test.ts` `closed sandbox backends are parsed, and the default backend cannot be closed`
 - 掛かる業務の節: REQ-43 作業場と道具（サンドボックス・ファイル）
   - **REQ-95 ファイルは、持ち主と分け与えた相手にだけ見えて開け、消したファイルは戻らない**（上流）
     - 適用 → REQ-46 ファイル
