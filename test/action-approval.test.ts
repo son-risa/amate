@@ -10,6 +10,7 @@ import type { PendingApprovalRecord } from "../src/types.ts";
 import { testMap } from "./support/test-database.ts";
 import { testTenant } from "./support/test-tenant.ts";
 import { approvedRequest } from "./support/signed-off-action.ts";
+import { ERROR_MESSAGES } from "../src/util/error-messages.ts";
 
 const PATH = "/v1/admin/scopes/org/model";
 const BODY = { modelId: "m1" };
@@ -112,7 +113,11 @@ test("an incomplete HTTP decision never falls back to disclosing the body", asyn
     }),
     false,
   );
-  assert.deepEqual(replay.sent[0]?.body, { error: "approval_incomplete", reason: "destination" });
+  assert.deepEqual(replay.sent[0]?.body, {
+    error: "approval_incomplete",
+    reason: "destination",
+    message: ERROR_MESSAGES.approval_incomplete,
+  });
 });
 
 test("the approved request runs once and only for the exact approved body", async () => {

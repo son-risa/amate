@@ -428,6 +428,8 @@ export const ja: Record<string, string> = {
     "この要求を送った人がわかりません。ログインし直してから、もう一度お試しください。",
   "Only an agent can use this. It isn't available from your browser.":
     "これはエージェントだけが使えます。ブラウザからは使えません。",
+  "Part of what this step would do couldn't be shown for approval, so it did not run. Ask for it again.":
+    "承認のために見せるべき中身の一部を表示できなかったので、この手順は実行しませんでした。もう一度頼んでください。",
   "This is archived. Restore it before changing it.": "これはアーカイブされています。変更する前に元に戻してください。",
   "This sign-in confirmation was already used. Start signing in again.":
     "このログインの確認はすでに使われています。最初からログインし直してください。",
