@@ -3947,4 +3947,11 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "このトークンは今コピーしてください。もう一度表示することはできません。",
   "Revoke {name}": "{name} を取り消す",
   "I couldn't finish that turn: {clause}": "そのターンを終えられませんでした（{clause}）",
+  "Full autonomy needs access to Auto-pilot.": "「すべて任せる」を使うには、自動操縦を使える必要があります。",
+  "on takes true or false": "on には true か false を入れてください",
+  "Use your GitHub or GitLab connection in your own conversation, or open sharing to this conversation.":
+    "GitHub や GitLab のつながりは自分の会話で使うか、この会話への共有を許してください。",
+  "a name and a future expiry are required": "名前と、これから先の有効期限が必要です",
+  "A personal token can only send to a session that lives on the web.":
+    "個人用トークンで送れるのは、Web にあるセッションだけです。",
 } satisfies Record<string, string>);

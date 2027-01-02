@@ -120,7 +120,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "sessions.ts": 112,
   "settings.ts": 58,
   "share-dialog.ts": 55,
-  "shared-session.ts": 16,
+  "shared-session.ts": 14,
   "shell-state.ts": 2,
   "shell.ts": 55,
   "side-chat.ts": 22,
@@ -152,7 +152,7 @@ const TRANSLATED_CALLS: Record<string, number> = {
   "composer-voice.ts": 23,
   "core-fetch.ts": 2,
   "file-page.ts": 4,
-  "bot-details.ts": 15,
+  "bot-details.ts": 18,
   "bot-sidebar.ts": 11,
   "side-chat-preview.ts": 3,
 };

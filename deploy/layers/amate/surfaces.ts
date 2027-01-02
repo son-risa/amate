@@ -237,6 +237,15 @@ function bindsEnv(checker: ts.TypeChecker, node: ts.Node): boolean {
   return (ts.isImportSpecifier(node) || ts.isExportSpecifier(node)) && propertyNameOf(node.propertyName) === "env";
 }
 
+function namesTakenFromEnv(node: ts.Node): string[] | undefined {
+  if (!ts.isVariableDeclaration(node) || !node.initializer || !isEnvObject(node.initializer)) return undefined;
+  if (!ts.isObjectBindingPattern(node.name)) return undefined;
+  const names = node.name.elements.map((element) =>
+    element.dotDotDotToken ? undefined : propertyNameOf(element.propertyName ?? element.name),
+  );
+  return names.every((name) => name !== undefined) ? names : undefined;
+}
+
 function refuseBinding(node: ts.Node): never {
   throw new Error(
     `${node.getSourceFile().fileName}: ${node.getText()} は束ねた名を通る読みを数えられない形。名を 1 つずつ書く形に直す`,
@@ -586,7 +595,7 @@ function envReadsOf(tree: Tree, unread: string[] = []): Array<[string, string]> 
       if (ts.isPropertyAccessExpression(node) && isEnvObject(node.expression) && !isWritten(node)) read(node.name.text);
       else if (ts.isElementAccessExpression(node) && isEnvObject(node.expression) && !isWritten(node))
         readKey(node.argumentExpression, node);
-      else if (bindsEnv(checker, node)) refuseBinding(node);
+      else if (bindsEnv(checker, node)) (namesTakenFromEnv(node) ?? refuseBinding(node)).forEach(read);
       else if (
         ts.isCallExpression(node) &&
         node.expression.getText() === "Reflect.get" &&

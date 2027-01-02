@@ -120,13 +120,21 @@ export function canAdministerCron(
   return cronAuthority(app, cron, actor, true, isActor);
 }
 
+async function orgAdminReachesCron(
+  app: Pick<App, "isOrgAdmin" | "opensPrivateThings">,
+  cron: Cron,
+  actor: ActingClaims,
+): Promise<boolean> {
+  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);
+}
+
 export async function administersCron(
   app: CronAdministrationApp & Pick<App, "isOrgAdmin" | "opensPrivateThings">,
   cron: Cron,
   actor: ActingClaims,
 ): Promise<boolean> {
   if (await canAdministerCron(app, cron, actor)) return true;
-  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);
+  return orgAdminReachesCron(app, cron, actor);
 }
 
 export async function administersCronFires(
@@ -135,7 +143,7 @@ export async function administersCronFires(
   actor: ActingClaims,
 ): Promise<boolean> {
   if (await cronAuthority(app, cron, actor, false)) return true;
-  return (await asOrgAdmin(app, actor)) && reachesHome(app, actor, cron.ownerScopeId);
+  return orgAdminReachesCron(app, cron, actor);
 }
 
 export async function retiresCron(

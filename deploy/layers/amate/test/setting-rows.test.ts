@@ -259,6 +259,7 @@ const ENV_READ_FORMS: Array<[string, string | Record<string, string>]> = [
   ["bracketed env", 'process["env"].NEW_NAME;'],
   ["cast or non-null", "(process.env as Record<string, string>).NEW_NAME;"],
   ["type assertion", "(<Record<string, string>>process.env).NEW_NAME;"],
+  ["destructuring", "const { NEW_NAME } = process.env;"],
   [
     "default-imported helper",
     {
@@ -331,7 +332,6 @@ const ENV_BOUND_FORMS: Array<[string, string | Record<string, string>]> = [
   ["alias by import", 'import { env as e } from "node:process";\ne.NEW_NAME;'],
   ["alias as parameter default", "export function f(v = process.env) { return v.NEW_NAME; }"],
   ["alias by assignment", "let e;\ne = process.env;\ne.NEW_NAME;"],
-  ["destructuring", "const { NEW_NAME } = process.env;"],
   ["destructuring with a rest", "const { A_NAME, ...rest } = process.env;\nrest.NEW_NAME;"],
   ["nested destructuring of process", "const { env: { NEW_NAME } } = process;"],
   ["omitted with a rest, then read", "const { env: e, ...rest } = process;\ne.NEW_NAME;"],

@@ -38,16 +38,22 @@ async function fullAutonomySwitch(ctx: ApiCtx): Promise<void> {
   return sendJson(res, 200, { on });
 }
 
-const switchRoute = {
-  path: "/v1/web/full-autonomy",
-  browser: true,
-  actor: "person",
-  auth: "source",
-  handle: fullAutonomySwitch,
-} as const;
-
 export const autoPilotRoutes: ReadonlyArray<Route<ApiCtx>> = [
   { method: "GET", path: "/v1/auto-pilot/reviews/:id", auth: { aud: AUTO_PILOT_REVIEW_AUD }, handle: reviewStatus },
-  { method: "GET", ...switchRoute },
-  { method: "PUT", ...switchRoute },
+  {
+    method: "GET",
+    path: "/v1/web/full-autonomy",
+    browser: true,
+    actor: "person",
+    auth: "source",
+    handle: fullAutonomySwitch,
+  },
+  {
+    method: "PUT",
+    path: "/v1/web/full-autonomy",
+    browser: true,
+    actor: "person",
+    auth: "source",
+    handle: fullAutonomySwitch,
+  },
 ];
