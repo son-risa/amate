@@ -373,7 +373,7 @@ test("full autonomy mode skips the risk tier its merges ignore, and still runs t
   const { turn, records, prompts } = pilot(dir, '{"verdict": "accept", "findings": []}');
   await createAutoPilot({ ...turn, fullAutonomy: { on: true } }).review({ dir, base: "main" });
   assert.equal(records.get(head)?.verdict, "accept");
-  assert.equal(records.get(head)?.tier, undefined);
+  assert.equal(records.get(head)?.tier?.decision, "needs-human");
   assert.equal(prompts.length, 1);
 });
 

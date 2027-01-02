@@ -64745,5 +64745,41 @@
     "runner": "core:config",
     "promise": "PRM-2163",
     "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "full-autonomy-merges-held-paths",
+    "file": "src/auto-pilot/merge-gate.ts",
+    "find": "(fullAutonomy ? record.held?.length !== 0 : !mergeable(record))",
+    "replace": "(!fullAutonomy && !mergeable(record))",
+    "expect_red": ["TST-5213"],
+    "runner": "core:credential-broker",
+    "promise": "PRM-1540",
+    "aim": "Full autonomy merges a change to a protected path by itself",
+    "why": "a protected file changes without a person looking",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "full-autonomy-merges-unmarked-review",
+    "file": "src/auto-pilot/merge-gate.ts",
+    "find": "(fullAutonomy ? record.held?.length !== 0 : !mergeable(record))",
+    "replace": "(fullAutonomy ? !!record.held?.length : !mergeable(record))",
+    "expect_red": ["TST-5213"],
+    "runner": "core:credential-broker",
+    "promise": "PRM-1540",
+    "aim": "a review that does not say which paths it held counts as holding none",
+    "why": "a review made before the mark existed lets a protected file through",
+    "by": "hand, 2027-01-02"
+  },
+  {
+    "id": "full-autonomy-review-drops-held-paths",
+    "file": "src/auto-pilot/service.ts",
+    "find": "      ...(commit ? { held } : {}),\n",
+    "replace": "      ...(commit ? { held: turn.fullAutonomy?.on ? [] : held } : {}),\n",
+    "expect_red": ["TST-5175"],
+    "runner": "core:review-keys-memory-and-records-entrances",
+    "promise": "PRM-1540",
+    "aim": "a review made in Full autonomy forgets the protected paths it saw",
+    "why": "the merge then asks no one",
+    "by": "hand, 2027-01-02"
   }
 ]

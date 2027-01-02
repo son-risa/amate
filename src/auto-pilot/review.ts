@@ -41,6 +41,7 @@ export interface ReviewRecord {
   verdict: "accept" | "request-changes";
   findings: Finding[];
   waivers?: Waiver[];
+  held?: string[];
   tier?: Tier;
   approvalRevision?: string;
   answer: string;

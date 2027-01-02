@@ -959,6 +959,8 @@ test("full autonomy mode merges a needs-human or waived review, but not open fin
     assert.equal(await merge(record, true), 200);
     assert.equal(await merge(record, false), 403);
     assert.equal(await merge(record, true, "FAILURE"), 403);
+    assert.equal(await merge({ ...record, held: ["auth/a.ts"] }, true), 403);
+    assert.equal(await merge({ ...record, held: undefined }, true), 403);
   }
   assert.equal(await merge(flagged, true), 403);
   assert.equal(await merge(null, true), 403);

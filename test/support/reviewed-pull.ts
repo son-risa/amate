@@ -8,6 +8,7 @@ export const clearedReview = (cleared: string, from: string, repo = "o/r") => ({
           subject: { kind: "commit", repo, base: "main", from },
           verdict: "accept",
           findings: [],
+          held: [],
           approvalRevision: "current",
           tier: { decision: "low-risk", reason: "" },
           answer: "",

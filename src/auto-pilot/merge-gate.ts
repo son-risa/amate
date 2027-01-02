@@ -316,7 +316,7 @@ export async function autoPilotMergeCheck(
   const compared = await reviewedBase(github, pr.baseRefOid, target, slug);
   if (typeof compared === "string") return compared;
   if (merge.ready) return { target, needsConsent: false, readyPullId: pr.id };
-  const needsConsent = requireConsent === true || (!fullAutonomy && !mergeable(record));
+  const needsConsent = requireConsent === true || (fullAutonomy ? record.held?.length !== 0 : !mergeable(record));
   if (!needsConsent && !fullAutonomy) {
     try {
       if (!record.approvalRevision || record.approvalRevision !== (await approvalRevision?.(subject.repo)))

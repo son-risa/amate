@@ -87,11 +87,11 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
   }
 
   async function decide(
+    held: string[],
     checkout: Checkout,
     references: () => Promise<References>,
     rules: ApprovalRules,
   ): Promise<Tier> {
-    const held = heldPaths(checkout);
     if (held.length) return { decision: "needs-human", reason: held.join("; ") };
     if ("problem" in rules)
       return {
@@ -142,14 +142,16 @@ export function createAutoPilot(turn: AutoPilotTurn): AutoPilot {
   ) {
     const asked = await ask(REVIEWER_PROMPT, reviewPrompt(source));
     const review = parseReview(asked.answer);
+    const held = commit ? heldPaths(commit.checkout) : [];
     const tier =
-      commit && review.verdict === "accept" && !turn.fullAutonomy?.on
-        ? await decide(commit.checkout, commit.references, commit.approval)
+      commit && review.verdict === "accept" && (held.length || !turn.fullAutonomy?.on)
+        ? await decide(held, commit.checkout, commit.references, commit.approval)
         : undefined;
     const record: ReviewRecord = {
       id,
       subject,
       ...review,
+      ...(commit ? { held } : {}),
       ...(tier ? { tier } : {}),
       ...(tier && commit && "revision" in commit.approval ? { approvalRevision: commit.approval.revision } : {}),
       model: asked.model,

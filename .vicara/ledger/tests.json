@@ -21710,5 +21710,11 @@
     "name": "closed sandbox backends are parsed, and the default backend cannot be closed",
     "runner": "core:config",
     "promises": ["PRM-2163"]
+  },
+  "TST-5213": {
+    "file": "test/credential-broker.test.ts",
+    "name": "full autonomy mode merges a needs-human or waived review, but not open findings, no review or failing checks",
+    "runner": "core:credential-broker",
+    "promises": ["PRM-1540"]
   }
 }
