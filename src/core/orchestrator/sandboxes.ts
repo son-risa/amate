@@ -142,7 +142,6 @@ interface TurnPool {
   firstDefault: () => Promise<SandboxResource | undefined>;
   turnAccess: ProvisionOptions;
   scratchKey: () => string;
-  holdResource: (handle: SandboxHandle) => Promise<void>;
   notePersonUse: (handle: SandboxHandle) => Promise<void>;
   prepareTurnFiles: (handle: SandboxHandle) => Promise<void>;
   armGate: (handle: SandboxHandle) => Promise<void>;
@@ -268,7 +267,6 @@ async function openScoped(t: TurnPool, slot: Slot, eager: boolean): Promise<Sand
     turnDefault,
     firstDefault,
     turnAccess,
-    holdResource,
     notePersonUse,
     audit,
     prepareTurnFiles,
@@ -293,7 +291,7 @@ async function openScoped(t: TurnPool, slot: Slot, eager: boolean): Promise<Sand
     ...turnAccess,
   });
   slot.handles.push(handle);
-  await holdResource(handle);
+  if (handle.resourceId) await assertDefaultUsable(handle.resourceId);
   stampRunIdentity(t.ctx, handle);
   await notePersonUse(handle);
   audit("scoped.provision_ready", handle, { coldStart: handle.coldStart, eager });
@@ -369,7 +367,8 @@ async function openResource(
   authorize?: (access: SandboxAccessPlan) => void,
 ): Promise<SandboxHandle> {
   const { deps, connectorEnv, egressTokenForTurn, egressTokenForPolicy, reviewGate } = t.ctx;
-  const { pool, writableScopeId, accessResource, holdResource, notePersonUse, prepareTurnFiles, armGate } = t;
+  const { pool, writableScopeId, accessResource, assertDefaultUsable, turnAccess, notePersonUse } = t;
+  const { prepareTurnFiles, armGate } = t;
   const access = typeof input === "string" ? await accessResource(input) : input;
   const { resource, crossScope, egress, credentialScopeId } = access;
   const key = `sandbox:${resource.id}`;
@@ -397,13 +396,14 @@ async function openResource(
       const env = crossScope ? crossScopeEnv : connectorEnv;
       const handle = await deps.sandbox.provision(crossScope ? resource.ownerScopeId : writableScopeId, {
         sandboxId: resource.id,
+        runId: turnAccess.runId,
         ...(env ? { env } : {}),
         egress,
         ...(egressToken ? { egressToken } : {}),
       });
       slot.handles.push(handle);
       if (!crossScope) stampRunIdentity(t.ctx, handle);
-      await holdResource(handle);
+      if (handle.resourceId) await assertDefaultUsable(handle.resourceId);
       await notePersonUse(handle);
       await (crossScope ? armGate(handle) : prepareTurnFiles(handle));
       return handle;
@@ -484,6 +484,7 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
     await noted;
   };
   const turnAccess = {
+    runId: input.runId,
     env: connectorEnv,
     egress: resolution.egress,
     ...(egressTokenForTurn ? { egressToken: egressTokenForTurn } : {}),
@@ -507,14 +508,6 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
         ...extra,
       }),
     });
-  };
-  const holdResource = async (handle: SandboxHandle): Promise<void> => {
-    if (!handle.resourceId) return;
-    if (input.runId) {
-      handle.runId = input.runId;
-      await deps.sandboxResources?.hold(handle.resourceId, input.runId);
-    }
-    await assertDefaultUsable(handle.resourceId);
   };
   const finishProcess = (handle: SandboxHandle, processId: string): Promise<void> =>
     finishProcessCredentials(
@@ -604,7 +597,6 @@ export function createTurnSandboxes(ctx: TurnSandboxContext) {
     firstDefault,
     turnAccess,
     scratchKey,
-    holdResource,
     notePersonUse,
     prepareTurnFiles,
     armGate,

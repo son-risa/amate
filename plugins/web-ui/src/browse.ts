@@ -120,12 +120,13 @@ function go(d: Destination): void {
 }
 
 function onGridKeydown(e: KeyboardEvent): void {
-  const list = browseDestinations();
   if (e.key === "Escape") {
     e.preventDefault();
     closeBrowse();
     return;
   }
+  if (e.target instanceof HTMLButtonElement) return;
+  const list = browseDestinations();
   const next = nextGridIndex(browseState.sel, e.key, list.length, BROWSE_COLUMNS);
   if (next !== null) {
     e.preventDefault();
@@ -166,6 +167,11 @@ function tile(d: Destination, i: number): TemplateResult {
   </a>`;
 }
 
+export function paletteDismiss(close: () => void): TemplateResult {
+  return html`<span class="chat-search-kbd">esc</span>
+    <button class="chat-search-cancel" type="button" @click=${close}>${t("Cancel")}</button>`;
+}
+
 function paletteTpl(): TemplateResult {
   return html`
     <div
@@ -177,7 +183,7 @@ function paletteTpl(): TemplateResult {
       <div class="chat-search-palette browse-palette" role="dialog" aria-label=${t("Browse")} @keydown=${onGridKeydown}>
         <div class="chat-search-inputrow browse-head">
           <span class="browse-title">${t("Browse")}</span>
-          <span class="chat-search-kbd">esc</span>
+          ${paletteDismiss(closeBrowse)}
         </div>
         <div class="browse-grid" role="group" aria-label=${t("Destinations")}>${browseDestinations().map(tile)}</div>
       </div>

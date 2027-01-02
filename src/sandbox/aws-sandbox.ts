@@ -3,6 +3,7 @@ import { cleanupFailedProvision } from "./sandbox.ts";
 import { DeleteObjectCommand, type S3Client } from "@aws-sdk/client-s3";
 import { s3Client } from "../persistence/s3.ts";
 import { orgId as configOrgId } from "../config.ts";
+import type { LayerInstallFile } from "../deployment/load-layer.ts";
 import type { AdvisoryLock } from "../persistence/advisory-lock.ts";
 import type { DurableMap } from "../persistence/durable-map.ts";
 import { createKeyedQueue } from "../util/async.ts";
@@ -29,7 +30,7 @@ import type {
   TeardownOptions,
   ImageFor,
 } from "./sandbox.ts";
-import { execFailureDetail, visibleNotInstalled, visibleTools } from "./sandbox.ts";
+import { visibleNotInstalled, visibleTools } from "./sandbox.ts";
 import {
   attemptSnapshot,
   createHomeSnapshotOps,
@@ -40,6 +41,7 @@ import {
   snapshotDue,
   type SnapshotBookkeeping,
 } from "./home-snapshot.ts";
+import { createLayerToolInstaller } from "./layer-tool-install.ts";
 import { claimThenBind } from "../tenants/claim.ts";
 import {
   ephemeralCredLinkPaths,
@@ -51,7 +53,6 @@ import { TenantKeyedMap } from "./tenant-sandbox-shape.ts";
 
 const HOME_DIR = "/root";
 const WORKSPACE_DIR = `${HOME_DIR}/${WORKSPACE_BASENAME}`;
-const PREP_TIMEOUT_SEC = 30;
 const HOME_TAR = "/tmp/agent-home.tar";
 const SNAPSHOT_PRUNE = [...HOME_SNAPSHOT_PRUNE, "./.npm", "./.aws"];
 
@@ -90,11 +91,10 @@ export interface AwsSandboxOptions extends BlobStagingOptions {
   rotateAfterSeconds?: number;
   snapshotIntervalMs?: number;
   defaultTimeoutSec?: number;
-  cpus?: number;
-  diskGb?: number;
   store: DurableMap<StoredMicrovm>;
   advisoryLock: AdvisoryLock;
   extraTools?: string[];
+  layerToolFiles?: () => readonly LayerInstallFile[];
   credentialPaths?: CredentialPathSpec[];
   onError?: (e: { category: string; code: string; message: string; scopeLabel?: string }) => void;
   api?: AwsMicrovmApi;
@@ -138,16 +138,14 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
   const maxIdleDurationSeconds = opts.maxIdleDurationSeconds ?? 900;
   const rotateAfterMs = (opts.rotateAfterSeconds ?? 27_000) * 1000;
   const snapshotIntervalMs = opts.snapshotIntervalMs ?? 0;
-  const cpus = opts.cpus ?? 4;
-  const memoryMb = 8192;
-  const diskGb = opts.diskGb ?? 8;
   const credentialPaths = opts.credentialPaths ?? [];
+  const installLayerTools = createLayerToolInstaller(opts.layerToolFiles ?? (() => []));
 
   const endpointById = new Map<string, string>();
   const scopeByMicrovm = new TenantKeyedMap<string>();
   const scratchByKey = new TenantKeyedMap<BodyRef>();
   const scratchKeyById = new TenantKeyedMap<string>();
-  const activeByMicrovm = new Map<string, number>();
+  const activeScratch = new Map<string, number>();
 
   function reportError(category: string, code: string, message: string, scopeLabel?: string): void {
     onError?.({ category, code, message, ...(scopeLabel ? { scopeLabel } : {}) });
@@ -274,7 +272,8 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
         if (alive) {
           endpointById.set(stored.microvmId, stored.endpoint);
           await ensureRunning(stored.microvmId, desc);
-          const keep = () => {
+          const keep = async () => {
+            await store.merge(scope, { lastActivityMs: Date.now() });
             scopeByMicrovm.set(stored.microvmId, scope);
             return { id: stored.microvmId, endpoint: stored.endpoint, coldStart: false };
           };
@@ -361,9 +360,6 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
       get notInstalled() {
         return visibleNotInstalled(["gcloud", "kubectl", "glab"], opts.extraTools ?? []);
       },
-      cpus,
-      memoryMb,
-      diskGb,
       homeDir: HOME_DIR,
       workdir: WORKSPACE_DIR,
     },
@@ -420,7 +416,6 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
         client.evict(id);
         endpointById.delete(id);
         scopeByMicrovm.delete(id);
-        activeByMicrovm.delete(id);
       }
     });
   }
@@ -456,19 +451,19 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
         ...(Object.keys(env).length ? { env } : {}),
       };
 
-      activeByMicrovm.set(id, (activeByMicrovm.get(id) ?? 0) + 1);
+      if (scratch) activeScratch.set(id, (activeScratch.get(id) ?? 0) + 1);
       try {
-        const prepared = await execRaw(
-          id,
+        await installLayerTools(
+          {
+            exec: (script, t) => execRaw(id, script, t),
+            writeAbs: (abs, data) => writeAbsBytes(id, abs, data),
+          },
           `mkdir -p ${shq(WORKSPACE_DIR)} && ${ephemeralCredLinkScript(HOME_DIR, credentialPaths)}`,
-          PREP_TIMEOUT_SEC,
         );
-        if (prepared.code !== 0)
-          throw new Error(`AWS sandbox credential setup failed: ${execFailureDetail(prepared, PREP_TIMEOUT_SEC)}`);
 
         return handle;
       } catch (error) {
-        await cleanupFailedProvision(sandbox, handle, error);
+        if (scratch) await cleanupFailedProvision(sandbox, handle, error);
         throw error;
       }
     },
@@ -498,14 +493,13 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
     exportFiles: execExport.exportFiles,
 
     async teardown(handle, tdOpts?: TeardownOptions): Promise<void> {
-      const remaining = (activeByMicrovm.get(handle.id) ?? 1) - 1;
-      if (remaining > 0) {
-        activeByMicrovm.set(handle.id, remaining);
-        return;
-      }
-      activeByMicrovm.delete(handle.id);
-
       if (handle.scratch) {
+        const remaining = (activeScratch.get(handle.id) ?? 1) - 1;
+        if (remaining > 0) {
+          activeScratch.set(handle.id, remaining);
+          return;
+        }
+        activeScratch.delete(handle.id);
         const key = scratchKeyById.get(handle.id);
         if (key !== undefined && scratchByKey.get(key)?.microvmId === handle.id) scratchByKey.delete(key);
         scratchKeyById.delete(handle.id);
@@ -516,7 +510,7 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
         return;
       }
 
-      if (tdOpts?.keepWarm) return;
+      if (tdOpts?.keepWarm && (!handle.runId || tdOpts.homeUnchanged)) return;
 
       const scope = scopeByMicrovm.get(handle.id) ?? (await scopeOf(handle.id));
       if (tdOpts?.destroy) {
@@ -542,11 +536,13 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
               stored,
               (patch) => store.merge(scope, patch),
               async () => {
+                await ensureRunning(handle.id);
                 await snapshotHome(scope, handle.id);
-                await store.merge(scope, { lastSnapshotMs: Date.now(), homeDirty: false });
+                await store.merge(scope, { lastSnapshotMs: Date.now(), homeDirty: !!tdOpts?.keepWarm });
               },
               (message) => reportError("sandbox_snapshot", "teardown_snapshot_failed", message, scope),
             );
+          if (tdOpts?.keepWarm) return;
           await api.suspend(handle.id).catch(swallowAs("aws-sandbox: suspend on teardown", undefined));
         });
       }
@@ -557,10 +553,7 @@ export function createAwsSandbox(opts: AwsSandboxOptions): Sandbox {
       const cutoff = Date.now() - idleMs;
       let reaped = 0;
       const idle = (rec: StoredMicrovm): boolean =>
-        !(rec.orgId && rec.orgId !== configOrgId()) &&
-        !!rec.lastActivityMs &&
-        rec.lastActivityMs <= cutoff &&
-        !activeByMicrovm.has(rec.microvmId);
+        !(rec.orgId && rec.orgId !== configOrgId()) && !!rec.lastActivityMs && rec.lastActivityMs <= cutoff;
       await claimThenBind(store.claimTenants, async () => {
         for (const [scope, listed] of await store.entries())
           if (idle(listed))

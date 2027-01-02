@@ -48,10 +48,6 @@ export function appActionView(targetId: string, currentView: string, activeId?: 
   return activeId === targetId ? "target" : "other";
 }
 
-export function appListRefreshCanRedraw(activeId?: string): boolean {
-  return !activeId;
-}
-
 export function appCanManage(d: AppView): boolean {
   return d.permission === "write";
 }
@@ -62,10 +58,6 @@ export function appContextScope(d: AppView): string | undefined {
 
 export function appInScope(d: AppView, scope: string | null): boolean {
   return !scope || d.createdInScope === scope || d.ownerScopeId === scope;
-}
-
-export function appArchiveUndoAvailable(toastApp: AppView): boolean {
-  return toastApp.status === "archived";
 }
 
 export function appAfterRestore(requested: AppView, response?: AppView, refreshed?: AppView): AppView {

@@ -118,6 +118,7 @@ export interface ProvisionOptions {
   egressToken?: string;
   scratch?: { key: string };
   onStatus?: (text: string) => void;
+  runId?: string;
   memoryGb?: number;
 }
 

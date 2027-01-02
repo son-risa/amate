@@ -18,11 +18,9 @@ import { focusDialogCancel, restoreDialogFocus, trapDialogFocus } from "./dialog
 import {
   appAfterRestore,
   appActionView,
-  appArchiveUndoAvailable,
   appCanManage as canManage,
   appContextScope,
   appInScope,
-  appListRefreshCanRedraw,
   appListAfterRestoreRefresh,
   appLatestAt,
   appSlug,
@@ -922,7 +920,7 @@ async function restoreApp(d: AppView): Promise<void> {
 }
 
 function undoToast(toast: { app: AppView; text: string; undo?: boolean }): TemplateResult {
-  const archived = toast.undo && appArchiveUndoAvailable(toast.app);
+  const archived = toast.undo && toast.app.status === "archived";
   return html`<div class="action-toast" role="status">
     <span>${toast.text}</span
     >${archived ? html`<button type="button" ?disabled=${appSaving} @click=${() => void restoreApp(toast.app)}>${t("Undo")}</button>` : nothing}<button
@@ -979,5 +977,5 @@ export async function renderApps(): Promise<void> {
   if (seq !== appState.viewRenderSeq || appState.currentView !== "apps") return;
   if (requestedId) {
     await openApp(appList.find((d) => d.id === requestedId) ?? { id: requestedId });
-  } else if (appListRefreshCanRedraw(activeApp?.id)) drawAppsPage();
+  } else if (!activeApp?.id) drawAppsPage();
 }

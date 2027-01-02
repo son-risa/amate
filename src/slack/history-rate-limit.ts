@@ -2,6 +2,11 @@ import { translator, type Translate } from "../util/i18n.ts";
 import { slackRetryAfterMs } from "./payloads.ts";
 export const SHARED_SLACK_HISTORY_LIMIT = 15;
 
+function publicHttpsUrl(raw: string | undefined): string | undefined {
+  const url = raw ? URL.parse(raw) : null;
+  return url?.protocol === "https:" && !url.username && !url.password ? url.href : undefined;
+}
+
 export function slackHistoryRateLimitMessage(
   error: unknown,
   opts: { setupUrl?: string; managed?: boolean; format?: "slack"; t?: Translate } = {},
@@ -18,14 +23,7 @@ export function slackHistoryRateLimitMessage(
         : t("Try again in {seconds} seconds.", { seconds: wait });
     return setup ? t("Try again shortly, or {setup}.", { setup }) : t("Try again shortly.");
   };
-  if (!opts.managed) return opts.format === "slack" ? undefined : `${limited} ${retry()}`;
-  let setupUrl: string | undefined;
-  try {
-    const url = new URL(opts.setupUrl ?? "");
-    if (url.protocol === "https:" && !url.username && !url.password) setupUrl = url.href;
-  } catch {
-    setupUrl = undefined;
-  }
+  const setupUrl = opts.managed ? publicHttpsUrl(opts.setupUrl) : undefined;
   if (!setupUrl) return opts.format === "slack" ? undefined : `${limited} ${retry()}`;
   const label = t("set up your own Slack app");
   const setup =
