@@ -307,6 +307,8 @@ const UPSTREAM_FILES_THE_FORK_CHANGES_AROUND_NAMED_TESTS: Record<string, string>
     "The fork's page script reads its sentences from the page, so the stand-in for the page carries them; the two replaced lines are listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "plugins/portal/test/local-auth-bypass.test.ts":
     "The fork sends a bypass sign-in to the audit log, so the stand-in for core records it and the first test checks it (PRM-1587). No upstream line changes",
+  "test/postgres-store.test.ts":
+    "The fork gives two ordering tests, on conversation pins and on session pages, a clock that moves with every reading, so a tie in milliseconds does not leave the order to a random id. The test PRM-283 names and every assertion stay upstream's",
   "test/ci-watch.test.ts":
     "The fork drops a 200 ms request timeout from one call, so a slow machine does not end the request early; the replaced line is listed in UPSTREAM_LINES_THE_FORK_REPLACES. No assertion changes",
   "test/deploy-always-on.test.ts":
