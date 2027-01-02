@@ -1836,11 +1836,12 @@
     - 検査 TST-974 `test/skills-callable.test.ts` `ordinary sandbox work never touches the skills tree`
     - 検査 TST-975 `test/skills-callable.test.ts` `skill files stay on the computer across turns`
     - 検査 TST-976 `test/skill-tool.test.ts` `execute, read, write and background never trigger skill synchronization`
-  - PRM-342 元の版を追いかけるパックは、元の版が進んだときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す（上流）—— 変異 2 本
+  - PRM-342 元の版を追いかけるパックは、元の版が進んだときか、前の取り込みが失敗していたときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す（上流）—— 変異 3 本
     - 検査 TST-1435 `test/skill-sync-engine.test.ts` `tracked pack: fast-path skips reconcile when HEAD == last good commit`
     - 検査 TST-1436 `test/skill-sync-engine.test.ts` `tracked pack: reconciles when HEAD has advanced`
     - 検査 TST-1437 `test/skill-sync-engine.test.ts` `pinned pack: sets updateAvailable when the line advanced past the pinned commit`
     - 検査 TST-1438 `test/skill-sync-engine.test.ts` `pinned pack: clears a stale updateAvailable when HEAD == pinned commit`
+    - 検査 TST-5216 `test/skill-sync-engine.test.ts` `tracked pack: imports an unchanged head again while its last import failed`
   - PRM-356 パックを扱えるのは管理者だけで、管理者がパックを扱うと、監査の記録に残る（上流）—— 変異 1 本、升 GRD-1・GRD-4
     - 検査 TST-966 `test/skill-packs-routes.test.ts` `skill-pack routes are admin-only and audited`
   - PRM-1541 CI の見張りは、待ちの点検があるうちは、飛ばされた点検や取り消された点検が並んでいても見続け、全部の点検が通ったら成功と答える。失敗した点検があれば、ほかが待ちでもすぐに終える。つながらない失敗は決まった回数だけ試し直す。知らない終わり方をした返事は、通ったとは数えない。全体の期限が来れば、固まった求めも、待ちも、試し直しも終える（上流）—— 変異 4 本
@@ -6293,9 +6294,12 @@
       - 検査 TST-3865 `test/security-screener.test.ts` `the security screen proxy accepts concurrent classifications and rejects oversized work`
     - PRM-1549 選別を「見るだけ」にすると、文はすぐに通り、判定は届いた時に監査の記録に残る。止めるはずだった文は、止めるはずだったと記録する（上流）—— 変異 1 本、升 GRD-10
       - 検査 TST-3866 `test/security-screener.test.ts` `observed screening returns immediately and audits each verdict once it settles`
-    - PRM-1556 選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる（上流）—— 変異 3 本、升 GRD-10
+    - PRM-1556 選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らない。「すべて任せる」がオフの人の回で、返事が出るときは、人に解放してよいかを尋ねる。ボットが始めた回、人ではなく部屋として動く回、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる（上流）—— 変異 6 本、升 GRD-10
       - 検査 TST-3880 `test/screening-release.test.ts` `auto: real wrapper releases exact saved output without rerunning or widening permissions`
       - 検査 TST-3881 `test/screening-release.test.ts` `strict: real wrapper releases exact saved output without rerunning or widening permissions`
+      - 検査 TST-5215 `test/orchestrator-screening.test.ts` `full autonomy mode never releases content the screen blocked, and asks nobody to`
+      - 検査 TST-5219 `test/orchestrator-screening.test.ts` `output the screen stopped in a turn a bot started is withheld and nobody is asked to release it`
+      - 検査 TST-5220 `test/orchestrator-screening.test.ts` `a scope-actor run with no person to approve is refused when the screen quarantines a tool result`
     - PRM-1557 安全の構えが auto のとき、命令の出力の選別が失敗しても時間切れになっても、出力は「選別していない」という印を付けて渡す。監査の記録には、選別が失敗したことと、出力を通したことの両方が残る（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-3882 `test/screening-release.test.ts` `real tool output is marked and audited when the proxy errors`
       - 検査 TST-3883 `test/screening-release.test.ts` `real tool output is marked and audited when the proxy timeouts`
@@ -6303,7 +6307,7 @@
       - 検査 TST-3884 `test/security-screen-context.test.ts` `HTTP web tool screening carries current request on every output chunk`
       - 検査 TST-3885 `test/security-screen-context.test.ts` `HTTP slack tool screening carries current request on every output chunk`
       - 検査 TST-3886 `test/security-screen-context.test.ts` `HTTP swarm tool screening carries current request on every output chunk`
-    - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める（上流）—— 変異 2 本、升 GRD-10
+    - PRM-1718 1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次は、「すべて任せる」がオンの回を除いて、また承認を求める（上流）—— 変異 2 本、升 GRD-10
       - 検査 TST-4172 `test/execute-approval-provision-retry.test.ts` `an approved command whose computer is not ready yet keeps its one-time approval for the retry`
     - PRM-1809 本人だけの会話では、組織・本人のチーム・本人のそれぞれに断ると決めた相手先を、全部断る。チャンネルでは、そのチャンネルに許した相手先と断った相手先も効く（上流）—— 変異 4 本、升 GRD-10
       - 検査 TST-4297 `test/resolution.test.ts` `egress floor includes the actor's team-scope denylist (resolved to the per-turn token)`

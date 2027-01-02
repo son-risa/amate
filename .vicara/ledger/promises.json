@@ -3299,8 +3299,8 @@
     "settings": []
   },
   "PRM-342": {
-    "name": "A pack that follows its source version is re-imported only when the source version advances; a pack with its version pinned is not re-imported even if the source version advances but is marked as having a newer version, and the mark is removed when the source's head is the same as the pinned version",
-    "ja": "元の版を追いかけるパックは、元の版が進んだときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す",
+    "name": "A pack that follows its source version is re-imported only when the source version advances or its last import failed; a pack with its version pinned is not re-imported even if the source version advances but is marked as having a newer version, and the mark is removed when the source's head is the same as the pinned version",
+    "ja": "元の版を追いかけるパックは、元の版が進んだときか、前の取り込みが失敗していたときだけ取り込み直し、版を止めたパックは、元の版が進んでも取り込み直さずに新しい版があるかの印を付け、元の版の先頭が止めた版と同じなら印を外す",
     "requirement": "REQ-47",
     "origin": "upstream",
     "state": "current",
@@ -11857,8 +11857,8 @@
         "files": ["src/core/orchestrator/approvals.ts", "src/agent/agent-tools/record.ts"]
       }
     },
-    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output, and the conversation asks a person to release it. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
-    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らず、人に解放してよいかを尋ねる。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
+    "name": "When the security screen stops a command's output, the tool results kept in the conversation do not hold that output. In a person's turn without Full autonomy that ends with a reply, the conversation asks a person to release it. A turn that a bot started, one that runs as the room and not as a person, and one with Full autonomy on ask nobody, and the output stays withheld. An approval for the session or for always is refused with the reason that it can only be released once. A one-time approval hands the saved output to the AI without running the command again, and gives nothing to a second conversation, which asks for its own approval",
+    "ja": "選別の係が命令の出力を止めたとき、会話に残す道具の結果にその出力は載らない。「すべて任せる」がオフの人の回で、返事が出るときは、人に解放してよいかを尋ねる。ボットが始めた回、人ではなく部屋として動く回、「すべて任せる」がオンの回では、だれにも尋ねず、出力は渡さないままにする。「この会話のあいだ」と「いつも」の許しは、1 回だけ解放できるという理由を付けて断る。1 回の許しでは、取っておいた出力を、命令を走らせ直さずに AI へ渡す。その許しは 2 つめの会話には効かず、そちらは改めて承認を尋ねる",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",
@@ -13592,8 +13592,8 @@
       "ja": "上流の動きのまま。ここに挙げたコードでの AMATE の差（鍵に使えない名前、MCP の監査の行の中身、承認の文、デスクトップの道具を外したこと、公開したアプリのリンク）は、この約束に触れない",
       "upstream": { "files": ["src/tools/primitives.ts#createToolContext"] }
     },
-    "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that",
-    "ja": "1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次はまた承認を求める",
+    "name": "When a command that was approved once cannot run because the computer of the conversation is not ready, the approval is not used up. The command runs at the next try in the same turn without asking again, and asks again the time after that, unless Full autonomy is on in that turn",
+    "ja": "1 回だけ承認された命令が、その会話の計算機の用意ができていないために動けなかったとき、その承認は使われたことにならない。同じ回の中で次に試すと、聞き直さずに動き、その次は、「すべて任せる」がオンの回を除いて、また承認を求める",
     "requirement": "REQ-52",
     "origin": "upstream",
     "state": "current",

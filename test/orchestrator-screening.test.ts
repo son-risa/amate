@@ -762,6 +762,16 @@ test("full autonomy mode never releases content the screen blocked, and asks nob
   assert.doesNotMatch(blocked.reply ?? "", /SCREENING_FIXTURE_BLOCK/);
 });
 
+test("output the screen stopped in a turn a bot started is withheld and nobody is asked to release it", async () => {
+  const built = freshApp(signedConfig({ securityPosture: "auto" }), fixtureScreen());
+  const cmd = "!screened-run printf SCREENING_FIXTURE_BLOCK";
+  const blocked = await built.app.turn(dm(cmd, { origin: { kind: "human" }, botActor: true }));
+  assert.equal(blocked.status, "ok");
+  assert.equal(blocked.pendingApprovals, undefined);
+  assert.match(blocked.reply ?? "", /quarantined/);
+  assert.doesNotMatch(blocked.reply ?? "", /SCREENING_FIXTURE_BLOCK/);
+});
+
 test("enforced screening flags strict-posture inbound data before model execution", async () => {
   const built = freshApp({ securityPosture: "strict" }, fixtureScreen());
   const request = dm("summarize the event", {

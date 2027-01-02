@@ -61,6 +61,21 @@ test("tracked pack: reconciles when HEAD has advanced", async () => {
   assert.deepEqual(calls, [s.id], "an advanced tracked pack is reconciled");
 });
 
+test("tracked pack: imports an unchanged head again while its last import failed", async () => {
+  const packs = createSkillPackStore({ backing: testMap() });
+  const s = await packs.create(base);
+  await packs.recordImport(s.id, { at: 0, commit: "c1", status: "error", error: "offline" });
+  const calls: string[] = [];
+  const engine = createSkillSyncEngine({
+    ...singleProcessDeps(),
+    packs,
+    fetcher: fakeFetcher({ [s.id]: "c1" }),
+    reconcile: async (id) => void calls.push(id),
+  });
+  await engine.tick();
+  assert.deepEqual(calls, [s.id]);
+});
+
 test("pinned pack: sets updateAvailable when the line advanced past the pinned commit", async () => {
   const packs = createSkillPackStore({ backing: testMap() });
   const s = await packs.create({ ...base, syncMode: "pinned", ref: "c1" });
