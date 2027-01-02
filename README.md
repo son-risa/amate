@@ -47,7 +47,7 @@ DATABASE_URL=<disposable Postgres> node scripts/run-pg-tests.mjs test/<name>.tes
 
 `npm test` runs the whole root suite the same way, with a throwaway database per test file. It takes long on one machine; CI splits it across runners.
 
-## Start QM from a script
+## Start AMATE from a script
 
 Create a personal token in Settings → General → Personal tokens. It works with your own sessions until it expires or you revoke it.
 

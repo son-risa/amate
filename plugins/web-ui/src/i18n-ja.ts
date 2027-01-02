@@ -3932,7 +3932,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "これらは確認なしで実行されます。取り消すと、「すべて任せる」がオンのときを除き、QM がまた確認します。",
   "New session with {name}": "{name} との新しいセッション",
   "Couldn't start a session with {name}.": "{name} とのセッションを始められませんでした。",
-  "Auto-pilot": "自動操縦",
+  "Auto-pilot": "自動運転",
   "Full autonomy": "すべて任せる",
   "QM stops asking for your approval and works until the task is done. In your private chats it can send, buy, share, merge and run commands without checking, and something it reads could lead it to. Turn this off and it asks again from its next step.":
     "QM は承認を求めずに、仕事が終わるまで進めます。自分だけのチャットでは、送信・購入・共有・マージ・コマンドの実行を確認なしで行えます。読んだ内容につられて行うこともあります。オフにすると、次の手順からまた確認します。",
@@ -3947,7 +3947,7 @@ export const ja: Record<string, string> = Object.assign(Object.create(null), {
     "このトークンは今コピーしてください。もう一度表示することはできません。",
   "Revoke {name}": "{name} を取り消す",
   "I couldn't finish that turn: {clause}": "そのターンを終えられませんでした（{clause}）",
-  "Full autonomy needs access to Auto-pilot.": "「すべて任せる」を使うには、自動操縦を使える必要があります。",
+  "Full autonomy needs access to Auto-pilot.": "「すべて任せる」を使うには、自動運転を使える必要があります。",
   "on takes true or false": "on には true か false を入れてください",
   "Use your GitHub or GitLab connection in your own conversation, or open sharing to this conversation.":
     "GitHub や GitLab のつながりは自分の会話で使うか、この会話への共有を許してください。",
