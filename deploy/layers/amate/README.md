@@ -70,7 +70,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | ゲストのブラウザには、生の JSON でなく、その人の言語のページとアカウント切り替えの手段を返す | `plugins/portal/test/app-only.test.ts` | app-only-browser-page, guest-page-switch-account, login-prompt-pass-through, switch-account-primary |
 | ゲストの招待は 1 日の上限を守り、外への共有が切れているときは 1 通も出ない | `test/outside-people-entrances.test.ts` | guest-invite-lock-per-owner, guest-invite-flag-off |
 | 共有の通知はメンバーにだけ、組織の言語で届く | `test/outside-people-entrances.test.ts` | share-notice-members-only, share-notice-deploy-wiring, share-notice-language-wiring, share-notice-language-ja |
-| core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す | `test/named-person-entrances.test.ts` | app-url-detail, app-url-list, app-url-needs-gate, app-link-without-sign-in, app-address-settings-sign-in, public-app-link-needs-sign-in, private-app-link-outside-gate |
+| core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す | `test/named-person-entrances.test.ts` | app-url-detail, app-url-list, app-url-needs-gate, app-link-without-sign-in, app-address-settings-sign-in, public-app-link-needs-sign-in, private-app-link-outside-gate, app-page-takes-a-late-answer, app-page-keeps-the-old-link, app-gone-after-sharing-keeps-link, app-back-after-gone-stays-hidden, app-sharing-leaves-pins-old, app-sharing-drops-a-later-reason, app-sharing-shows-an-overtaken-error, app-sharing-drops-another-app-load |
 | Web UI は app を app 自身のアドレスで表示し、コピーする | `plugins/web-ui/test/address-paste-palette-and-quiet-turn-entrances.test.ts` | web-ui-address |
 | 止まった app のコンテナは再び起動され、使用中の host のポートは飛ばされる | `test/operations-entrances.test.ts` | stopped-container-is-missing, taken-port-is-skipped |
 | 会社のアカウントでのブラウザのモデルの支出は、AI の予算に数える | `test/browser-model.test.ts` | browser-budget-refuses, browser-budget-records |
@@ -837,6 +837,7 @@ promise this fork adds, the test file that holds it, and the mutations that test
 | サインインの相手の案内に、中身を先に受け取る口（pushed authorization endpoint）が書いてあれば、ポータルはサインインの頼みの中身をそこへ直に送り、ブラウザには client の番号と、返ってきた参照の番号だけを持たせて authorize のエンドポイントへ送り出す。その口が断るか参照の番号を返さなければ、サインインを始めず、502 の失敗のページを出す | `plugins/portal/test/discovery-return-entrances.test.ts` | par-request-stays-in-the-browser, par-refusal-falls-back-to-the-browser, par-missing-reference-falls-back |
 | サインインの相手の案内に、ES256 の DPoP（鍵を持っていることの証明）を受け取ると書いてあれば、ポータルはサインインのたびに新しい鍵の組を作り、コードの引き換えにその鍵の証明を付ける。相手が使い捨ての番号（nonce）を求めたら、それを入れて 1 回だけ送り直す。相手が鍵に結びつけたトークンは、同じ鍵の証明を付けて userinfo へ送り、結びつけなかったトークンは Bearer として送る | `plugins/portal/test/discovery-return-entrances.test.ts` | dpop-offer-ignored, dpop-sent-without-es256, dpop-one-proof-for-both, dpop-nonce-ignored, dpop-one-key-for-all, dpop-bearer-token-sent-as-bound, dpop-bound-token-sent-as-bearer |
 | 録音した会議のまとめを書く回が、まとめを残さずに断られるか失敗すると、GET /v1/web/meetings/:id は、録音した人と共有された参加者にそのことを返し、理由は録音した人にだけ返す。会議の画面は、まとめを書けなかったことを出し、録音した人には説明も出す | `test/meeting-entrances.test.ts` | meeting-write-up-failure-unsaid, meeting-write-up-refusal-unsaid, meeting-write-up-reason-to-attendee, meeting-page-silent-on-failure, meeting-page-drops-the-explanation, meeting-page-prints-the-budget-reason, meeting-page-says-try-again, meeting-write-up-setup-card-dropped |
+| AMATE との主な会話を片付けても、まだ動いている回の発言は隠れない。片付けの印を書く前にその発言が届いていれば、片付けは 409 busy になり、発言は画面に残る | `test/signed-in-actions.test.ts` | clear-asks-busy-before-reading |
 
 ## Tests no promise names
 

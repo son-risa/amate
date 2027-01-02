@@ -2373,7 +2373,7 @@
     },
     "POST /v1/sessions/:id/clear": {
       "ops": ["A-632"],
-      "promises": ["PRM-1362", "PRM-2111"]
+      "promises": ["PRM-1362", "PRM-2111", "PRM-2164"]
     },
     "GET /v1/sessions/tails": {
       "ops": ["A-633"],
@@ -2780,7 +2780,7 @@
     "POST /api/sessions/:id/clear": {
       "alias": "POST /v1/sessions/:id/clear",
       "ops": ["A-632"],
-      "promises": ["PRM-1362", "PRM-2111"]
+      "promises": ["PRM-1362", "PRM-2111", "PRM-2164"]
     },
     "POST /api/sessions/:id/goal/cancel": {
       "alias": "POST /v1/sessions/:id/goal/cancel",

@@ -13,7 +13,7 @@
 
 業務の木の親要件（章）15 のうち、約束が 1 つでもあるのは 15。
 
-- L1 REQ-42 AI と会話する: 区分 15、約束 154（上流 66、AMATE 88）
+- L1 REQ-42 AI と会話する: 区分 15、約束 155（上流 66、AMATE 89）
 - L2 REQ-44 定期実行ときっかけ: 区分 5、約束 18（上流 13、AMATE 5）
 - L3 REQ-45 受信箱（届いた仕事を AI が片付ける）: 区分 2、約束 24（上流 5、AMATE 19）
 - L4 REQ-47 スキル（AI に仕事のやり方を教える、本文とファイルの組）: 区分 1、約束 6（上流 6、AMATE 0）
@@ -567,10 +567,11 @@
       - 検査 TST-4922 `test/outside-people-entrances.test.ts`
       - 検査 TST-4923 `test/outside-people-entrances.test.ts` `PRM-12: guest invitations hold their daily cap, and with outside sharing off none leaves`
   - **REQ-24 アプリをそれ自身のアドレスで出す**（上流）
-    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 7 本、升 GRD-9
+    - PRM-14 core は、app 自身のアドレスを、それを提供する門が設定されているときだけ示す（AMATE）—— 変異 15 本、升 GRD-9
       - 検査 TST-69 `test/share-app.test.ts` `with an apps domain, the app detail carries the app's own address, the same one a browser is redirected to`
       - 検査 TST-4956 `test/named-person-entrances.test.ts`
       - 検査 TST-4957 `test/named-person-entrances.test.ts` `PRM-14: an app's own address, as appUrl and as the browser redirect, is offered only when the gate that serves it is configured`
+      - 検査 TST-5202 `plugins/web-ui/test/apps-page.test.ts` `sharing an app puts its new link on the open page and leaves an edit in progress alone`
     - PRM-15 Web UI は app を app 自身のアドレスで表示し、コピーする（AMATE）—— 変異 1 本
       - 検査 TST-70 `plugins/web-ui/test/app-view.test.ts` `an app with its own domain shows that address; without one it shows the /d/ path`
       - 検査 TST-2692 `plugins/web-ui/test/app-view.test.ts` `an app at its company's handle address shows that address with the handle in front of its name`
@@ -1429,6 +1430,9 @@
     - PRM-2111 alice は画面から、AMATE との主な会話を片付けられ、それより前の発言は画面から外れる。alice の会話にいない mallory は 404 not_found になり、会話は元のまま残る。alice のほかの会話を片付ける求めは 404 not_found になり、その会話は元のまま残る（AMATE）—— 変異 3 本
       - 検査 TST-4596 `test/signed-in-actions.test.ts`
       - 検査 TST-4711 `test/signed-in-actions.test.ts` `a person clears their own main chat from the web screen, and neither another person nor a clear of another chat does anything`
+    - PRM-2164 AMATE との主な会話を片付けても、まだ動いている回の発言は隠れない。片付けの印を書く前にその発言が届いていれば、片付けは 409 busy になり、発言は画面に残る（AMATE）—— 変異 1 本
+      - 検査 TST-4596 `test/signed-in-actions.test.ts`
+      - 検査 TST-5214 `test/signed-in-actions.test.ts` `a clear that meets a turn just starting is refused, and the turn's message stays on the web screen`
   - **REQ-430 会話の末尾の下見は、参加している人にだけ返す**（上流）
     - 面: `route:GET /v1/sessions/tails`
     - PRM-1363 会話の末尾の下見（sessionTails）は、その会話に参加していない人には何も返さず、持ち主にはその会話の id と下見を返す。（上流）—— 変異 2 本

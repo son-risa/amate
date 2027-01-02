@@ -2851,5 +2851,17 @@
         "meeting-page-says-try-again"
       ]
     }
+  ],
+  "PRM-2164": [
+    {
+      "en": "A clear of a person's main chat does not hide the message of a turn that is still running:",
+      "ja": "AMATE との主な会話を片付けても、まだ動いている回の発言は隠れない。",
+      "held": ["clear-asks-busy-before-reading"]
+    },
+    {
+      "en": "when the message is there before the clear is written, the clear gets 409 busy and the message stays on the web screen",
+      "ja": "片付けの印を書く前にその発言が届いていれば、片付けは 409 busy になり、発言は画面に残る",
+      "held": ["clear-asks-busy-before-reading"]
+    }
   ]
 }

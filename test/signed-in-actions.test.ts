@@ -3,6 +3,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
+import pg from "pg";
 import { mintPortalIdentity, PORTAL_IDENTITY_HEADER } from "../plugins/chassis/src/portal-identity.ts";
 import { createServer } from "../src/api/server.ts";
 import { mintCapabilityToken, CAPABILITY_TTL_MS, CONTROL_PLANE_AUD } from "../src/auth/capability-token.ts";
@@ -15,6 +16,7 @@ import { configureCommandRules } from "./support/command-rules.ts";
 import { selectDefaultSandbox } from "./support/default-sandbox.ts";
 import { liveRunClaims, liveRunStore } from "./support/live-run.ts";
 import { testConfig } from "./support/test-config.ts";
+import { ownerUrl } from "./support/test-tenant.ts";
 
 type Json = Record<string, any>;
 
@@ -113,7 +115,7 @@ async function loopOf(person: string) {
 
 const loopStored = async (id: string) => (await built.loops.store.get(id))!;
 const standingGrants = async (id: string) => (await built.loops.grants.byLoop(id)).filter((g) => !g.revokedAt);
-const REFUSALS = { unauthorized: 401, forbidden: 403, not_found: 404, confirm_audience: 409 };
+const REFUSALS = { unauthorized: 401, forbidden: 403, not_found: 404, confirm_audience: 409, busy: 409 };
 const refused = (answer: { status: number; json: Record<string, unknown> }, error: keyof typeof REFUSALS) =>
   assert.deepEqual([answer.status, answer.json.error], [REFUSALS[error], error]);
 
@@ -469,6 +471,38 @@ test("a person clears their own main chat from the web screen, and neither anoth
   assert.deepEqual([await shown(id), await shown(other.id)], before);
   given(await as("alice", "POST", `/sessions/${id}/clear`));
   assert.deepEqual(await shown(id), ["cleared"]);
+});
+
+test("a clear that meets a turn just starting is refused, and the turn's message stays on the web screen", async (t) => {
+  const threadRef = "web:bob:main:personal";
+  const turn = { surface: "web", actor: { externalId: "bob" }, text: "the launch is on Friday" };
+  await built.app.turn({ ...turn, conversation: { kind: "dm", threadRef, audience: [{ externalId: "bob" }] } });
+  const { id } = (await built.sessions.getByThread(threadRef))!;
+  const starting = new pg.Client({ connectionString: ownerUrl(config.databaseUrl!).toString() });
+  await starting.connect();
+  t.after(() => starting.end());
+  const clear = built.sessions.appendClear;
+  built.sessions.appendClear = async (...call) => {
+    built.sessions.appendClear = clear;
+    await starting.query("BEGIN; LOCK TABLE items IN ACCESS EXCLUSIVE MODE");
+    const answer = clear(...call);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await starting.query(
+      "UPDATE runs SET status = 'running', lease_expires_at = 9e15, finished_at = NULL WHERE session_id = $1",
+      [threadRef],
+    );
+    await starting.query(
+      `INSERT INTO items(tenant_id, session_id, seq, kind, text, body, created_at)
+       SELECT tenant_id, session_id, seq + 1, 'UserMessage', 'starting now', '{}', created_at
+       FROM items WHERE session_id = $1 ORDER BY seq DESC LIMIT 1`,
+      [id],
+    );
+    await starting.query("COMMIT");
+    return answer;
+  };
+  refused(await as("bob", "POST", `/sessions/${id}/clear`), "busy");
+  const { items } = given(await as("bob", "GET", `/sessions/${id}`));
+  assert.equal(items.at(-1).text, "starting now");
 });
 
 test("a person reads the items of their own loop on the web screen, and another person reaches none of them", async () => {
